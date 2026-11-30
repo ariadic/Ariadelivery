@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ari Delivery – ניהול הזמנות</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="admin.webmanifest">
@@ -657,6 +659,48 @@ a.lk{color:#c2410c;font-weight:600;text-decoration:none;padding:3px 0}
 .al.fixA{color:#c2410c;font-weight:700}
 .fxn{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3a3a3c;margin-top:8px}
 .fxn input{min-height:44px}
+/* ===== מצב לילה: אוטומטי לפי הטלפון (הצבעים של המותג נשארים) ===== */
+@media (prefers-color-scheme: dark){
+:root{--fill:#2c2c2e!important;--ln:#38383a!important;--line:#38383a!important;--tx:#f5f5f7!important;--text:#f5f5f7!important;--mu:#9a9aa3!important;--muted:#9a9aa3!important;--bg:#000!important;--card:#1c1c1e!important;--ac-soft:#3a1f14!important;--brand-soft:#3a1f14!important;--tx2:#d6d6db!important;--ring:#ff5a1f55!important}
+html,body,main,#app{background:#000!important;color:#f5f5f7!important}
+header{background:#000!important;border-color:#2c2c2e!important;color:#f5f5f7!important}
+header::after{opacity:.6}
+.card,.oc,.custCard,.sheet,section.card{background:#1c1c1e!important;color:#f5f5f7!important;box-shadow:0 0 0 1px #2c2c2e!important;border-color:#2c2c2e!important}
+.bnav{background:#1c1c1e!important;border-color:#2c2c2e!important}
+.bnav button{color:#9a9aa3!important}.bnav button.on{color:#ff6a3d!important}
+body .bnav button.fab{background:#f5f5f7!important;color:#111!important;box-shadow:0 8px 20px #0008!important}
+.dim{background:#000a!important}
+input,select,textarea,.srch,.qbox,.filters select,.fxF,.fxIn,.etaIn,.hrange label{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#8e8e93!important}
+.fxF.ch{background:#1c1c1e!important;box-shadow:inset 0 0 0 2px #ff5a1f!important}
+.py,button.py,.more,.qi,.ib,.tabs,.kpi div,.al,.qrow button,#filtBtn,.etaline,.etarow,.eta,.btnSoft,.cashPill{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
+.tabs button{color:#d6d6db!important;background:none!important}.tabs button.on{background:#3a3a3c!important;color:#fff!important}
+.py.act2,button.py.act2{background:#3a1f14!important;color:#ff9a70!important}
+.kpi div{background:none!important}
+.badge{background:#2c2c2e!important;color:#e5e5ea!important}
+.nt,.det .dr{background:#3a321a!important;color:#f5d98a!important}
+.det{background:none!important}.det .dr,.det .dr span{background:none!important;color:#e5e5ea!important}
+.missTag{background:#3a321a!important;color:#f5c26b!important}
+.lateBox{background:#3a1f14!important}.lateQ{color:#ff9a70!important}
+.lateChip{background:#2c2c2e!important;color:#ff9a70!important;border-color:#4a3a30!important}
+button.nearBtn{background:#1c1c1e!important;color:#ff9a70!important;box-shadow:inset 0 0 0 1.5px #ff5a1f!important}
+a.lk{color:#ff8a5c!important}
+button.act{color:#fff!important}
+.dst b,.cust,h1,h2,h3,.r1 .cust,.kpi b,.shh h2,.shh small{color:#f5f5f7!important}
+small,.meta,.tm,.r1 .tm,.kpi small,.grpH,.statusNote,#note,.empty,.etaHint,.fxH,.fxF span,.hrange span{color:#9a9aa3!important}
+.al,.al span{color:#f5f5f7!important;background:none!important;border-color:#2c2c2e!important}
+.al.fixA,.al.fixA span{color:#ff8a5c!important}.al.del,.al.del span{color:#ff6b81!important}.al.warn,.al.warn span{color:#f5c26b!important}
+.etaGo{color:#fff!important}.etaSkip,.lnkSkip{color:#9a9aa3!important}
+#availBox{background:#1c1c1e!important;border-color:#2c2c2e!important}#availBox .stRow,#availBox>#availMsgBox{background:#1c1c1e!important;color:#f5f5f7!important}
+.cEmpty,.tag{background:#2c2c2e!important}
+body .py.unp,body .py.paid,body .py.wait,body .r3 .py,body button.py{background:#2c2c2e!important;color:#f5f5f7!important}
+body .py.act2,body button.py.act2{background:#3a1f14!important;color:#ff9a70!important}
+body .r2 .dln,body .r2 .dln span,body .dln{color:#d6d6db!important}
+body .lnkBtn,body .custCard .ib.sm{background:#2c2c2e!important;color:#f5f5f7!important}
+body .fxn,body label.fxn,body .wide,body label.wide{color:#d6d6db!important}
+body .custCard .meta,body .custCard small{color:#9a9aa3!important}
+body .stRow,body .availTitle{color:#f5f5f7!important}
+}
 </style>
 </head>
 <body>
@@ -1068,7 +1112,8 @@ function card(o) {
         el("div", { className: "dln" },
           o.recipient ? el("span", { textContent: o.recipient }) : null,
           street ? lnk(waze(navAddr(o)), street, "ניווט בווייז") : null,
-          o.phone ? lnk("tel:" + o.phone, o.phone, "חיוג למקבל") : null))),
+          o.phone ? lnk("tel:" + o.phone, o.phone, "חיוג למקבל") : null,
+          waMob(o) && !off ? lnk(waMob(o), "הודעה בווצאפ", "שליחת הודעה מוכנה למקבל בווצאפ") : null))),
     missTag(o),
     noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
     null,   // תשלום מראש – מסומן בתגית התשלום עצמה (ענבר), בלי שורה כפולה
@@ -1086,6 +1131,23 @@ function missTag(o) {
   if (!d && !p) return null;
   return el("div", { className: "missTag" }, ico("alert", "xs"),
     el("span", { textContent: d && p ? "חסרים קומה ודירה – באיסוף ובמסירה" : p ? "חסרים קומה ודירה באיסוף" : "חסרים קומה ודירה" }));
+}
+// קישור ווצאפ למקבל עם ההודעה המוכנה (רק למספר נייד)
+function waMob(o) {
+  const t = String(o.phone || "").replace(/\D/g, "").replace(/^972/, "0");
+  return /^05\d{8}$/.test(t) ? "https://wa.me/972" + t.slice(1) + "?text=" + encodeURIComponent(arriveMsg(o)) : "";
+}
+// ווצאפ למקבל: הודעה מוכנה שמזהה אותך ואת המשלוח, לפי מצב ההזמנה (אפשר לערוך לפני שליחה)
+function arriveMsg(o) {
+  const nm = String(o.recipient || "").trim(), hi = `שלום${nm ? " " + nm : ""}, זה ארי מ-Ari Delivery`;
+  const cust = String(o.customer || "").trim(), cas = /^לקוח מזדמן/.test(cust);
+  const from = cas ? "המשלוח ששלח/ה לך " + (cust.split("–")[1] || "").trim() : "משלוח מ" + cust;
+  const tail = (cas && !(cust.split("–")[1] || "").trim()) ? "המשלוח שלך" : from;
+  if (o.status === "נאסף") {
+    const t = parseEta(o.eta).time;
+    return `${hi}. אני בדרך אליך עם ${tail}.${t ? ` אגיע בערך ב-${t}.` : ""}`;
+  }
+  return `${hi}, לגבי ${cas ? tail : "המשלוח שלך מ" + cust}.`;
 }
 function openOrder(o) {
   const closed = CLOSED.indexOf(o.status) !== -1;
@@ -1126,7 +1188,7 @@ function openOrder(o) {
     el("div", { className: "qrow" },
       q("phone", "חיוג", () => { if (o.phone) location.href = "tel:" + o.phone; }),
       q("navigation", "ווייז", () => window.open(waze(navAddr(o)), "_blank")),
-      q("message-circle", "ווצאפ", () => { if (tel) window.open("https://wa.me/972" + tel.replace(/^0/, ""), "_blank"); }, "wa"),
+      q("message-circle", "ווצאפ", () => { if (tel) window.open("https://wa.me/972" + tel.replace(/^0/, "") + "?text=" + encodeURIComponent(arriveMsg(o)), "_blank"); }, "wa"),
       q("copy", "העתקה", e => copyText([o.recipient, o.address, o.phone].filter(Boolean).join("\n"), e.currentTarget.querySelector("span")))),
     list);
   document.body.classList.add("sheetOpen");
