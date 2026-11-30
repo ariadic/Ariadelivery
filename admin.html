@@ -912,8 +912,20 @@ const cacheSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); }
 const cacheClear = () => { try { localStorage.removeItem(LIST_CACHE); localStorage.removeItem(CUST_CACHE); } catch (e) {} };
 const hhmm = t => { const n = new Date(t); return `${pad(n.getHours())}:${pad(n.getMinutes())}`; };
 
-function applyList(d, savedAt) {
+// עדכון מיידי במסך: עד שגוגל מאשר, לא נותנים לרענון ברקע להחזיר את המצב הישן
+const optHold = {};   // מס' הזמנה ← { until, fields, postedAt }
+function optApply(o, fields) {
+  const prev = {}; Object.keys(fields).forEach(k => { prev[k] = o[k]; });
+  Object.assign(o, fields); optHold[o.no] = { until: Date.now() + 20000, fields: Object.assign({}, (optHold[o.no] || {}).fields, fields), postedAt: 0 };
+  render();
+  const undo = () => { Object.assign(o, prev); delete optHold[o.no]; render(); };       // ביטול – אם השליחה נכשלה
+  undo.posted = () => { if (optHold[o.no]) optHold[o.no].postedAt = Date.now(); };     // גוגל סיים לשמור – מכאן המידע שלו קובע
+  return undo;
+}
+function applyList(d, savedAt, startedAt) {
   orders = d.orders || [];
+  orders.forEach(x => { const h = optHold[x.no]; if (!h) return;
+    if (Date.now() > h.until || (h.postedAt && startedAt && startedAt > h.postedAt)) delete optHold[x.no]; else Object.assign(x, h.fields); });
   fillCustomers();
   if (typeof d.available === "boolean" && Date.now() > availHoldUntil) avail = { available: d.available, message: d.message || "", urgent: d.urgent !== false };
   morning = d.morning || { keys: false, live: false };
@@ -930,7 +942,7 @@ function applyList(d, savedAt) {
 let lastLoad = 0;
 function load() {
   if (!key) return showLogin();
-  lastLoad = Date.now();
+  lastLoad = Date.now(); const startedAt = lastLoad;
   if (!orders.length) {
     const c = cacheGet(LIST_CACHE);
     if (c && c.d && c.d.ok) applyList(c.d, c.t);
@@ -942,7 +954,7 @@ function load() {
     .then(d => {
       if (!d.ok) { setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה"); }
       cacheSet(LIST_CACHE, { t: Date.now(), d });
-      applyList(d);
+      applyList(d, undefined, startedAt);
     })
     .catch(() => { $("note").textContent = "אין חיבור לטבלה כרגע – נסה רענון בעוד רגע"; setLed(false); });
 }
@@ -1315,10 +1327,10 @@ function etaLeft(t) { const min = etaMin(t); return min <= 0 ? " · הזמן ע�
 function bumpEta(o, mins, btn) {
   const d = new Date(Date.now() + mins * 60000), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   if (mins > 5) return update(o, "נאסף", btn, { eta: t });
-  if (btn) btn.disabled = true;
+  const undo = optApply(o, { eta: t + "|קרוב" });
   fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setNear", key, no: o.no, eta: t }) })
-    .then(() => { o.eta = t + "|קרוב"; render(); setTimeout(load, 1500); })
-    .catch(() => { if (btn) btn.disabled = false; alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
+    .then(() => { undo.posted(); setTimeout(load, 1200); })
+    .catch(() => { undo(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 /* ---------- "מתי": דחוף (תוך שעה מהאישור) / מתוזמן ---------- */
 const isUrgent = o => /דחוף/.test(o.when || "");
@@ -1488,21 +1500,18 @@ function showRcptDone(o, title, sub, href, shareUrl) {
     href ? el("a", { className: "etaGo pdOpen", href, target: "_blank", rel: "noopener", textContent: "פתיחת הקבלה" }) : null, wa);
 }
 function setPaid(o, paid, btn) {
-  btn.disabled = true;
+  const undo = optApply(o, { paid });
   fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setPaid", key, no: o.no, paid }) })
-    .then(() => { o.paid = paid; render(); setTimeout(load, 1500); })
-    .catch(() => { btn.disabled = false; alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
+    .then(() => { undo.posted(); setTimeout(load, 1200); })
+    .catch(() => { undo(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 
 function update(o, status, btn, extra) {
-  if (btn) btn.disabled = true;
+  const eta = extra && extra.eta !== undefined ? extra.eta : status !== "נמסר" ? "" : o.eta;
+  const undo = optApply(o, { status, eta });                       // המסך משתנה מיד, בלי לחכות לגוגל
   fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(Object.assign({ action: "setStatus", key, no: o.no, status }, extra || {})) })
-    .then(() => {
-      o.status = status;
-      if (extra && extra.eta !== undefined) o.eta = extra.eta; else if (status !== "נמסר") o.eta = "";
-      render(); setTimeout(load, 1500);
-    })
-    .catch(() => { btn.disabled = false; alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
+    .then(() => { undo.posted(); setTimeout(load, 1200); })
+    .catch(() => { undo(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 
 $("loginBtn").onclick = () => { key = $("pw").value.trim(); if (!key) return; setKey(key); load(); };
