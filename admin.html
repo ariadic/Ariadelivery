@@ -1112,7 +1112,8 @@ function card(o) {
         el("div", { className: "dln" },
           o.recipient ? el("span", { textContent: o.recipient }) : null,
           street ? lnk(waze(navAddr(o)), street, "ניווט בווייז") : null,
-          o.phone ? lnk("tel:" + o.phone, o.phone, "חיוג למקבל") : null))),
+          o.phone ? lnk("tel:" + o.phone, o.phone, "חיוג למקבל") : null,
+          waMob(o) && !off ? lnk(waMob(o), "הודעה בווצאפ", "שליחת הודעה מוכנה למקבל בווצאפ") : null))),
     missTag(o),
     noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
     null,   // תשלום מראש – מסומן בתגית התשלום עצמה (ענבר), בלי שורה כפולה
@@ -1130,6 +1131,11 @@ function missTag(o) {
   if (!d && !p) return null;
   return el("div", { className: "missTag" }, ico("alert", "xs"),
     el("span", { textContent: d && p ? "חסרים קומה ודירה – באיסוף ובמסירה" : p ? "חסרים קומה ודירה באיסוף" : "חסרים קומה ודירה" }));
+}
+// קישור ווצאפ למקבל עם ההודעה המוכנה (רק למספר נייד)
+function waMob(o) {
+  const t = String(o.phone || "").replace(/\D/g, "").replace(/^972/, "0");
+  return /^05\d{8}$/.test(t) ? "https://wa.me/972" + t.slice(1) + "?text=" + encodeURIComponent(arriveMsg(o)) : "";
 }
 // ווצאפ למקבל: הודעה מוכנה שמזהה אותך ואת המשלוח, לפי מצב ההזמנה (אפשר לערוך לפני שליחה)
 function arriveMsg(o) {
