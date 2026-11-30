@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-11-26a";
+const CODE_VERSION = "2026-11-30a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -645,9 +645,8 @@ function deleteOrder(o) {
 
 /* ---------- זמינות כללית (פנוי / לא פנוי) ---------- */
 function getAvailability() {
-  const props = PropertiesService.getScriptProperties();
-  return { available: props.getProperty("AVAILABLE") !== "0", message: props.getProperty("AVAIL_MSG") || "",
-    urgent: props.getProperty("URGENT") !== "0" };
+  const a = PropertiesService.getScriptProperties().getProperties();       // קריאה אחת במקום שלוש
+  return { available: a.AVAILABLE !== "0", message: a.AVAIL_MSG || "", urgent: a.URGENT !== "0" };
 }
 function setAvailability(o) {
   if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
@@ -672,8 +671,11 @@ function doGet(e) {
 
 function doGetInner(e) {
   const p = (e && e.parameter) || {};
-  const sheet = getSheet();
-  const rows = sheet.getLastRow() > 1
+  // מי שלא צריך את רשימת ההזמנות (זמינות, הגדרות, לקוחות) לא קורא אותה – זה חוסך את רוב הזמן בבקשה
+  if (p.action === "availability") return json(Object.assign({ ok: true }, getAvailability()));
+  const needRows = p.action === "history" || p.action === "status" || p.action === "list";
+  const sheet = needRows ? getSheet() : null;
+  const rows = sheet && sheet.getLastRow() > 1
     ? sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getDisplayValues() : [];
 
   // ללקוח: האם ארי פנוי כרגע
@@ -774,11 +776,13 @@ function getSheet() {
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold");
     sheet.setFrozenRows(1);
     sheet.setRightToLeft(true);
-  } else {
-    // טבלה מגרסה קודמת – משלימים כותרות של עמודות חדשות
-    [COL.code, COL.paid, COL.eta, COL.steps, COL.receipt].forEach(c => {
-      if (sheet.getRange(1, c).getDisplayValue() === "") sheet.getRange(1, c).setValue(HEADERS[c - 1]).setFontWeight("bold");
+  } else if (!CacheService.getScriptCache().get("hdrOk")) {
+    // טבלה מגרסה קודמת – משלימים כותרות של עמודות חדשות (נבדק פעם בשעה, לא בכל בקשה)
+    const top = sheet.getRange(1, 1, 1, HEADERS.length).getDisplayValues()[0];
+    [COL.code, COL.paid, COL.eta, COL.steps, COL.receipt, COL.email].forEach(c => {
+      if (top[c - 1] === "") sheet.getRange(1, c).setValue(HEADERS[c - 1]).setFontWeight("bold");
     });
+    CacheService.getScriptCache().put("hdrOk", "1", 3600);
   }
   return sheet;
 }
@@ -1070,11 +1074,12 @@ function notifyPushover(o) {
     ].filter(String);
     const p = { token: PUSHOVER_TOKEN, user: PUSHOVER_USER, title: title.slice(0, 240), message: lines.join("\n").slice(0, 1000), html: "1" };
     const ack = o.no ? ackUrl(o.no) : "";
-    if (ack) { p.url = ack; p.url_title = "👍 קיבלתי – הלקוח יראה שאישרת"; }
+    // הקישור בהתראה פותח ישר את דף הניהול – שם מאשרים בלחיצה אחת על "קיבלתי", בלי לעבור דרך דף גוגל וחזרה
+    p.url = ADMIN_URL; p.url_title = "פתיחת ההזמנות";
     if (urgent) {
       // צלצול חירום: חוזר כל דקה עד שמאשרים (עד 30 דקות). האישור מסמן "קיבלתי" לבד.
       p.priority = "2"; p.retry = "60"; p.expire = "1800";
-      if (ack) p.callback = ack;
+      if (ack) p.callback = ack;           // צלצול חירום (כבר לא בשימוש): ההפסקה מסמנת "קיבלתי"
     } else {
       p.priority = "1";                                      // גבוה: מצלצל גם בשעות שקטות של האפליקציה
     }
