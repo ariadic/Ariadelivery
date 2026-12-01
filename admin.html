@@ -183,7 +183,7 @@ button:active{transform:scale(.97)}
 header{position:static;background:#fff;box-shadow:none;border:0;padding:16px 16px 4px;max-width:640px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between}
 header::after{display:none}
 header .ht{gap:0}
-header .ht small{color:var(--ac);font-weight:var(--fw-2);font-size:var(--fs-xs)}
+header .ht small{color:#c2410c;font-weight:var(--fw-3);font-size:var(--fs-xs)}
 header h1{font-size:var(--fs-xl);font-weight:var(--fw-3);letter-spacing:-.02em;color:var(--tx)}
 button.ib,header button.ib{width:42px;height:var(--h-sm);border-radius:50%;background:var(--fill);color:var(--tx);display:grid;place-items:center;border:0;padding:0;margin:0;flex:none;box-shadow:none;cursor:pointer}
 button.ib.sm{width:36px;height:var(--h-sm);background:var(--ac-soft);color:var(--ac)}
@@ -286,7 +286,7 @@ button.al:active{transform:none;background:var(--fill)}
 .bnav button.on{color:var(--ac)}
 .bnav em{position:absolute;top:-2px;right:calc(50% - 22px);background:var(--ac);color:#fff;font-style:normal;font-size:var(--fs-xs);font-weight:var(--fw-3);padding:1px 5px;border-radius:var(--r-pill)}
 .bnav em:empty{display:none}
-.bnav button.fab{flex:none;width:56px;height:56px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px #0004;padding:0}
+.bnav button.fab{flex:none;width:var(--h-md);height:var(--h-md);border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;margin-top:0;box-shadow:none;padding:0}
 .bnav button.fab .ic{width:26px;height:26px}
 /* לקוחות */
 #custView{padding-top:4px}
@@ -538,8 +538,8 @@ header .ht small{font-size:var(--fs-sm)}
 .stRow{cursor:pointer;-webkit-tap-highlight-color:transparent;padding-left:18px}
 button.pwr{flex:none;width:52px;height:var(--h-md);border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:#fff;color:#a1a1aa;box-shadow:inset 0 0 0 2px #d4d4d8;cursor:pointer;transition:background .15s,box-shadow .15s,transform .1s}
 button.pwr .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-button.pwr.on{background:var(--okc);color:#fff;box-shadow:0 0 0 5px #1fbf5a2e,0 4px 12px #1fbf5a66}
-button.pwr.u.on{background:var(--ac);box-shadow:0 0 0 5px #ff5a1f2e,0 4px 12px #ff5a1f66}
+button.pwr.on{background:var(--okc);color:#fff;box-shadow:none}
+button.pwr.u.on{background:var(--ac);box-shadow:none}
 .stRow:active button.pwr{transform:scale(.92)}
 /* פונט אחד בכל המסכים */
 button,input,select,textarea,.led{font-family:Rubik,Heebo,system-ui,sans-serif!important}
@@ -579,10 +579,10 @@ label.chk input[type=checkbox]:checked::after{right:23px}
 #availBox .stRow{min-height:0;padding:10px 12px;border:0!important;border-radius:var(--r-md);background:var(--fill);gap:8px}
 #availBox .stRow .availTitle{font-size:var(--fs-md)}
 #availBox .stRow .meta{font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#availBox button.pwr{width:40px;height:var(--h-sm)}
+#availBox button.pwr{width:44px;height:var(--h-sm)}
 #availBox button.pwr .ic{width:20px;height:20px}
-#availBox button.pwr.on{box-shadow:0 0 0 3px #1fbf5a2e}
-#availBox button.pwr.u.on{box-shadow:0 0 0 3px #ff5a1f2e}
+#availBox button.pwr.on{box-shadow:none}
+#availBox button.pwr.u.on{box-shadow:none}
 /* "לא פנוי": שורה אחת + חלון בחירה */
 #availBox > #availMsgBox{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:0 14px;border:0;border-radius:var(--r-md);background:var(--fill);font:inherit;font-size:var(--fs-sm);color:#3a3a3c;text-align:right;cursor:pointer;flex-direction:row}
 #availBox > #availMsgBox[style*="none"]{display:none}
@@ -664,6 +664,7 @@ main{padding:8px 20px 24px!important}
 .card.tapc:active{background:#fafafa}
 .r2 .dln{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:5px;font-size:var(--fs-md);color:#3a3a3c;align-items:center}
 .r2 .dst{flex:1;min-width:0}
+.r2 .lks{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:3px}
 a.lk{color:#c2410c;font-weight:var(--fw-2);text-decoration:none;padding:3px 0}
 .r3 .py{flex:1!important}
 .r3 button.act{margin:0!important}
@@ -730,7 +731,7 @@ button.act{width:112px!important;white-space:nowrap}
     </div>
     <div class="tabs">
       <button type="button" id="tabOpen" class="on">פתוחות</button>
-      <button type="button" id="tabDone">נסגרו (90 יום)</button>
+      <button type="button" id="tabDone">נסגרו</button>
     </div>
     <div class="summary" id="summary"></div>
     <div class="note" id="note"></div>
@@ -1104,8 +1105,8 @@ function card(o) {
       el("span", { className: "tm", textContent: today ? o.time : `${(o.date || "").slice(0, 5)} ${o.time || ""}` })),
     el("div", { className: "r2" },
       el("div", { className: "dst" }, el("b", { textContent: area || "—" }),
-        el("div", { className: "dln" },
-          o.recipient ? el("span", { textContent: o.recipient }) : null,
+        o.recipient ? el("div", { className: "dln", textContent: o.recipient }) : null,
+        el("div", { className: "lks" },
           street ? lnk(waze(navAddr(o)), street, "ניווט בווייז") : null,
           o.phone ? lnk("tel:" + o.phone, o.phone, "חיוג למקבל") : null,
           waMob(o) && !off ? lnk(waMob(o), "הודעה בווצאפ", "שליחת הודעה מוכנה למקבל בווצאפ") : null))),
