@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-11-30a";
+const CODE_VERSION = "2026-12-01a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -592,6 +592,7 @@ function saveCustomer(o) {
   if (!/^[A-Za-z0-9_]{3,20}$/.test(code)) return json({ ok: false, error: "קוד לא תקין" });
   if (code !== DEFAULT_CODE && !str((o.customer || {}).name, 80)) return json({ ok: false, error: "חסר שם לקוח" });
   saveCustomerData(code, o.customer || {});
+  bumpCfgVer();
   return json({ ok: true, code: code });
 }
 
@@ -617,7 +618,12 @@ function deleteCustomer(o) {
   if (!r) return json({ ok: false, error: "לקוח לא נמצא" });
   sh.deleteRow(r);
   writePrices(code, "", []);
+  bumpCfgVer();
   return json({ ok: true });
+}
+
+function bumpCfgVer() {
+  try { CacheService.getScriptCache().put("cfgVer", String(Date.now()), 21600); } catch (e) {}
 }
 
 /* ---------- מחיקת הזמנה ----------
@@ -683,13 +689,19 @@ function doGetInner(e) {
 
   // לדף ההזמנה: ההגדרות של הלקוח מהלינק האישי + מחירון לקוחות מזדמנים + זמינות
   if (p.action === "config") {
-    const all = readCustomers();
     const code = str(p.code, 20);          // לא "c" – גוגל שומר את השם הזה לעצמו וחוסם את הבקשה
-    const pick = c => { if (!c) return null; const x = Object.assign({}, c); delete x.code; return x; };
-    return json(Object.assign({ ok: true,
-      customer: code && code !== DEFAULT_CODE ? pick(all.filter(c => c.code === code)[0]) : null,
-      defaults: pick(all.filter(c => c.code === DEFAULT_CODE)[0]),
-    }, getAvailability()));
+    // מהירות: ההגדרות והמחירון נשמרים בזיכרון של גוגל עד 2 דקות (ומתאפסים מיד בשמירת לקוח); הזמינות תמיד עדכנית
+    const cache = CacheService.getScriptCache(), ck = "cfg:" + (cache.get("cfgVer") || "0") + ":" + code;
+    let base = null;
+    try { base = JSON.parse(cache.get(ck) || "null"); } catch (e) {}
+    if (!base) {
+      const all = readCustomers();
+      const pick = c => { if (!c) return null; const x = Object.assign({}, c); delete x.code; return x; };
+      base = { customer: code && code !== DEFAULT_CODE ? pick(all.filter(c => c.code === code)[0]) : null,
+        defaults: pick(all.filter(c => c.code === DEFAULT_CODE)[0]) };
+      try { cache.put(ck, JSON.stringify(base), 120); } catch (e) {}
+    }
+    return json(Object.assign({ ok: true }, base, getAvailability()));
   }
 
   // למנהל: כל הלקוחות והמחירונים

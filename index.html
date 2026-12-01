@@ -12,9 +12,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ari Delivery" id="appTitle">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>/* מהירות: בקשת ההגדרות לגוגל יוצאת כבר בראש הדף, לפני שהדף כולו נטען */
+(function(){try{var c=new URLSearchParams(location.search).get("c")||"";window.__cfgP=fetch("https://script.google.com/macros/s/AKfycbyeVkFBCgZJMi6gE5yBoK-ydIinjDWaGL2zSAlOhnRfsai7hz45T8abdZ7cyP23ckowTQ/exec?action=config&code="+encodeURIComponent(c)).then(function(r){return r.json()}).catch(function(){return null})}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap"></noscript>
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
@@ -1132,8 +1137,7 @@ const CONFIG = {
   };
   // גוגל לפעמים עונה לאט (במיוחד בבקשה הראשונה אחרי הפסקה) – מחכים עד 8 שניות
   const timer = started ? 0 : setTimeout(fallback, 8000);
-  fetch(CONFIG.sheetUrl + "?action=config&code=" + encodeURIComponent(code))
-    .then(r => r.json())
+  (window.__cfgP || fetch(CONFIG.sheetUrl + "?action=config&code=" + encodeURIComponent(code)).then(r => r.json()))
     .then(cfg => {
       if (!cfg || !cfg.ok || !("customer" in cfg)) {                           // קוד ישן בגוגל
         if (!started) { clearTimeout(timer); fallback(); }
@@ -1581,11 +1585,13 @@ showPrice();
 
 /* ---------- האם ארי פנוי כרגע ---------- */
 let arieAvailable = true;
+let availFirst = true;
 function checkAvailability() {
   if (!CONFIG.sheetUrl) return;
-  fetch(CONFIG.sheetUrl + "?action=availability")
-    .then(r => r.json())
-    .then(d => {
+  // בפעם הראשונה: התשובה של בקשת ההגדרות כבר כוללת את הזמינות – בלי בקשה שנייה לגוגל
+  const req = availFirst && window.__cfgP ? window.__cfgP : fetch(CONFIG.sheetUrl + "?action=availability").then(r => r.json());
+  availFirst = false;
+  req.then(d => {
       if (!d || typeof d.available !== "boolean") return;          // קוד ישן בגוגל – מתנהגים כרגיל
       arieAvailable = d.available;
       if (typeof d.urgent === "boolean") setUrgentAvailable(d.urgent);

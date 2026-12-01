@@ -15,9 +15,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ניהול ארי">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>/* מהירות: אם יש סיסמה שמורה, רשימת ההזמנות מתבקשת מגוגל כבר בראש הדף */
+(function(){try{var k=localStorage.getItem("ariDelivery.adminKey");if(k){window.__listP={t:Date.now(),p:fetch("https://script.google.com/macros/s/AKfycbyeVkFBCgZJMi6gE5yBoK-ydIinjDWaGL2zSAlOhnRfsai7hz45T8abdZ7cyP23ckowTQ/exec?action=list&key="+encodeURIComponent(k)).then(function(r){return r.json()}).catch(function(){return null})}}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap"></noscript>
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
@@ -957,15 +962,17 @@ function applyList(d, savedAt, startedAt) {
 let lastLoad = 0;
 function load() {
   if (!key) return showLogin();
-  lastLoad = Date.now(); const startedAt = lastLoad;
+  lastLoad = Date.now(); let startedAt = lastLoad;
   if (!orders.length) {
     const c = cacheGet(LIST_CACHE);
     if (c && c.d && c.d.ok) applyList(c.d, c.t);
   }
   // "טוען…" רק בטעינה הראשונה – ברענון של כל 10 שניות נשארת השורה "עודכן ב-…"
   if (!$("note").textContent.trim()) $("note").textContent = "טוען…";
-  fetch(SHEET_URL + "?action=list&key=" + encodeURIComponent(key))
-    .then(r => r.json())
+  const pre = window.__listP; window.__listP = null;           // בקשה שיצאה כבר בראש הדף (פעם אחת)
+  const usePre = pre && Date.now() - pre.t < 15000 && getKey() === key;
+  if (usePre) startedAt = pre.t;
+  (usePre ? pre.p.then(d => d || Promise.reject(new Error("no list"))) : fetch(SHEET_URL + "?action=list&key=" + encodeURIComponent(key)).then(r => r.json()))
     .then(d => {
       if (!d.ok) { setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה"); }
       cacheSet(LIST_CACHE, { t: Date.now(), d });
