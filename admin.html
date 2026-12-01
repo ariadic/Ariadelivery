@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ari Delivery – ניהול הזמנות</title>
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light dark">
+<script>(function(){function n(){var h=new Date().getHours(),d=h>=18||h<6,e=document.documentElement;e.classList.toggle("night",d);e.style.colorScheme=d?"dark":"light";var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#000000":"#ffffff"}n();setInterval(n,60000);document.addEventListener("visibilitychange",n)})()</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="admin.webmanifest">
@@ -671,47 +671,8 @@ a.lk{color:#c2410c;font-weight:var(--fw-2);text-decoration:none;padding:3px 0}
 .fxn{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm);color:#3a3a3c;margin-top:8px}
 .fxn input{min-height:var(--h-sm)}
 /* ===== מצב לילה: אוטומטי לפי הטלפון (הצבעים של המותג נשארים) ===== */
-@media (prefers-color-scheme: dark){
-:root{--fill:#2c2c2e!important;--ln:#38383a!important;--line:#38383a!important;--tx:#f5f5f7!important;--text:#f5f5f7!important;--mu:#9a9aa3!important;--muted:#9a9aa3!important;--bg:#000!important;--card:#1c1c1e!important;--ac-soft:#3a1f14!important;--brand-soft:#3a1f14!important;--tx2:#d4d4d8!important;--ring:#ff5a1f55!important}
-html,body,main,#app{background:#000!important;color:#f5f5f7!important}
-header{background:#000!important;border-color:#2c2c2e!important;color:#f5f5f7!important}
-header::after{opacity:.6}
-.card,.oc,.custCard,.sheet,section.card{background:#1c1c1e!important;color:#f5f5f7!important;box-shadow:0 0 0 1px #2c2c2e!important;border-color:#2c2c2e!important}
-.bnav{background:#1c1c1e!important;border-color:#2c2c2e!important}
-.bnav button{color:#9a9aa3!important}.bnav button.on{color:#ff6a3d!important}
-body .bnav button.fab{background:#f5f5f7!important;color:#111!important;box-shadow:0 8px 20px #0008!important}
-.dim{background:#000a!important}
-input,select,textarea,.srch,.qbox,.filters select,.fxF,.fxIn,.etaIn,.hrange label{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
-input::placeholder,textarea::placeholder{color:#8e8e93!important}
-.fxF.ch{background:#1c1c1e!important;box-shadow:inset 0 0 0 2px #ff5a1f!important}
-.py,button.py,.more,.qi,.ib,.tabs,.kpi div,.al,.qrow button,#filtBtn,.etaline,.etarow,.eta,.btnSoft,.cashPill{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}
-.tabs button{color:#d4d4d8!important;background:none!important}.tabs button.on{background:#3a3a3c!important;color:#fff!important}
-.py.act2,button.py.act2{background:#3a1f14!important;color:#ff9a70!important}
-.kpi div{background:none!important}
-.badge{background:#2c2c2e!important;color:#e5e5ea!important}
-.nt,.det .dr{background:#3a321a!important;color:#f5d98a!important}
-.det{background:none!important}.det .dr,.det .dr span{background:none!important;color:#e5e5ea!important}
-.missTag{background:#3a321a!important;color:#f5c26b!important}
-.lateBox{background:#3a1f14!important}.lateQ{color:#ff9a70!important}
-.lateChip{background:#2c2c2e!important;color:#ff9a70!important;border-color:#4a3a30!important}
-button.nearBtn{background:#1c1c1e!important;color:#ff9a70!important;box-shadow:inset 0 0 0 1.5px #ff5a1f!important}
-a.lk{color:#ff8a5c!important}
-button.act{color:#fff!important}
-.dst b,.cust,h1,h2,h3,.r1 .cust,.kpi b,.shh h2,.shh small{color:#f5f5f7!important}
-small,.meta,.tm,.r1 .tm,.kpi small,.grpH,.statusNote,#note,.empty,.etaHint,.fxH,.fxF span,.hrange span{color:#9a9aa3!important}
-.al,.al span{color:#f5f5f7!important;background:none!important;border-color:#2c2c2e!important}
-.al.fixA,.al.fixA span{color:#ff8a5c!important}.al.del,.al.del span{color:#ff6b81!important}.al.warn,.al.warn span{color:#f5c26b!important}
-.etaGo{color:#fff!important}.etaSkip,.lnkSkip{color:#9a9aa3!important}
-#availBox{background:#1c1c1e!important;border-color:#2c2c2e!important}#availBox .stRow,#availBox>#availMsgBox{background:#1c1c1e!important;color:#f5f5f7!important}
-.cEmpty,.tag{background:#2c2c2e!important}
-body .py.unp,body .py.paid,body .py.wait,body .r3 .py,body button.py{background:#2c2c2e!important;color:#f5f5f7!important}
-body .py.act2,body button.py.act2{background:#3a1f14!important;color:#ff9a70!important}
-body .r2 .dln,body .r2 .dln span,body .dln{color:#d4d4d8!important}
-body .lnkBtn,body .custCard .ib.sm{background:#2c2c2e!important;color:#f5f5f7!important}
-body .fxn,body label.fxn,body .wide,body label.wide{color:#d4d4d8!important}
-body .custCard .meta,body .custCard small{color:#9a9aa3!important}
-body .stRow,body .availTitle{color:#f5f5f7!important}
-}
+/* מצב לילה: מופעל ע"י html.night – אוטומטית מ-18:00 עד 06:00 */
+html.night{--fill:#2c2c2e!important;--ln:#38383a!important;--line:#38383a!important;--tx:#f5f5f7!important;--text:#f5f5f7!important;--mu:#9a9aa3!important;--muted:#9a9aa3!important;--bg:#000!important;--card:#1c1c1e!important;--ac-soft:#3a1f14!important;--brand-soft:#3a1f14!important;--tx2:#d4d4d8!important;--ring:#ff5a1f55!important}html.night,html.night body,html.night main,html.night #app{background:#000!important;color:#f5f5f7!important}html.night header{background:#000!important;border-color:#2c2c2e!important;color:#f5f5f7!important}html.night header::after{opacity:.6}html.night .card,html.night .oc,html.night .custCard,html.night .sheet,html.night section.card{background:#1c1c1e!important;color:#f5f5f7!important;box-shadow:0 0 0 1px #2c2c2e!important;border-color:#2c2c2e!important}html.night .bnav{background:#1c1c1e!important;border-color:#2c2c2e!important}html.night .bnav button{color:#9a9aa3!important}html.night .bnav button.on{color:#ff6a3d!important}html.night body .bnav button.fab{background:#f5f5f7!important;color:#111!important;box-shadow:0 8px 20px #0008!important}html.night .dim{background:#000a!important}html.night input,html.night select,html.night textarea,html.night .srch,html.night .qbox,html.night .filters select,html.night .fxF,html.night .fxIn,html.night .etaIn,html.night .hrange label{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}html.night input::placeholder,html.night textarea::placeholder{color:#8e8e93!important}html.night .fxF.ch{background:#1c1c1e!important;box-shadow:inset 0 0 0 2px #ff5a1f!important}html.night .py,html.night button.py,html.night .more,html.night .qi,html.night .ib,html.night .tabs,html.night .kpi div,html.night .al,html.night .qrow button,html.night #filtBtn,html.night .etaline,html.night .etarow,html.night .eta,html.night .btnSoft,html.night .cashPill{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}html.night .tabs button{color:#d4d4d8!important;background:none!important}html.night .tabs button.on{background:#3a3a3c!important;color:#fff!important}html.night .py.act2,html.night button.py.act2{background:#3a1f14!important;color:#ff9a70!important}html.night .kpi div{background:none!important}html.night .badge{background:#2c2c2e!important;color:#e5e5ea!important}html.night .nt,html.night .det .dr{background:#3a321a!important;color:#f5d98a!important}html.night .det{background:none!important}html.night .det .dr,html.night .det .dr span{background:none!important;color:#e5e5ea!important}html.night .missTag{background:#3a321a!important;color:#f5c26b!important}html.night .lateBox{background:#3a1f14!important}html.night .lateQ{color:#ff9a70!important}html.night .lateChip{background:#2c2c2e!important;color:#ff9a70!important;border-color:#4a3a30!important}html.night button.nearBtn{background:#1c1c1e!important;color:#ff9a70!important;box-shadow:inset 0 0 0 1.5px #ff5a1f!important}html.night a.lk{color:#ff8a5c!important}html.night button.act{color:#fff!important}html.night .dst b,html.night .cust,html.night h1,html.night h2,html.night h3,html.night .r1 .cust,html.night .kpi b,html.night .shh h2,html.night .shh small{color:#f5f5f7!important}html.night small,html.night .meta,html.night .tm,html.night .r1 .tm,html.night .kpi small,html.night .grpH,html.night .statusNote,html.night #note,html.night .empty,html.night .etaHint,html.night .fxH,html.night .fxF span,html.night .hrange span{color:#9a9aa3!important}html.night .al,html.night .al span{color:#f5f5f7!important;background:none!important;border-color:#2c2c2e!important}html.night .al.fixA,html.night .al.fixA span{color:#ff8a5c!important}html.night .al.del,html.night .al.del span{color:#ff6b81!important}html.night .al.warn,html.night .al.warn span{color:#f5c26b!important}html.night .etaGo{color:#fff!important}html.night .etaSkip,html.night .lnkSkip{color:#9a9aa3!important}html.night #availBox{background:#1c1c1e!important;border-color:#2c2c2e!important}html.night #availBox .stRow,html.night #availBox>#availMsgBox{background:#1c1c1e!important;color:#f5f5f7!important}html.night .cEmpty,html.night .tag{background:#2c2c2e!important}html.night body .py.unp,html.night body .py.paid,html.night body .py.wait,html.night body .r3 .py,html.night body button.py{background:#2c2c2e!important;color:#f5f5f7!important}html.night body .py.act2,html.night body button.py.act2{background:#3a1f14!important;color:#ff9a70!important}html.night body .r2 .dln,html.night body .r2 .dln span,html.night body .dln{color:#d4d4d8!important}html.night body .lnkBtn,html.night body .custCard .ib.sm{background:#2c2c2e!important;color:#f5f5f7!important}html.night body .fxn,html.night body label.fxn,html.night body .wide,html.night body label.wide{color:#d4d4d8!important}html.night body .custCard .meta,html.night body .custCard small{color:#9a9aa3!important}html.night body .stRow,html.night body .availTitle{color:#f5f5f7!important}
 /* גבהים: שני גבהים לכל הבקרים (44 משני · 52 ראשי ושדות) */
 #q,.fxF .fxIn{min-height:var(--h-sm)!important}
 button.lateChip{min-height:var(--h-md)!important}
