@@ -293,6 +293,8 @@ button.al:active{transform:none;background:var(--fill)}
 #custNew{display:inline-flex;width:auto;align-items:center;gap:6px;border:0;background:var(--ac-soft);color:var(--ac);border-radius:var(--r-pill);padding:9px 16px;font-size:var(--fs-sm);font-weight:var(--fw-2);margin:0 0 12px}
 #custList{border-radius:var(--r-md);box-shadow:0 0 0 1px var(--ln),0 4px 14px #0000000a;overflow:hidden;margin-bottom:12px}
 .custCard{display:flex;align-items:center;gap:10px;padding:13px 12px;background:#fff;cursor:pointer}
+.custCard.inact .av2,.custCard.inact .ct .cust{opacity:.55}
+.inTag{color:#3a3a3c;font-weight:var(--fw-3);margin-inline-end:6px}
 .custCard + .custCard{border-top:1px solid #f0f0f2}
 .av2{width:44px;height:44px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .custCard .ct{flex:1;min-width:0}
@@ -673,6 +675,7 @@ a.lk{color:#c2410c;font-weight:var(--fw-2);text-decoration:none;padding:3px 0}
 .fxn input{min-height:var(--h-sm)}
 /* ===== מצב לילה: אוטומטי לפי הטלפון (הצבעים של המותג נשארים) ===== */
 /* מצב לילה: מופעל ע"י html.night – אוטומטית מ-18:00 עד 06:00 */
+html.night .inTag{color:#f5f5f7!important}
 html.night{--fill:#2c2c2e!important;--ln:#38383a!important;--line:#38383a!important;--tx:#f5f5f7!important;--text:#f5f5f7!important;--mu:#9a9aa3!important;--muted:#9a9aa3!important;--bg:#000!important;--card:#1c1c1e!important;--ac-soft:#3a1f14!important;--brand-soft:#3a1f14!important;--tx2:#d4d4d8!important;--ring:#ff5a1f55!important}html.night,html.night body,html.night main,html.night #app{background:#000!important;color:#f5f5f7!important}html.night header{background:#000!important;border-color:#2c2c2e!important;color:#f5f5f7!important}html.night header::after{opacity:.6}html.night .card,html.night .oc,html.night .custCard,html.night .sheet,html.night section.card{background:#1c1c1e!important;color:#f5f5f7!important;box-shadow:0 0 0 1px #2c2c2e!important;border-color:#2c2c2e!important}html.night .bnav{background:#1c1c1e!important;border-color:#2c2c2e!important}html.night .bnav button{color:#9a9aa3!important}html.night .bnav button.on{color:#ff6a3d!important}html.night body .bnav button.fab{background:#f5f5f7!important;color:#111!important;box-shadow:0 8px 20px #0008!important}html.night .dim{background:#000a!important}html.night input,html.night select,html.night textarea,html.night .srch,html.night .qbox,html.night .filters select,html.night .fxF,html.night .fxIn,html.night .etaIn,html.night .hrange label{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}html.night input::placeholder,html.night textarea::placeholder{color:#8e8e93!important}html.night .fxF.ch{background:#1c1c1e!important;box-shadow:inset 0 0 0 2px #ff5a1f!important}html.night .py,html.night button.py,html.night .more,html.night .qi,html.night .ib,html.night .tabs,html.night .kpi div,html.night .al,html.night .qrow button,html.night #filtBtn,html.night .etaline,html.night .etarow,html.night .eta,html.night .btnSoft,html.night .cashPill{background:#2c2c2e!important;color:#f5f5f7!important;border-color:#38383a!important;box-shadow:none!important}html.night .tabs button{color:#d4d4d8!important;background:none!important}html.night .tabs button.on{background:#3a3a3c!important;color:#fff!important}html.night .py.act2,html.night button.py.act2{background:#3a1f14!important;color:#ff9a70!important}html.night .kpi div{background:none!important}html.night .badge{background:#2c2c2e!important;color:#e5e5ea!important}html.night .nt,html.night .det .dr{background:#3a321a!important;color:#f5d98a!important}html.night .det{background:none!important}html.night .det .dr,html.night .det .dr span{background:none!important;color:#e5e5ea!important}html.night .missTag{background:#3a321a!important;color:#f5c26b!important}html.night .lateBox{background:#3a1f14!important}html.night .lateQ{color:#ff9a70!important}html.night .lateChip{background:#2c2c2e!important;color:#ff9a70!important;border-color:#4a3a30!important}html.night button.nearBtn{background:#1c1c1e!important;color:#ff9a70!important;box-shadow:inset 0 0 0 1.5px #ff5a1f!important}html.night a.lk{color:#ff8a5c!important}html.night button.act{color:#fff!important}html.night .dst b,html.night .cust,html.night h1,html.night h2,html.night h3,html.night .r1 .cust,html.night .kpi b,html.night .shh h2,html.night .shh small{color:#f5f5f7!important}html.night small,html.night .meta,html.night .tm,html.night .r1 .tm,html.night .kpi small,html.night .grpH,html.night .statusNote,html.night #note,html.night .empty,html.night .etaHint,html.night .fxH,html.night .fxF span,html.night .hrange span{color:#9a9aa3!important}html.night .al,html.night .al span{color:#f5f5f7!important;background:none!important;border-color:#2c2c2e!important}html.night .al.fixA,html.night .al.fixA span{color:#ff8a5c!important}html.night .al.del,html.night .al.del span{color:#ff6b81!important}html.night .al.warn,html.night .al.warn span{color:#f5c26b!important}html.night .etaGo{color:#fff!important}html.night .etaSkip,html.night .lnkSkip{color:#9a9aa3!important}html.night #availBox{background:#1c1c1e!important;border-color:#2c2c2e!important}html.night #availBox .stRow,html.night #availBox>#availMsgBox{background:#1c1c1e!important;color:#f5f5f7!important}html.night .cEmpty,html.night .tag{background:#2c2c2e!important}html.night body .py.unp,html.night body .py.paid,html.night body .py.wait,html.night body .r3 .py,html.night body button.py{background:#2c2c2e!important;color:#f5f5f7!important}html.night body .py.act2,html.night body button.py.act2{background:#3a1f14!important;color:#ff9a70!important}html.night body .r2 .dln,html.night body .r2 .dln span,html.night body .dln{color:#d4d4d8!important}html.night body .lnkBtn,html.night body .custCard .ib.sm{background:#2c2c2e!important;color:#f5f5f7!important}html.night body .fxn,html.night body label.fxn,html.night body .wide,html.night body label.wide{color:#d4d4d8!important}html.night body .custCard .meta,html.night body .custCard small{color:#9a9aa3!important}html.night body .stRow,html.night body .availTitle{color:#f5f5f7!important}
 /* גבהים: שני גבהים לכל הבקרים (44 משני · 52 ראשי ושדות) */
 #q,.fxF .fxIn{min-height:var(--h-sm)!important}
@@ -767,6 +770,7 @@ button.act{width:112px!important;white-space:nowrap}
   <!-- ===== לקוחות ומחירונים ===== -->
   <section id="custView" style="display:none">
     <div class="note" id="custNote"></div>
+    <div class="tabs" id="custTabs" style="display:none"><button type="button" data-v="active">פעילים</button><button type="button" data-v="inactive">לא פעילים</button><button type="button" data-v="all">הכול</button></div>
     <button type="button" class="addBtn" id="custNew"><svg class="ic s"><use href="#i-plus"/></svg><span>לקוח חדש</span></button>
     <a class="sheetLink" id="sheetLink" target="_blank" rel="noopener" style="display:none"><svg class="ic s"><use href="#i-file-text"/></svg><span>עריכת מחירים בטבלה בגוגל</span></a>
     <div id="custList"></div>
@@ -783,6 +787,7 @@ button.act{width:112px!important;white-space:nowrap}
     <div id="ceCustFields">
       <div class="grid">
         <label class="wide">שם העסק *<input id="ce_name" maxlength="80"></label>
+        <label class="chk wide"><input type="checkbox" id="ce_active"> לקוח פעיל <span class="opt">(סימון בלבד – הלינק ממשיך לעבוד)</span></label>
         <label class="wide">כתובת איסוף<input id="ce_addr" maxlength="150" placeholder="רחוב, מספר, עיר"></label>
         <label>טלפון<input id="ce_phone" inputmode="tel" maxlength="20"></label>
         <label>כותרת בדף <span class="opt">(לא חובה)</span><input id="ce_title" maxlength="80" placeholder="🌸 שם החנות"></label>
@@ -1500,6 +1505,7 @@ function update(o, status, btn, extra) {
 
 $("loginBtn").onclick = () => { key = $("pw").value.trim(); if (!key) return; setKey(key); load(); };
 $("pw").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("custTabs").onclick = e => { const b = e.target.closest("button[data-v]"); if (b) { custView = b.dataset.v; renderCustomers(); } };
 $("filtBtn").onclick = () => { filtOpen = !filtOpen; render(); };
 $("refresh").onclick = () => view === "customers" ? loadCustomers() : load();
 
@@ -1693,8 +1699,17 @@ function loadCustomers() {
     .catch(() => { $("custNote").textContent = "אין חיבור לטבלה כרגע – נסה רענון"; });
 }
 
+let custView = "active";   // פעילים / לא פעילים / הכול – סימון לסידור הרשימה בלבד
 function renderCustomers() {
-  const list = customers.filter(c => c.code !== DEFAULT_CODE).sort((a, b) => a.name.localeCompare(b.name, "he"));
+  const all = customers.filter(c => c.code !== DEFAULT_CODE), nOff = all.filter(c => c.inactive).length;
+  if (!nOff) custView = "active";
+  $("custTabs").style.display = nOff ? "" : "none";
+  $("custTabs").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.v === custView);
+    if (b.dataset.v === "active") b.textContent = `פעילים (${all.length - nOff})`;
+    if (b.dataset.v === "inactive") b.textContent = `לא פעילים (${nOff})`;
+  });
+  const list = all.filter(c => custView === "all" || (custView === "inactive") === !!c.inactive).sort((a, b) => a.name.localeCompare(b.name, "he"));
   const def = customers.find(c => c.code === DEFAULT_CODE);
   $("seedBox").style.display = customers.length ? "none" : "block";
   const cards = list.map(c => custCard(c));
@@ -1711,11 +1726,11 @@ function custCard(c) {
   if (isDef) av.append(ico("users")); else av.textContent = em ? em[1] : (c.name || "?").trim().charAt(0);
   const btn = (i, l, fn) => aria(el("button", { type: "button", className: "ib sm", onclick: e => { e.stopPropagation(); fn(e.currentTarget); } }, ico(i, "s")), l);
   const meta = n ? `${n} יעדים · ${priceRange(c.prices)}` : (isDef ? "אין מחירון – \"המחיר ייקבע בשיחה\"" : "מחיר לפי הסכם");
-  return el("section", { className: "custCard", onclick: () => openEditor(c) },
+  return el("section", { className: "custCard" + (c.inactive ? " inact" : ""), onclick: () => openEditor(c) },
     av,
     el("div", { className: "ct" },
       el("div", { className: "cust", textContent: isDef ? "לקוחות מזדמנים" : c.name }),
-      el("div", { className: "meta", textContent: (isDef ? "הדף הכללי · " : "") + meta })),
+      el("div", { className: "meta" }, c.inactive ? el("b", { className: "inTag", textContent: "לא פעיל" }) : null, (isDef ? "הדף הכללי · " : "") + meta)),
     el("button", { type: "button", className: "lnkBtn", onclick: e => { e.stopPropagation(); copyText(link, e.currentTarget); } }, "לינק"),
     isDef ? null : btn("ellipsis", "עוד פעולות", () => openCustMenu(c, link)));
 }
@@ -1844,6 +1859,7 @@ function openEditor(c, dup) {
   $("ce_nameOpt").checked = !!c.nameOptional; $("ce_floor").checked = !!c.floorApt; $("ce_hideDone").checked = !!c.hideDoneTime;
   $("ce_urgOn").checked = isNew && !dup ? false : !c.noUrgent;
   $("ceSet").open = false; setSum();
+  $("ce_active").checked = !c.inactive;
   $("ce_qty").checked = !!c.qty; $("ce_todayNote").value = c.todayNote || "";
   $("ceRows").replaceChildren();
   (c.prices || []).forEach(p => addRow(p));
@@ -1967,7 +1983,7 @@ $("ceSave").onclick = () => {
         pay: $("ce_cash").checked ? "מזומן" : "", urgentExtra: $("ce_urgent").value || 0, fixedPickup: $("ce_fixed").checked,
         hidePayer: $("ce_hidePayer").checked, greeting: false,
         nameOptional: $("ce_nameOpt").checked, floorApt: $("ce_floor").checked, hideDoneTime: $("ce_hideDone").checked,
-        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, todayNote: $("ce_todayNote").value.trim(),
+        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked,
         sizes: $("ce_sizes").value.split(",").map(x => x.trim()).filter(Boolean) };
   customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets }));
   const btn = $("ceSave"), orig = btn.innerHTML; btn.disabled = true; btn.textContent = "שומר…";
