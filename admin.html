@@ -1215,7 +1215,23 @@ function openFix(o) {
   const [fName, name] = F("שם המקבל", o.recipient);
   const [fPhone, phone] = F("טלפון", String(o.phone || "").replace(/^'/, ""), { inputMode: "tel" });
   const [fStreet, street] = F("רחוב ומספר", street0);
-  const [fNotes, notes] = F("קומה, דירה והערות לשליח", o.notes, { tag: "textarea", rows: 2 });
+  // הערות הלקוח נשמרות כטקסט אחד: "קומה 2 · דירה 12 · כניסה א · קוד 1234# · הערה" – כאן מפרקים לשדות ומרכיבים בחזרה
+  const hadMiss = MISS_RE.test(o.notes || "");
+  const parts = { "קומה": "", "דירה": "", "כניסה": "", "קוד": "" }, rest = [];
+  noMiss(o.notes).split(" · ").map(x => x.trim()).filter(Boolean).forEach(seg => {
+    const m = /^(קומה|דירה|כניסה|קוד)\s+(.+)$/.exec(seg);
+    if (m && !parts[m[1]]) parts[m[1]] = m[2]; else rest.push(seg);
+  });
+  const [fFloor, floor] = F("קומה", parts["קומה"]);
+  const [fApt, apt] = F("דירה", parts["דירה"]);
+  const [fEnt, ent] = F("כניסה", parts["כניסה"]);
+  const [fCode, code] = F("קוד בניין", parts["קוד"]);
+  const [fNotes, notes] = F("הערות לשליח", rest.join(" · "), { tag: "textarea", rows: 2 });
+  const composeNotes = () => {
+    const f = floor.value.trim(), a = apt.value.trim();
+    return [f && "קומה " + f, a && "דירה " + a, ent.value.trim() && "כניסה " + ent.value.trim(), code.value.trim() && "קוד " + code.value.trim(), notes.value.trim(),
+      hadMiss && !f && !a && "⚠️ קומה ודירה לא צוינו"].filter(Boolean).join(" · ");
+  };
   const [fDest, sel] = F("יעד", "", { tag: "select" });
   sel.append(...prices.map(p => el("option", { value: p.label, textContent: `${p.label} · ₪${p.price}` })));
   sel.value = o.dest || (prices[0] && prices[0].label) || "";
@@ -1230,12 +1246,12 @@ function openFix(o) {
     if (ph && !/^0\d{8,9}$/.test(ph.replace(/\D/g, "").replace(/^972/, "0"))) { msg.textContent = "מספר הטלפון לא תקין"; return; }
     go.disabled = true; go.textContent = "שומר…"; msg.textContent = "";
     const body = { action: "editOrder", key, no: o.no, dest: sel.value, price: Number(pr),
-      recipient: name.value.trim(), phone: ph, street: street.value.trim(), notes: notes.value.trim() };
+      recipient: name.value.trim(), phone: ph, street: street.value.trim(), notes: composeNotes() };
     fetch(SHEET_URL, { method: "POST", body: JSON.stringify(body) })
       .then(r => r.json())
       .then(d => {
         if (!d || !d.ok) throw new Error((d && d.error) || "לא התקבלה תשובה");
-        const was = { recipient: o.recipient, phone: String(o.phone || ""), address: o.address, notes: o.notes || "", dest: o.dest, price: o.price };
+        const was = { recipient: o.recipient, phone: String(o.phone || ""), address: o.address, notes: String(o.notes || "").trim(), dest: o.dest, price: o.price };
         o.price = d.price; o.dest = d.dest; o.recipient = body.recipient; o.phone = body.phone; o.notes = body.notes;
         o.address = d.address || ((body.street ? body.street + ", " : "") + d.dest);
         o.steps = [String(o.steps || "").split("|").filter(x => x && !/^תוקן /.test(x)), "תוקן"].flat().join("|");
@@ -1262,7 +1278,8 @@ function openFix(o) {
       el("div", {}, el("small", { textContent: `${o.customer || "לקוח"} · #${o.no}` }), el("h2", { textContent: "תיקון פרטים" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     el("div", { className: "fxH", textContent: "המקבל" }),
-    el("div", { className: "fx2" }, fName, fPhone), fStreet, fNotes,
+    el("div", { className: "fx2" }, fName, fPhone), fStreet,
+    el("div", { className: "fx2" }, fFloor, fApt), el("div", { className: "fx2" }, fEnt, fCode), fNotes,
     el("div", { className: "fxH", textContent: "יעד ומחיר" }),
     el("div", { className: "fx2" }, fDest, fPrice), msg, go);
   document.body.classList.add("sheetOpen");
