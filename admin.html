@@ -1529,12 +1529,14 @@ function saveAvail(available, message, urgent) {
     .catch(() => { avail = prev; availHoldUntil = 0; renderAvail(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 // ⏻ – לחיצה על העיגול או על כל השורה מדליקה / מכבה
-$("availRow").onclick = () => { const v = !avail.available; saveAvail(v, v ? "" : $("availMsg").value.trim()); };
+// כיבוי בטעות מראה ללקוחות שאתה לא זמין – לכן כיבוי דורש בחירה מכוונת בחלונית; הדלקה היא לחיצה אחת
+$("availRow").onclick = () => { if (avail.available) openAvailSheet(true); else saveAvail(true, ""); };
 $("urgRow").onclick = () => saveAvail(avail.available, avail.message || "", avail.urgent === false);
 // הודעות מוכנות ללקוחות כשלא פנוי
 // "לא פנוי": שורה אחת – לחיצה פותחת חלון קטן לבחירת ההודעה
 const AVAIL_QUICK = ["חוזר בעוד שעה", "סגור להיום", "חוזר מחר בבוקר"];
-$("availMsgBox").onclick = () => {
+$("availMsgBox").onclick = () => openAvailSheet(false);
+function openAvailSheet(closing) {
   const cur = avail.message || "", custom = cur && AVAIL_QUICK.indexOf(cur) === -1;
   const inp = el("input", { className: "amIn", maxLength: 120, placeholder: "למשל: חוזר ב-16:00", value: custom ? cur : "" });
   const save = el("button", { type: "button", className: "etaGo", textContent: "שמירה", onclick: () => { closeOrder(); saveAvail(false, inp.value.trim()); } });
@@ -1542,14 +1544,14 @@ $("availMsgBox").onclick = () => {
   const opt = (t, m, on, fn) => el("button", { type: "button", className: "amOpt" + (on ? " on" : ""), onclick: fn }, el("span", { className: "rd" }), el("span", { textContent: t }));
   const pick = m => { closeOrder(); $("availMsg").value = m; saveAvail(false, m); };
   $("oBody").replaceChildren(
-    el("div", { className: "shh" }, el("div", {}, el("h2", { textContent: "מה הלקוחות יראו" })),
+    el("div", { className: "shh" }, el("div", {}, el("h2", { textContent: closing ? "לסגור הזמנות?" : "מה הלקוחות יראו" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     opt("ארי לא פנוי כרגע", "", !cur, () => pick("")),
     ...AVAIL_QUICK.map(t => opt(t, t, cur === t, () => pick(t))),
     opt("הודעה אחרת…", null, custom, e => { box.hidden = false; e.currentTarget.parentNode.querySelectorAll(".amOpt").forEach(b => b.classList.toggle("on", b === e.currentTarget)); inp.focus(); }),
     box);
   document.body.classList.add("sheetOpen");
-};
+}
 
 /* ---------- הוספת הזמנה ידנית ---------- */
 const F = ["no", "time", "customer", "recipient", "address", "phone", "item", "when", "price", "pay", "pickup", "pickupPhone", "notes"];
