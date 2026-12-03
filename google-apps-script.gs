@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-02a";
+const CODE_VERSION = "2026-12-03a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -177,6 +177,12 @@ function setStatus(o) {
   if (o.eta !== undefined) sheet.getRange(row, COL.eta).setValue(/^\d{1,2}:\d{2}$/.test(String(o.eta)) ? "'" + o.eta : "");
   else if (o.status !== "נמסר") sheet.getRange(row, COL.eta).setValue("");
   stampStep(sheet, row, o.status);
+  // "איך נמסר" (הושאר ליד הדלת / נמסר לשכן…) – נשמר בזמני הסטטוס כ"מסירה …"; חזרה אחורה מוחקת אותו
+  const how = o.status === "נמסר" ? str(o.handoff, 40).replace(/\|/g, " ") : "";
+  if (how) {
+    const cell = sheet.getRange(row, COL.steps), cur = String(cell.getDisplayValue() || "");
+    cell.setValue(cur ? cur + "|מסירה " + how : "מסירה " + how);
+  }
   return json({ ok: true });
 }
 
