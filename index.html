@@ -899,6 +899,7 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
       <div class="etaBig" id="etaBig" style="display:none"><span class="eIc"><svg class="ic"><use id="etaIc" href="#i-clock"/></svg></span><div><small id="etaLbl">זמן הגעה משוער</small><b id="etaTime"></b></div><span class="eLeft" id="etaLeft"></span></div>
       <div class="etaUpd" id="etaUpd" style="display:none"><svg class="ic"><use href="#i-refresh-cw"/></svg><span id="etaUpdT">זמן ההגעה עודכן</span></div>
       <div class="nearBox" id="nearBox" style="display:none"><svg class="ic"><use href="#i-map-pin"/></svg><b>ארי ממש קרוב – עוד כ-5 דקות</b></div>
+      <div class="trkNo" id="handoffNote" style="display:none;color:var(--text);background:var(--bg)"></div>
       <div class="trkNo" id="trkNo" style="display:none">ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר</div>
       <button type="button" class="primary" id="doneMore"><svg class="ic"><use href="#i-plus"/></svg><span>משלוח נוסף</span></button>
       <div class="fixRow" id="doneFixRow" style="display:none">
@@ -1871,6 +1872,8 @@ function paintTrack(st, eta, steps) {
   $("dueBox").style.display = showDue ? "" : "none";
   if (du) { $("dueTime").textContent = (du.day ? du.day + " " : "היום ") + du.time; $("dueBox").querySelector("small").textContent = du.sched ? "מתוזמן ל" : "צריך להגיע עד"; }
   $("doneH").textContent = DONE_H[st] || DONE_H["חדשה"];
+  const hm = st === "נמסר" ? /(?:^|\|)מסירה ([^|]*)/.exec(steps || "") : null;
+  $("handoffNote").textContent = hm ? hm[1] : ""; $("handoffNote").style.display = hm ? "" : "none";
   const bad = st === "לא פנוי" || st === "בוטלה";
   document.querySelector("#doneBox .done").classList.toggle("void", bad);
   $("okUse").setAttribute("href", bad ? "#i-x" : "#i-check");
