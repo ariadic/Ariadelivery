@@ -1968,7 +1968,7 @@ function showPayCard(record) {
     $("bitGo").href = CONFIG.bitLink;
     $("bitGoT").textContent = amount ? `תשלום ${amount} בביט` : "תשלום בביט";
     $("bitCap").textContent = "מספר ההזמנה יועתק – הדביקו בסיבת ההעברה";
-    $("bitGo").onclick = () => { copyText(record.no).then(ok => { if (ok) $("bitCap").textContent = "✓ מספר ההזמנה הועתק – הדביקו בסיבת ההעברה"; }); };
+    $("bitGo").onclick = () => { copyText(record.no).then(ok => { if (ok) $("bitCap").textContent = "מספר ההזמנה הועתק – הדביקו בסיבת ההעברה"; }); };
   }
   $("payHint").style.display = bitGo ? "none" : "";
   $("payHint").textContent = bitGo ? ""

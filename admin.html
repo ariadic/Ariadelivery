@@ -1655,7 +1655,7 @@ $("parseBtn").onclick = () => {
     f(k).value = k === "time" ? toLocalInput(o[k]) : o[k]; n++;
   });
   $("parseMsg").style.color = n ? "var(--ok)" : "var(--err)";
-  $("parseMsg").textContent = n ? `✓ מולאו ${n} שדות – בדוק שהכול נכון ושמור` : "לא זוהו פרטים בהודעה – אפשר למלא ידנית";
+  $("parseMsg").textContent = n ? `מולאו ${n} שדות – בדוק שהכול נכון ושמור` : "לא זוהו פרטים בהודעה – אפשר למלא ידנית";
 };
 
 $("addSave").onclick = () => {
@@ -1679,7 +1679,7 @@ $("addSave").onclick = () => {
   post(rec)
     .then(() => status !== "חדשה" ? new Promise(r => setTimeout(r, 1500)).then(() => post({ action: "setStatus", key, no, status })) : null)
     .then(() => {
-      closeAdd(); $("note").textContent = `✓ הזמנה #${no} נשמרה – מרענן…`;
+      closeAdd(); $("note").textContent = `הזמנה #${no} נשמרה – מרענן…`;
       setTimeout(load, 1500);
     })
     .catch(() => { $("addErr").textContent = "השמירה נכשלה – בדוק חיבור לאינטרנט ונסה שוב"; })
@@ -1853,7 +1853,7 @@ function priceRange(p) { const v = p.map(x => x.price); return `₪${Math.min(..
 function copyText(t, btn) {
   const done = () => {
     const o = btn.innerHTML; btn.classList.add("copied");
-    if (btn.classList.contains("ib")) btn.replaceChildren(ico("check", "s")); else btn.textContent = "✓ הועתק";
+    if (btn.classList.contains("ib")) btn.replaceChildren(ico("check", "s")); else btn.textContent = "הועתק";
     setTimeout(() => { btn.innerHTML = o; btn.classList.remove("copied"); }, 1500);
   };
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt("העתק את הלינק:", t));
@@ -2000,7 +2000,7 @@ $("ceQuickBtn").onclick = () => {
   readRows().filter(r => !r.label && !r.price).forEach(r => r.row.remove());
   countRows();
   $("ceErr").style.color = "var(--ok)";
-  $("ceErr").textContent = added || updated ? `✓ נוספו ${added}, עודכנו ${updated} – לא לשכוח לשמור` : "לא זוהו שורות. כותבים: שם ואז מחיר, למשל: נשר 40";
+  $("ceErr").textContent = added || updated ? `נוספו ${added}, עודכנו ${updated} – לא לשכוח לשמור` : "לא זוהו שורות. כותבים: שם ואז מחיר, למשל: נשר 40";
   $("ceQuick").value = "";
 };
 $("ceCopyBtn").onclick = () => {
@@ -2038,7 +2038,7 @@ $("ceSave").onclick = () => {
       const saved = customers.find(c => c.code === editing.code);
       if (!saved) { err.textContent = "השמירה לא נקלטה – בדוק שהקוד בגוגל מעודכן, ונסה שוב"; return; }
       showView("customers");
-      $("custNote").textContent = `✓ נשמר: ${isDef ? "לקוחות מזדמנים" : saved.name}` + (editing.isNew ? " – הלינק שלו מוכן למטה" : "");
+      $("custNote").textContent = `נשמר: ${isDef ? "לקוחות מזדמנים" : saved.name}` + (editing.isNew ? " – הלינק שלו מוכן למטה" : "");
     })
     .catch(() => { err.textContent = "השמירה נכשלה – בדוק חיבור לאינטרנט ונסה שוב"; })
     .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
@@ -2047,7 +2047,7 @@ $("ceDup").onclick = () => {
   const c = customers.find(x => x.code === editing.code);
   if (!c) return;
   openEditor(c, true);
-  $("ceErr").textContent = "✓ הועתקו כל ההגדרות והמחירון – נשאר למלא שם, כתובת וטלפון ולשמור";
+  $("ceErr").textContent = "הועתקו כל ההגדרות והמחירון – נשאר למלא שם, כתובת וטלפון ולשמור";
   $("ceErr").style.color = "#15803d";
   setTimeout(() => $("ce_name").focus(), 50);
 };
@@ -2065,7 +2065,7 @@ $("ceFrom").onchange = () => {
   const c = customers.find(x => x.code === $("ceFrom").value);
   if (!c) { openEditor(null); return; }
   openEditor(c, true);
-  $("ceErr").textContent = "✓ הועתקו ההגדרות והמחירון – נשאר למלא שם, כתובת וטלפון ולשמור";
+  $("ceErr").textContent = "הועתקו ההגדרות והמחירון – נשאר למלא שם, כתובת וטלפון ולשמור";
   $("ceErr").style.color = "#15803d";
 };
 $("seedBtn").onclick = () => {
