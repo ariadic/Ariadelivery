@@ -683,7 +683,8 @@ html.night{--fill:#2c2c2e!important;--ln:#38383a!important;--line:#38383a!import
 /* לילה: כרטיסי טפסים שבמצב יום חלק בלי מסגרת (כניסה, הזמנה ידנית, עריכת לקוח) – נשארים חלקים, בלי קופסה בלי ריפוד */
 html.night section.card.login,html.night section.card#addBox,html.night section.card#custEdit{background:transparent!important;box-shadow:none!important}
 html.night .login button{box-shadow:none!important}
-html.night button.pwr:not(.on){background:#2c2c2e!important;color:#9a9aa3!important;box-shadow:inset 0 0 0 2px #48484a!important}
+html.night button.pwr:not(.on){background:#2c2c2e!important;color:#9a9aa3!important;box-shadow:inset 0 0 0 2px var(--ln)!important}
+html.night .grid label:focus-within,html.night .amQuick button{background:var(--fill)!important;color:var(--tx)!important}
 /* גבהים: שני גבהים לכל הבקרים (44 משני · 52 ראשי ושדות) */
 #q,.fxF .fxIn{min-height:var(--h-sm)!important}
 button.lateChip{min-height:var(--h-md)!important}
