@@ -1934,7 +1934,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { po
 const SEEN_KEY = "ariSeenStatus", WATCH_DONE = ["נמסר", "לא פנוי", "בוטלה", "נמחקה"];
 let watchBusy = false;
 function updLine(rec, st, eta, steps, prev) {
-  const who = rec.recipient ? rec.recipient + ": " : "", e = parseEta(eta).time, hm = /(?:^|\|)מסירה ([^|]*)/.exec(steps || "");
+  const who = [rec.recipient, rec.address].filter(Boolean).join(" · ") + ": ", e = parseEta(eta).time, hm = /(?:^|\|)מסירה ([^|]*)/.exec(steps || "");
   if (st === "נמסר") return who + "המשלוח נמסר" + (hm ? " (" + hm[1] + ")" : "");
   if (st === "לא פנוי") return who + "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
   if (st === "נאסף") return who + "המשלוח נאסף ובדרך אליך" + (e ? ", יגיע בערך ב-" + e : "");
