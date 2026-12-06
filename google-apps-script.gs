@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-03a";
+const CODE_VERSION = "2026-12-06a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -53,6 +53,7 @@ function doPost(e) {
     if (o && o.action === "setNear") return setNear(o);
     if (o && o.action === "setDoneTime") return setDoneTime(o);
     if (o && o.action === "setAvailability") return setAvailability(o);
+    if (o && o.action === "setNotice") return setNotice(o);
     if (o && o.action === "setPaid") return setPaid(o);
     if (o && o.action === "editOrder") return editOrder(o);
     if (o && o.action === "receipt") return makeReceipt(o);
@@ -658,7 +659,16 @@ function deleteOrder(o) {
 /* ---------- זמינות כללית (פנוי / לא פנוי) ---------- */
 function getAvailability() {
   const a = PropertiesService.getScriptProperties().getProperties();       // קריאה אחת במקום שלוש
-  return { available: a.AVAILABLE !== "0", message: a.AVAIL_MSG || "", urgent: a.URGENT !== "0" };
+  return { available: a.AVAILABLE !== "0", message: a.AVAIL_MSG || "", urgent: a.URGENT !== "0",
+    noticeOn: a.NOTICE_ON === "1", noticeText: a.NOTICE_TEXT || "" };
+}
+// הודעה קופצת ללקוחות (מזג אוויר, חג וכו') – ארי מדליק ומכבה ידנית
+function setNotice(o) {
+  if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty("NOTICE_ON", o.on ? "1" : "0");
+  if (typeof o.text === "string") props.setProperty("NOTICE_TEXT", o.text.replace(/\r/g, "").trim().slice(0, 600));
+  return json(Object.assign({ ok: true }, getAvailability()));
 }
 function setAvailability(o) {
   if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });

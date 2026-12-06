@@ -606,6 +606,7 @@ label.chk input[type=checkbox]:checked::after{right:23px}
 #availBox .stRow{border-radius:0!important;background:#fff!important;padding:12px 14px!important;flex:1;min-width:0}
 #availBox .stRow + .stRow{border-top:0!important;border-right:1px solid var(--line)!important}
 #availBox .pair{display:flex}
+#availBox #noticeRow{border-top:1px solid var(--line)!important;cursor:pointer}
 #availBox > #availMsgBox{border-radius:0!important;background:#fff!important;border-top:1px solid var(--line)!important;min-height:46px}
 .kpi{gap:0!important;margin:0 0 26px!important}
 .kpi div{background:none!important;border-radius:0!important;padding:2px 14px!important}
@@ -717,6 +718,10 @@ button.act{width:112px!important;white-space:nowrap}
         <div class="at"><div class="availTitle"><svg class="ic s uic"><use href="#i-zap"/></svg><span id="urgTitle"></span></div><div class="meta" id="urgSub"></div></div>
         <button type="button" class="pwr u" id="urgPw" aria-label="מקבל דחופים"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg></button>
       </div>
+      </div>
+      <div class="stRow" id="noticeRow">
+        <div class="at"><div class="availTitle">הודעה קופצת ללקוחות</div><div class="meta" id="noticeSub"></div></div>
+        <button type="button" class="pwr" id="noticePw" aria-label="הודעה קופצת ללקוחות"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg></button>
       </div>
       <input type="hidden" id="availMsg">
       <button type="button" id="availMsgBox" style="display:none"><svg class="ic s"><use href="#i-message-square-text"/></svg><span id="availPrev"></span><svg class="ic s chev"><use href="#i-chevron-left"/></svg></button>
@@ -857,6 +862,8 @@ const BADGES = { "חדשה": ["חדשה", "new"], "נאסף": ["נאסף", "pick
 const CLOSED = ["נמסר", "לא פנוי", "בוטלה"];
 const VOID = s => s === "לא פנוי" || s === "בוטלה";        // לא בוצעו – לא נספרים בכסף
 let avail = { available: true, message: "" };
+let notice = { on: false, text: "" }, noticeHoldUntil = 0;
+const NOTICE_DEFAULT = "לקוחות יקרים, עקב תנאי מזג האוויר משלוחים ימסרו בין שעה וחצי ל-3 שעות.\nאפשר ליצור קשר טלפונית ונמסור לך זמן הגעה משוער. זמן המסירה ללקוח לשיקולכם.\nתודה וחג אורים שמח :)";
 let morning = { keys: false, live: false };
 
 const $ = id => document.getElementById(id);
@@ -916,6 +923,7 @@ function applyList(d, savedAt, startedAt) {
     if (Date.now() > h.until || (h.postedAt && startedAt && startedAt > h.postedAt)) delete optHold[x.no]; else Object.assign(x, h.fields); });
   fillCustomers();
   if (typeof d.available === "boolean" && Date.now() > availHoldUntil) avail = { available: d.available, message: d.message || "", urgent: d.urgent !== false };
+  if (typeof d.noticeOn === "boolean" && Date.now() > noticeHoldUntil) notice = { on: d.noticeOn, text: d.noticeText || "" };
   morning = d.morning || { keys: false, live: false };
   renderAvail();
   $("loginBox").style.display = "none"; $("bnav").style.display = ""; $("refresh").style.display = "";
@@ -1566,6 +1574,8 @@ function renderAvail() {
   $("availSub").textContent = on ? "מקבל הזמנות" : "הזמנות סגורות";
   const m = avail.message || "";
   $("availPrev").replaceChildren("הלקוחות רואים: ", el("b", { textContent: `"ארי לא פנוי כרגע${m ? " – " + m : ""}"` }));
+  $("noticePw").classList.toggle("on", notice.on); $("noticePw").setAttribute("aria-pressed", notice.on);
+  $("noticeSub").textContent = notice.on ? "מוצגת ללקוחות עכשיו" : "כבויה";
   $("availMsgBox").style.display = on ? "none" : "";
   $("availMsg").value = avail.message || "";
 }
@@ -1582,6 +1592,26 @@ function saveAvail(available, message, urgent) {
 // כיבוי בטעות מראה ללקוחות שאתה לא זמין – לכן כיבוי דורש בחירה מכוונת בחלונית; הדלקה היא לחיצה אחת
 $("availRow").onclick = () => { if (avail.available) openAvailSheet(true); else saveAvail(true, ""); };
 $("urgRow").onclick = () => saveAvail(avail.available, avail.message || "", avail.urgent === false);
+// הודעה קופצת ללקוחות: שורה אחת – לחיצה פותחת חלונית עם הטקסט ופעולה אחת (הצגה / עדכון / כיבוי)
+function saveNotice(on, text) {
+  const prev = notice;
+  notice = { on, text }; noticeHoldUntil = Date.now() + 15000; renderAvail();
+  fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setNotice", key, on, text }) })
+    .catch(() => { notice = prev; noticeHoldUntil = 0; renderAvail(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
+}
+$("noticeRow").onclick = () => {
+  const ta = el("textarea", { rows: 7, maxLength: 600, style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--text);border-radius:var(--r-sm);padding:12px;font:inherit;font-size:var(--fs-md);line-height:1.5" }); ta.value = notice.text || NOTICE_DEFAULT;
+  const btns = notice.on
+    ? [el("button", { type: "button", className: "etaGo", textContent: "עדכון הטקסט", onclick: () => { closeOrder(); saveNotice(true, ta.value.trim()); } }),
+       el("button", { type: "button", className: "lnkSkip", textContent: "כיבוי ההודעה", onclick: () => { closeOrder(); saveNotice(false, ta.value.trim()); } })]
+    : [el("button", { type: "button", className: "etaGo", textContent: "להציג ללקוחות עכשיו", onclick: () => { closeOrder(); saveNotice(true, ta.value.trim()); } })];
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("h2", { textContent: "הודעה קופצת ללקוחות" })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    el("p", { className: "etaHint", textContent: "הלקוחות רואים אותה כשהם פותחים את הדף, עד שתכבה אותה." }),
+    ta, el("div", { style: "height:12px" }), ...btns);
+  document.body.classList.add("sheetOpen");
+};
 // הודעות מוכנות ללקוחות כשלא פנוי
 // "לא פנוי": שורה אחת – לחיצה פותחת חלון קטן לבחירת ההודעה
 const AVAIL_QUICK = ["חוזר בעוד שעה", "סגור להיום", "חוזר מחר בבוקר"];

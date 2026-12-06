@@ -315,6 +315,11 @@ button.secondary{background:var(--fill);border:0;color:var(--tx);border-radius:v
 button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 /* חלונית מלמטה */
 .dim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.popOv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:#0007}
+.popOv[hidden]{display:none}
+.popBox{width:100%;max-width:420px;background:#fff;border-radius:var(--r-lg);padding:22px 20px 16px;box-shadow:0 20px 60px #0004}
+.popBox p{margin:0 0 16px;font-size:var(--fs-md);line-height:1.6;white-space:pre-line;color:var(--text)}
+.popBox button{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:82vh;display:flex;flex-direction:column;background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:10px 18px calc(14px + env(safe-area-inset-bottom));z-index:51;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s;box-shadow:0 -10px 40px #0003;direction:rtl}
 body.sheetOpen .dim{opacity:1;pointer-events:auto}
 body.sheetOpen .sheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
@@ -732,6 +737,7 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
 <main>
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
+  <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">הבנתי</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -1599,9 +1605,19 @@ function checkAvailability() {
       const n = $("availNotice");
       n.textContent = d.available ? "" : "ארי לא פנוי כרגע למשלוחים" + (d.message ? ` – ${d.message}` : "");
       n.style.display = d.available ? "none" : "block";
+      showPopup(d.noticeOn && d.noticeText ? d.noticeText : "");
     })
     .catch(() => {});
 }
+// הודעה קופצת מארי (מזג אוויר, חג…): מוצגת עד שהלקוח לוחץ "הבנתי" – ובפתיחה הבאה של הדף שוב, כל עוד ארי לא כיבה אותה
+let popShown = "";
+function showPopup(text) {
+  const ov = $("popOv");
+  if (!text) { ov.hidden = true; popShown = ""; return; }
+  if (popShown === text) return;
+  popShown = text; $("popText").textContent = text; ov.hidden = false;
+}
+$("popOk").onclick = () => { $("popOv").hidden = true; };
 checkAvailability();
 // חזרה מדף התשלום של מורנינג: ?paid=מס' → מסך ההזמנה · ?payfail=מס' → חזרה לטופס עם הפרטים
 setTimeout(function payReturn() {           // אחרי שכל הדף נטען (ההיסטוריה וכו')
