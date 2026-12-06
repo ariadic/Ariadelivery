@@ -398,7 +398,7 @@ body.typing{padding-bottom:24px}
 .waitPay{background:var(--ac-soft);color:#c2410c}
 .sheetLink{color:var(--tx);font-size:var(--fs-sm);font-weight:var(--fw-1);padding:12px}.sheetLink .ic{color:var(--mu)}
 .quotaBox{background:var(--ac-soft);color:#c2410c}
-.staleBox{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:var(--fw-3)}.staleBox button{flex:none;border:0;border-radius:99px;background:var(--ac);color:#fff;font:inherit;font-weight:var(--fw-3);height:var(--h-sm);padding:0 14px;cursor:pointer}
+.staleBox{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:var(--fw-3)}.staleBox button{flex:none;border:0;border-radius:var(--r-pill);background:var(--ac);color:#fff;font:inherit;font-weight:var(--fw-3);height:var(--h-sm);padding:0 14px;cursor:pointer}
 .pd{background:var(--ac-soft);color:#c2410c}
 .nt .ic{color:var(--mu)}
 /* ---------- אוברול: זמינות בשורה אחת, סינון בכפתור, קבוצות, מתגים, מחירון בשורה ---------- */
@@ -921,6 +921,7 @@ function optApply(o, fields) {
 }
 let lastOkAt = Date.now();
 $("staleBtn").onclick = () => { load(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lastOkAt = Math.max(lastOkAt, Date.now() - 50000); });
 setInterval(() => { $("staleBox").style.display = (key && view === "orders" && !document.hidden && Date.now() - lastOkAt > 60000) ? "flex" : "none"; }, 5000);
 function applyList(d, savedAt, startedAt) {
   if (savedAt === undefined) { lastOkAt = Date.now(); $("staleBox").style.display = "none"; }
