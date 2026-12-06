@@ -215,7 +215,7 @@ main{padding:8px 16px 24px}
 .kpi b{display:block;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .kpi b.or{color:var(--ac)}
 /* סיכום יומי – נפתח מלחיצה על שורת המספרים */
-.kpi{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kpi{cursor:pointer;-webkit-tap-highlight-color:transparent}#kpi:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:var(--r-md)}
 .sumBig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
 .sumBig div{background:var(--fill);border-radius:var(--r-md);padding:10px 12px}
 .sumBig b{display:block;font-size:var(--fs-lg);font-weight:var(--fw-3)}.sumBig b.or{color:var(--ac)}
@@ -1163,17 +1163,17 @@ function openSummary() {
   const sum = a => a.reduce((t, o) => t + num(o), 0);
   const group = (key) => { const m = {}; ok.forEach(o => { const k = key(o) || "אחר"; (m[k] = m[k] || []).push(o); }); return Object.entries(m).sort((a, b) => sum(b[1]) - sum(a[1])); };
   const big = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
-  const row = (name, list) => el("div", { className: "sumR" }, el("span", {}, name + " ", el("small", { textContent: "· " + list.length + " משלוחים" })), el("b", { textContent: "₪" + sum(list) }));
-  const off = today.length - ok.length;
+  const row = (name, list) => el("div", { className: "sumR" }, el("span", {}, name + " ", el("small", { textContent: "· " + (list.length === 1 ? "משלוח 1" : list.length + " משלוחים") })), el("b", { textContent: "₪" + sum(list) }));
+  const off = today.length - ok.length, wait = ok.filter(o => o.status !== "נמסר").length;
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }) }), el("h2", { textContent: "סיכום היום" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ...(ok.length ? [
-      el("div", { className: "sumBig" }, big(ok.filter(o => o.status === "נמסר").length, "נמסרו"), big("₪" + sum(ok), "הכנסות"), big("₪" + sum(ok.filter(o => !o.paid)), "לא שולם", "or")),
+      el("div", { className: "sumBig" }, big(ok.filter(o => o.status === "נמסר").length, "נמסרו"), big("₪" + sum(ok), "הכנסות"), big("₪" + sum(ok.filter(o => !o.paid)), "לא שולם היום", "or")),
       el("div", { className: "sumH", textContent: "לפי תשלום" }), ...group(o => String(o.pay || "").replace(/\s*\(מראש\)/, "").trim()).map(([k, l]) => row(k, l)),
       el("div", { className: "sumH", textContent: "לפי לקוח" }), ...group(o => o.customer).map(([k, l]) => row(k, l))
     ] : [el("p", { className: "sumNote", textContent: "עוד אין משלוחים היום" })]),
-    ...(off ? [el("p", { className: "sumNote", textContent: off + " לא נמסרו (לא פנוי או בוטל)" })] : []));
+    ...(wait || off ? [el("p", { className: "sumNote", textContent: [wait ? wait + " עדיין בדרך" : "", off ? off + " לא נמסרו (לא פנוי או בוטלה)" : ""].filter(Boolean).join(" · ") })] : []));
   document.body.classList.add("sheetOpen");
 }
 $("kpi").addEventListener("click", openSummary);
