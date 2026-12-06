@@ -544,7 +544,7 @@ a.bitGo .bgt small{font-size:var(--fs-sm);font-weight:var(--fw-1);opacity:.8}
 /* פונט אחד בכל המסכים: Rubik – גם בכפתורים ובשדות */
 button,input,select,textarea{font-family:Rubik,Heebo,system-ui,sans-serif}
 header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
+#eMoreBtn{margin-top:12px}#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
 .row31{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .row31 .f{min-width:0}
 /* בניין / בית פרטי */
@@ -571,11 +571,14 @@ header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
 h2.sh .shi{width:34px;height:34px;border-radius:50%;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none}h2.sh .shi .ic{width:18px;height:18px}
 .sub3{font-size:var(--fs-sm);font-weight:var(--fw-3);color:var(--mu);margin:16px 2px 8px}
 /* אישור תקנון */
-label.terms{display:flex;align-items:flex-start;gap:10px;margin:14px 2px 4px;font-size:var(--fs-sm);line-height:1.45;color:#3a3a3c;cursor:pointer}
-label.terms input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ac)}
+label.terms{display:flex;align-items:center;gap:10px;margin:14px 2px 4px;font-size:var(--fs-sm);line-height:1.45;color:#3a3a3c;cursor:pointer}
+label.terms input{flex:none;width:28px;height:28px;margin:0;-webkit-appearance:none;appearance:none;border:2px solid #6b6b73;border-radius:var(--r-xs);background:#fff;cursor:pointer;display:grid;place-items:center}
+label.terms input:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat;border-color:var(--ac)}
+
+label.terms input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 label.terms a{color:var(--ac);font-weight:var(--fw-2)}
 label.terms.bad{box-shadow:none;border:0}label.terms.bad span{color:#be123c}label.terms.bad input{outline:2px solid #e11d48;outline-offset:1px}
-.termsErr{display:none;margin:2px 34px 0 0}
+.termsErr{display:none;margin:2px 40px 0 0}
 /* ===== יישור קו: מערכת עיצוב אחידה =====
    אייקונים: 16 (קטן, בתוך טקסט) · 20 (רגיל) · 24 (אריחים) · פינות: 12 · 16 · 20 */
 .ic.s,button.cpb .ic,.etaUpd .ic,.nearBox .ic,.hch .ic{width:16px!important;height:16px!important}
@@ -699,7 +702,7 @@ main{padding:8px 24px 24px!important}
 .row2,.row31,.fl3{gap:12px!important}
 .chips,#whenChips.whenSeg,#payChips.payGrid{gap:12px!important}
 h3.sub3{margin:18px 2px 10px!important}
-.whenHint{margin-top:10px!important}
+.whenHint{margin-top:10px!important;margin-bottom:12px!important}
 #doneBox .done{padding-top:8px}
 #doneNo{margin:8px 0 20px!important}
 #doneBox button.primary#doneMore{margin-top:26px!important}
