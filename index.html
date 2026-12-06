@@ -544,7 +544,7 @@ a.bitGo .bgt small{font-size:var(--fs-sm);font-weight:var(--fw-1);opacity:.8}
 /* פונט אחד בכל המסכים: Rubik – גם בכפתורים ובשדות */
 button,input,select,textarea{font-family:Rubik,Heebo,system-ui,sans-serif}
 header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#emailBox{margin-top:12px}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
+#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
 .row31{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .row31 .f{min-width:0}
 /* בניין / בית פרטי */
@@ -869,7 +869,8 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
         <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-wallet"/></svg></span>איך משלמים?</h2>
         <div class="chips" id="payChips"></div>
         <div class="whenHint payHintL" id="payChoiceHint" style="display:none"></div>
-        <div class="f" id="emailBox"><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
+        <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
+        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
         <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
         <div class="errmsg">מייל לא תקין</div></div>
         <label class="terms" id="termsRow"><input type="checkbox" id="termsOk"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank" rel="noopener">התקנון ומדיניות הביטולים</a></span></label>
@@ -1338,6 +1339,9 @@ function syncExtra(k, open) {
   const show = open || has;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
+function syncEmail() { const has = !!$("pEmail").value.trim(); $("emailBox").hidden = !has && !$("emailBox").dataset.open; $("eMoreBtn").hidden = !$("emailBox").hidden; }
+$("eMoreBtn").addEventListener("click", () => { $("emailBox").dataset.open = "1"; syncEmail(); $("pEmail").focus(); });
+$("pEmail").addEventListener("input", syncEmail); syncEmail();
 ["p", "d"].forEach(k => $(k + "MoreBtn").addEventListener("click", () => { syncExtra(k, true); $(k + "Ent").focus(); }));
 ["p", "d"].forEach(k => syncExtra(k));
 function syncAddr() {
@@ -1361,7 +1365,7 @@ try {
   }
   if (saved && saved.pay) { const r = document.querySelector(`input[name=pay][value="${saved.pay}"]`); if (r) r.checked = true; }
   if (saved && CUSTOMER && saved.code === CUSTOMER_CODE && saved.pPhone) $("pPhone").value = saved.pPhone;
-  if (saved && saved.email) $("pEmail").value = saved.email;
+  if (saved && saved.email) { $("pEmail").value = saved.email; syncEmail(); }
 } catch (e) {}
 
 // לקוח מזדמן חוזר (הפרטים שמורים במכשיר): שורה אחת למעלה במקום שלושה שדות – פחות גלילה
