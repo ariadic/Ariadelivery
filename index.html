@@ -717,7 +717,7 @@ h3.sub3{margin:18px 2px 10px!important}
 .fixCall a,.fixHint2 a{color:#c2410c;font-weight:var(--fw-3);text-decoration:none}
 .fixCall{line-height:1.8}
 /* מה חסר */
-button.missL{position:fixed;z-index:31;left:24px;right:24px;max-width:472px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;background:#fff;color:#be123c;border:0;border-radius:var(--r-pill);padding:9px 16px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);box-shadow:0 4px 16px #00000026;text-align:center}
+button.missL{position:fixed;z-index:31;left:24px;right:24px;max-width:472px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;background:#fff;color:#be123c;border:0;border-radius:var(--r-pill);min-height:var(--h-sm);padding:0 16px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);box-shadow:0 4px 16px #00000026;text-align:center}
 button.missL[hidden]{display:none}
 body.typing button.missL,body:has(#doneBox[style*="block"]) button.missL{display:none!important}
 /* גבהים: שני גבהים לכל הבקרים (44 משני · 52 ראשי ושדות) */
@@ -903,8 +903,8 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
         <div class="line"><i id="trkFill"></i></div>
         <div class="st"><span class="sd"><svg class="ic s"><use href="#i-send"/></svg></span><b>נשלחה</b><small id="trkTime"></small></div>
         <div class="st"><span class="sd"><svg class="ic s"><use href="#i-thumbs-up"/></svg></span><b>אושרה</b><small></small></div>
-        <div class="st"><span class="sd"><svg class="ic s"><use href="#i-truck"/></svg></span><b>נאספה</b><small></small></div>
-        <div class="st"><span class="sd"><svg class="ic s"><use href="#i-package-check"/></svg></span><b>נמסרה</b><small></small></div>
+        <div class="st"><span class="sd"><svg class="ic s"><use href="#i-truck"/></svg></span><b>נאסף</b><small></small></div>
+        <div class="st"><span class="sd"><svg class="ic s"><use href="#i-package-check"/></svg></span><b>נמסר</b><small></small></div>
       </div>
       <div class="etaBig due" id="dueBox" style="display:none"><span class="eIc"><svg class="ic"><use href="#i-calendar-clock"/></svg></span><div><small>צריך להגיע עד</small><b id="dueTime"></b></div></div>
       <div class="etaBig" id="etaBig" style="display:none"><span class="eIc"><svg class="ic"><use id="etaIc" href="#i-clock"/></svg></span><div><small id="etaLbl">זמן הגעה משוער</small><b id="etaTime"></b></div><span class="eLeft" id="etaLeft"></span></div>
@@ -1221,7 +1221,7 @@ function chips(boxId, name, items, deco) {
     `<input type="radio" name="${name}" id="${name}${i}" value="${t}" ${i === 0 ? "checked" : ""}>` +
     `<label for="${name}${i}">${(deco || chipLabel)(t, i)}</label>`).join("");
 }
-const STEP_DONE = ["נשלחה", "אושרה", "נאספה", "נמסרה"], STEP_NEXT = ["שליחה", "אישור", "איסוף", "נמסרה"];
+const STEP_DONE = ["נשלחה", "אושרה", "נאסף", "נמסר"], STEP_NEXT = ["שליחה", "אישור", "איסוף", "נמסר"];
 const ICO = (n, c) => `<svg class="ic${c ? " " + c : ""}"><use href="#i-${n}"/></svg>`;
 const sizeIcon = t => /זר|פרח/.test(t) ? "flower-2" : /עציץ|צמח/.test(t) ? "sprout" : /סל|סידור/.test(t) ? "shopping-basket"
   : /מעטפ|מסמ/.test(t) ? "mail" : /מתנ/.test(t) ? "gift" : "package";
@@ -1932,7 +1932,7 @@ function track(no) {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { pollTrack(); watchOrders(); } });
 
-/* ---------- חלון קופץ כשארי מעדכן הזמנה (אושרה / שעה חדשה / נאספה / נמסרה / לא פנוי) ----------
+/* ---------- חלון קופץ כשארי מעדכן הזמנה (אושרה / שעה חדשה / נאסף / נמסר / לא פנוי) ----------
    חלון אחד בלבד: כמה עדכונים (גם של כמה משלוחים) מתאחדים לרשימה אחת, ואם החלון כבר פתוח הם נוספים אליו.
    הבדיקה הראשונה רק קובעת נקודת התחלה בלי להקפיץ כלום; שינוי שקרה כשהדף היה סגור מוצג פעם אחת בפתיחה. */
 const SEEN_KEY = "ariSeenStatus", WATCH_DONE = ["נמסר", "לא פנוי", "בוטלה", "נמחקה"];
@@ -2386,8 +2386,8 @@ const HST = {
   "חדשה":    { t: "נשלחה לארי", c: "w", i: "send", n: 1 },
   "אושרה":   { t: "ארי אישר", c: "a", i: "thumbs-up", n: 2 },
   "נאסף":    { t: "בדרך למקבל", c: "a", i: "truck", n: 3 },
-  "נמסר":    { t: "נמסרה", c: "g", i: "package-check", n: 4 },
-  "לא פנוי": { t: "ארי לא פנוי", c: "r", i: "circle-x", n: 0 },
+  "נמסר":    { t: "נמסר", c: "g", i: "package-check", n: 4 },
+  "לא פנוי": { t: "ארי לא פנוי הפעם", c: "r", i: "circle-x", n: 0 },
   "בוטלה":   { t: "בוטלה", c: "r", i: "circle-x", n: 0 },
 };
 let histEtas = {}, histSteps = {}, histOpen = {};
@@ -2433,7 +2433,7 @@ function paintRow(li, x) {
   else if (st === "אושרה" && du && !e.time) more = dueTxt(du);
   else if (st === "אושרה") { if (e.time) { head = "ארי בדרך לאיסוף"; more = `בערך ב-${e.time}`; } }
   else if (st === "נאסף") more = e.near ? "ממש קרוב" : e.time ? `בערך ב-${e.time}` : "";
-  else if (st === "נמסר") { if (doneAt) head = `נמסרה ב-${doneAt}`; more = money; }
+  else if (st === "נמסר") { if (doneAt) head = `נמסר ב-${doneAt}`; more = money; }
   else if (!S) more = [hhmm(t), money].filter(Boolean).join(" · ");
   if (head) { const em = document.createElement("em"); em.textContent = head; hs.append(em); }
   if (more) hs.append((head ? " · " : "") + more);
@@ -2444,10 +2444,10 @@ function paintRow(li, x) {
   // פתוח: כל השלבים + שעה + פרטים
   const ex = li.querySelector(".hex"); ex.replaceChildren();
   const hno = document.createElement("div"); hno.className = "hno"; hno.textContent = "מס׳ הזמנה " + x.no; ex.append(hno);
-  if (st === "נמסר") {                         // נמסרה: בלי סרגל – רק הוכחה שנמסר
+  if (st === "נמסר") {                         // נמסר: בלי סרגל – רק הוכחה שנמסר
     const dc = document.createElement("div"); dc.className = "etaBig dn";
     const day = t.toDateString() === new Date().toDateString() ? "היום" : `${pad(t.getDate())}/${pad(t.getMonth() + 1)}`;
-    dc.innerHTML = `<span class="eIc">${svgUse("package-check")}</span><div><small>נמסרה למקבל</small><b></b></div>`;
+    dc.innerHTML = `<span class="eIc">${svgUse("package-check")}</span><div><small>נמסר למקבל</small><b></b></div>`;
     dc.querySelector("b").textContent = doneAt ? `${day} ב-${doneAt}` : day;
     ex.append(dc);
   } else if (st === "בוטלה") {
