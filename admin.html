@@ -751,7 +751,7 @@ html.night .r2 .rn{color:var(--tx)!important}
 @media (prefers-reduced-motion:reduce){.oc.open .cdet{animation:none}}
 .oc.open .inf{display:none}
 .inf{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:4px 0 10px;font-size:var(--fs-md);color:var(--tx2)}
-.inf .pd{display:inline-flex;align-items:center;gap:6px}.inf .pd i{width:9px;height:9px;border-radius:50%;background:#e11d48;flex:none}.inf .pd.ok i{background:var(--okc)}
+.inf .pdi{display:inline-flex;align-items:center;gap:6px}.inf .pdi i{width:9px;height:9px;border-radius:50%;background:#e11d48;flex:none}.inf .pdi.ok i{background:var(--okc)}
 .inf .w{display:inline-flex;align-items:center;gap:4px;color:#b45309;font-weight:var(--fw-2)}
 .oc .r3{gap:8px!important;margin-top:2px}
 .oc .r3 button.act,.oc .r3 .py{flex:1!important;min-width:0}
@@ -1210,7 +1210,7 @@ function card(o) {
   tg.setAttribute("aria-expanded", "false"); tg.setAttribute("aria-label", "פרטים נוספים"); tg.setAttribute("aria-controls", "cd-" + key);
   const wa = waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null;
   const amt = priceTxt(o);
-  const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pd" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
+  const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pdi" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
   const inf = payInf || mt ? el("div", { className: "inf" }, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
   sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : ""),
     onclick: e => { if (!e.target.closest("a,button,input,select,textarea")) flip(); } },
