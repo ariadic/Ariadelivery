@@ -862,7 +862,7 @@ const BADGES = { "חדשה": ["חדשה", "new"], "נאסף": ["נאסף", "pick
 const CLOSED = ["נמסר", "לא פנוי", "בוטלה"];
 const VOID = s => s === "לא פנוי" || s === "בוטלה";        // לא בוצעו – לא נספרים בכסף
 let avail = { available: true, message: "" };
-let notice = { on: false, text: "" }, noticeHoldUntil = 0;
+let notice = { on: false, text: "" }, noticeHoldUntil = 0, noticeOld = false;   // noticeOld = הקוד בגוגל ישן ולא מכיר הודעות
 const NOTICE_DEFAULT = "לקוחות יקרים, עקב תנאי מזג האוויר משלוחים ימסרו בין שעה וחצי ל-3 שעות.\nאפשר ליצור קשר טלפונית ונמסור לך זמן הגעה משוער. זמן המסירה ללקוח לשיקולכם.\nתודה וחג אורים שמח :)";
 let morning = { keys: false, live: false };
 
@@ -923,7 +923,8 @@ function applyList(d, savedAt, startedAt) {
     if (Date.now() > h.until || (h.postedAt && startedAt && startedAt > h.postedAt)) delete optHold[x.no]; else Object.assign(x, h.fields); });
   fillCustomers();
   if (typeof d.available === "boolean" && Date.now() > availHoldUntil) avail = { available: d.available, message: d.message || "", urgent: d.urgent !== false };
-  if (typeof d.noticeOn === "boolean" && Date.now() > noticeHoldUntil) notice = { on: d.noticeOn, text: d.noticeText || "" };
+  if (typeof d.noticeOn === "boolean") { noticeOld = false; if (Date.now() > noticeHoldUntil) notice = { on: d.noticeOn, text: d.noticeText || "" }; }
+  else if (d.ok !== false && typeof d.available === "boolean") noticeOld = true;
   morning = d.morning || { keys: false, live: false };
   renderAvail();
   $("loginBox").style.display = "none"; $("bnav").style.display = ""; $("refresh").style.display = "";
@@ -1575,7 +1576,7 @@ function renderAvail() {
   const m = avail.message || "";
   $("availPrev").replaceChildren("הלקוחות רואים: ", el("b", { textContent: `"ארי לא פנוי כרגע${m ? " – " + m : ""}"` }));
   $("noticePw").classList.toggle("on", notice.on); $("noticePw").setAttribute("aria-pressed", notice.on);
-  $("noticeSub").textContent = notice.on ? "מוצגת ללקוחות עכשיו" : "כבויה";
+  $("noticeSub").textContent = noticeOld ? "צריך להדביק את הקוד החדש בגוגל ולפרוס" : notice.on ? "מוצגת ללקוחות עכשיו" : "כבויה";
   $("availMsgBox").style.display = on ? "none" : "";
   $("availMsg").value = avail.message || "";
 }
@@ -1600,6 +1601,7 @@ function saveNotice(on, text) {
     .catch(() => { notice = prev; noticeHoldUntil = 0; renderAvail(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 $("noticeRow").onclick = () => {
+  if (noticeOld) { alert("הקוד בגוגל עדיין ישן ולכן ההודעה לא תגיע ללקוחות.\nצריך להדביק את הקוד החדש ב-Apps Script ולפרוס גרסה חדשה."); return; }
   const ta = el("textarea", { rows: 7, maxLength: 600, style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--text);border-radius:var(--r-sm);padding:12px;font:inherit;font-size:var(--fs-md);line-height:1.5" }); ta.value = notice.text || NOTICE_DEFAULT;
   const btns = notice.on
     ? [el("button", { type: "button", className: "etaGo", textContent: "עדכון הטקסט", onclick: () => { closeOrder(); saveNotice(true, ta.value.trim()); } }),
