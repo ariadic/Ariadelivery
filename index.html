@@ -741,7 +741,7 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">הבנתי</button></div></div>
-  <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">הבנתי</button></div></div>
+  <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">הבנתי</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -1494,7 +1494,7 @@ $("destBtn").addEventListener("click", openDest);
 $("destClose").addEventListener("click", closeDest);
 $("destDim").addEventListener("click", closeDest);
 $("destQ").addEventListener("input", () => buildDestList($("destQ").value));
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDest(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; closeDest(); closeMyFix(); if (!$("updOv").hidden) $("updOk").click(); if (!$("popOv").hidden) $("popOk").click(); });
 $("notesLink").addEventListener("click", () => {
   $("notesBox").style.display = "block"; $("notesLink").style.display = "none"; $("notes").focus();
 });
@@ -1623,7 +1623,7 @@ function showPopup(text) {
   const ov = $("popOv");
   if (!text) { ov.hidden = true; popShown = ""; return; }
   if (popShown === text) return;
-  popShown = text; $("popText").textContent = text; ov.hidden = false;
+  popShown = text; $("popText").textContent = text; ov.hidden = false; $("popOk").focus();
 }
 $("popOk").onclick = () => { $("popOv").hidden = true; };
 checkAvailability();
@@ -1948,7 +1948,7 @@ function updLine(rec, st, eta, steps, prev) {
 function showUpdates(lines) {
   const ul = $("updList"), have = new Set([...ul.children].map(li => li.textContent));
   lines.forEach(t => { if (!have.has(t)) { const li = document.createElement("li"); li.textContent = t; ul.append(li); } });
-  $("updOv").hidden = false;
+  $("updOv").hidden = false; $("updOk").focus();
 }
 $("updOk").onclick = () => { $("updOv").hidden = true; $("updList").replaceChildren(); };
 function watchOrders() {
