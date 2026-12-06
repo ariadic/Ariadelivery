@@ -317,6 +317,9 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .dim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .popOv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:#0007}
 .popOv[hidden]{display:none}
+.popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
+.popBox ul{margin:0 0 16px;padding:0;list-style:none}
+.popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.5}.popBox li:first-child{border-top:0}
 .popBox{width:100%;max-width:420px;background:#fff;border-radius:var(--r-lg);padding:22px 20px 16px;box-shadow:0 20px 60px #0004}
 .popBox p{margin:0 0 16px;font-size:var(--fs-md);line-height:1.6;white-space:pre-line;color:var(--text)}
 .popBox button{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer}
@@ -541,7 +544,7 @@ a.bitGo .bgt small{font-size:var(--fs-sm);font-weight:var(--fw-1);opacity:.8}
 /* פונט אחד בכל המסכים: Rubik – גם בכפתורים ובשדות */
 button,input,select,textarea{font-family:Rubik,Heebo,system-ui,sans-serif}
 header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#emailBox{margin-top:12px}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
+#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
 .row31{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .row31 .f{min-width:0}
 /* בניין / בית פרטי */
@@ -737,6 +740,7 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
 <main>
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
+  <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">הבנתי</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">הבנתי</button></div></div>
   <div id="pendingBox"></div>
 
@@ -865,7 +869,8 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
         <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-wallet"/></svg></span>איך משלמים?</h2>
         <div class="chips" id="payChips"></div>
         <div class="whenHint payHintL" id="payChoiceHint" style="display:none"></div>
-        <div class="f" id="emailBox"><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
+        <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
+        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
         <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
         <div class="errmsg">מייל לא תקין</div></div>
         <label class="terms" id="termsRow"><input type="checkbox" id="termsOk"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank" rel="noopener">התקנון ומדיניות הביטולים</a></span></label>
@@ -1334,6 +1339,9 @@ function syncExtra(k, open) {
   const show = open || has;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
+function syncEmail() { const has = !!$("pEmail").value.trim(); $("emailBox").hidden = !has && !$("emailBox").dataset.open; $("eMoreBtn").hidden = !$("emailBox").hidden; }
+$("eMoreBtn").addEventListener("click", () => { $("emailBox").dataset.open = "1"; syncEmail(); $("pEmail").focus(); });
+$("pEmail").addEventListener("input", syncEmail); syncEmail();
 ["p", "d"].forEach(k => $(k + "MoreBtn").addEventListener("click", () => { syncExtra(k, true); $(k + "Ent").focus(); }));
 ["p", "d"].forEach(k => syncExtra(k));
 function syncAddr() {
@@ -1357,7 +1365,7 @@ try {
   }
   if (saved && saved.pay) { const r = document.querySelector(`input[name=pay][value="${saved.pay}"]`); if (r) r.checked = true; }
   if (saved && CUSTOMER && saved.code === CUSTOMER_CODE && saved.pPhone) $("pPhone").value = saved.pPhone;
-  if (saved && saved.email) $("pEmail").value = saved.email;
+  if (saved && saved.email) { $("pEmail").value = saved.email; syncEmail(); }
 } catch (e) {}
 
 // לקוח מזדמן חוזר (הפרטים שמורים במכשיר): שורה אחת למעלה במקום שלושה שדות – פחות גלילה
@@ -1922,7 +1930,53 @@ function track(no) {
   clearInterval(trackTimer);
   trackTimer = setInterval(pollTrack, 20000);
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pollTrack(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { pollTrack(); watchOrders(); } });
+
+/* ---------- חלון קופץ כשארי מעדכן הזמנה (אושרה / שעה חדשה / נאספה / נמסרה / לא פנוי) ----------
+   חלון אחד בלבד: כמה עדכונים (גם של כמה משלוחים) מתאחדים לרשימה אחת, ואם החלון כבר פתוח הם נוספים אליו.
+   הבדיקה הראשונה רק קובעת נקודת התחלה בלי להקפיץ כלום; שינוי שקרה כשהדף היה סגור מוצג פעם אחת בפתיחה. */
+const SEEN_KEY = "ariSeenStatus", WATCH_DONE = ["נמסר", "לא פנוי", "בוטלה", "נמחקה"];
+let watchBusy = false;
+function updLine(rec, st, eta, steps, prev) {
+  const who = [rec.recipient, rec.address].filter(Boolean).join(" · ") + ": ", e = parseEta(eta).time, hm = /(?:^|\|)מסירה ([^|]*)/.exec(steps || "");
+  if (st === "נמסר") return who + "המשלוח נמסר" + (hm ? " (" + hm[1] + ")" : "");
+  if (st === "לא פנוי") return who + "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+  if (st === "נאסף") return who + "המשלוח נאסף ובדרך אליך" + (e ? ", יגיע בערך ב-" + e : "");
+  if (st === "אושרה") return who + (prev && prev.st === "אושרה" ? "ארי עדכן שעה" : "ארי אישר את ההזמנה") + (e ? ", יאסוף בערך ב-" + e : "");
+  return "";
+}
+function showUpdates(lines) {
+  const ul = $("updList"), have = new Set([...ul.children].map(li => li.textContent));
+  lines.forEach(t => { if (!have.has(t)) { const li = document.createElement("li"); li.textContent = t; ul.append(li); } });
+  $("updOv").hidden = false;
+}
+$("updOk").onclick = () => { $("updOv").hidden = true; $("updList").replaceChildren(); };
+function watchOrders() {
+  if (watchBusy || document.hidden || !CONFIG.sheetUrl) return;
+  const seen = load(SEEN_KEY) || {};
+  const recs = todayOrders().filter(r => r.no && !WATCH_DONE.includes((seen[r.no] || {}).st));
+  if (!recs.length) return;
+  watchBusy = true;
+  fetch(CONFIG.sheetUrl + "?action=status&nos=" + encodeURIComponent(recs.map(r => r.no).join(",")))
+    .then(r => r.json())
+    .then(d => {
+      if (!d || !d.statuses) return;
+      const lines = [];
+      recs.forEach(r => {
+        const st = d.statuses[r.no]; if (!st) return;
+        const eta = (d.etas && d.etas[r.no]) || "", prev = seen[r.no];
+        if (prev && (prev.st !== st || (prev.eta || "") !== eta) && st !== "בוטלה" && st !== "נמחקה" && st !== "חדשה") {
+          const t = updLine(r, st, eta, d.steps && d.steps[r.no], prev); if (t) lines.push(t);
+        }
+        seen[r.no] = { st, eta };
+      });
+      try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
+      if (lines.length) showUpdates(lines);
+    })
+    .catch(() => {})
+    .finally(() => { watchBusy = false; });
+}
+setInterval(watchOrders, 15000); setTimeout(watchOrders, 2500);
 const todayOrders = () => (load(HISTORY_KEY) || []).filter(x => new Date(x.time).toDateString() === new Date().toDateString());
 const money = a => a.reduce((t, x) => t + (typeof x.price === "number" ? x.price : 0), 0);
 
