@@ -1231,7 +1231,7 @@ function missTag(o) {
   const d = MISS_RE.test(o.notes || ""), p = MISS_RE.test(o.pickup || "");
   if (!d && !p) return null;
   return el("div", { className: "missTag" }, ico("alert", "xs"),
-    el("span", { textContent: d && p ? "חסרים קומה ודירה – באיסוף ובמסירה" : p ? "חסרים קומה ודירה באיסוף" : "חסרים קומה ודירה" }));
+    el("span", { textContent: d && p ? "חסרים קומה ודירה – באיסוף ובמסירה" : p ? "חסרים קומה ודירה באיסוף" : "חסרים קומה ודירה במסירה" }));
 }
 // קישור ווצאפ למקבל עם ההודעה המוכנה (רק למספר נייד)
 function waMob(o) {
