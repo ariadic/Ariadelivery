@@ -319,7 +319,7 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .popOv[hidden]{display:none}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
-.popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.5}.popBox li:first-child{border-top:0}
+.popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.6}.popBox li:first-child{border-top:0}
 .popBox{width:100%;max-width:420px;background:#fff;border-radius:var(--r-lg);padding:22px 20px 16px;box-shadow:0 20px 60px #0004}
 .popBox p{margin:0 0 16px;font-size:var(--fs-md);line-height:1.6;white-space:pre-line;color:var(--text)}
 .popBox button{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer}
@@ -740,7 +740,7 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
 <main>
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
-  <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">הבנתי</button></div></div>
+  <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">הבנתי</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">הבנתי</button></div></div>
   <div id="pendingBox"></div>
 
@@ -1941,7 +1941,7 @@ function updLine(rec, st, eta, steps, prev) {
   const who = [rec.recipient, rec.address].filter(Boolean).join(" · ") + ": ", e = parseEta(eta).time, hm = /(?:^|\|)מסירה ([^|]*)/.exec(steps || "");
   if (st === "נמסר") return who + "המשלוח נמסר" + (hm ? " (" + hm[1] + ")" : "");
   if (st === "לא פנוי") return who + "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
-  if (st === "נאסף") return who + "המשלוח נאסף ובדרך אליך" + (e ? ", יגיע בערך ב-" + e : "");
+  if (st === "נאסף") return who + "המשלוח בדרך אליך" + (e ? ", יגיע בערך ב-" + e : "");
   if (st === "אושרה") return who + (prev && prev.st === "אושרה" ? "ארי עדכן שעה" : "ארי אישר את ההזמנה") + (e ? ", יאסוף בערך ב-" + e : "");
   return "";
 }
