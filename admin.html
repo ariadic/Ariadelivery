@@ -785,7 +785,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 .srow{display:none!important}.srow.shown{display:flex!important}
 #stStrip + .tabs{display:none!important}
 #kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.stStrip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stStrip{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .stStrip .stc{flex-direction:column;gap:0;min-height:56px;font-size:var(--fs-xs)}
 @keyframes rfspin{to{transform:rotate(-360deg)}}
 #refresh .rok{display:none}
@@ -1154,7 +1154,7 @@ function render() {
     tile("₪" + sumP(valid.filter(isToday)), "היום"));
   // טווח הזמן חל על הזמנות שנסגרו; פתוחות מוצגות תמיד
   $("rangeFilter").style.display = tab === "done" ? "" : "none";
-  { const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"]], isOpen = tab === "open";
+  { const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"], ["לתשלום", "נמסר"]], isOpen = tab === "open";
     const openShown = mine.filter(o => !closed(o)), closedN = mine.filter(o => closed(o) && inRange(o)).length;
     const chips = SS.map(([t, st]) => { const n = openShown.filter(o => o.status === st).length, on = isOpen && stSel === st;
       return el("button", { type: "button", className: "stc" + (on ? " on" : "") + (!n && !on ? " z" : ""), "aria-pressed": on ? "true" : "false",
