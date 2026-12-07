@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-06a";
+const CODE_VERSION = "2026-12-07a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -28,7 +28,7 @@ const ADMIN_PASSWORD = "";
 
 const STATUSES = ["חדשה", "נאסף", "נמסר", "לא פנוי", "אושרה", "בוטלה"];   // "אושרה" = ארי לחץ "קיבלתי" · "בוטלה" = הלקוח ביטל
 const CLOSED = ["נמסר", "לא פנוי", "בוטלה"];      // הזמנות סגורות – מוצגות בדף המנהל עד CLOSED_DAYS ימים אחורה
-const CLOSED_DAYS = 90;
+const CLOSED_DAYS = 180;
 const HEADERS = [
   "תאריך", "שעה", "מס' הזמנה", "לקוח", "מקבל", "יעד", "כתובת מסירה",
   "טלפון מקבל", "מה", "מתי", "תשלום", "מחיר", "הערות", "כתובת איסוף", "טלפון איסוף", "סטטוס", "קוד לקוח", "שולם",
@@ -764,7 +764,7 @@ function doGetInner(e) {
     return json({ ok: true, statuses: out, etas: etas, steps: steps });
   }
 
-  // למנהל: הזמנות פתוחות + הזמנות שנסגרו ב-90 הימים האחרונים, ומצב הזמינות
+  // למנהל: הזמנות פתוחות + הזמנות שנסגרו בחצי השנה האחרונה, ומצב הזמינות
   if (p.action === "list") {
     if (!checkPassword(p.key)) return json({ ok: false, error: "סיסמה שגויה" });
     const cutoff = Date.now() - CLOSED_DAYS * 24 * 3600 * 1000;
@@ -889,7 +889,7 @@ function installMorningReport() {
    - בארכיון: אחרי ANONYMIZE_MONTHS חודשים נמחקים שם המקבל, הטלפון שלו, הרחוב וההערות (פרטיות).
      נשארים: תאריך, לקוח, יעד, מה, מחיר, תשלום, שולם – מה שצריך לצורכי מס.
    הפעלה: מריצים פעם אחת את installMaintenance מהעורך. */
-const ARCHIVE_DAYS = 90;
+const ARCHIVE_DAYS = 180;
 const ANONYMIZE_MONTHS = 12;
 const ARCHIVE_PREFIX = "ארכיון ";
 
