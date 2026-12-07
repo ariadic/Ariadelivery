@@ -82,8 +82,8 @@
   .badge{flex:none;font-size:var(--fs-sm);font-weight:var(--fw-3);border-radius:var(--r-md);padding:4px 10px;white-space:nowrap}
   .badge.new{background:#f3f4f6;color:#3a3a3c}
   .badge.picked{background:#dbeafe;color:#1d4ed8}
-  .badge.done{background:#dcfce7;color:#15803d}
-  .badge.no{background:#fee2e2;color:#be123c}
+  .badge.done{background:var(--ok-soft);color:var(--ok-tx)}
+  .badge.no{background:var(--err-soft);color:var(--err-tx)}
   .badge.ok{background:#ede9fe;color:#6d28d9}
   .paidY{color:#15803d;font-weight:var(--fw-2)}.paidN{color:var(--ac-tx);font-weight:var(--fw-2)}
   ul.hist .warn{color:#be123c;font-size:var(--fs-sm);font-weight:var(--fw-2)}
@@ -134,7 +134,7 @@ header p{color:#fff;opacity:.92;margin-top:6px}
 .bootLoading::before{content:"";display:block;width:28px;height:28px;margin:0 auto 10px;border:3px solid #ffd2c7;border-top-color:#ff6a4d;border-radius:50%;animation:sp .8s linear infinite}
 /* ----- שליחה חכמה: מסך אישור / גיבוי ווצאפ / עוד משלוח ----- */
 .done{text-align:center;padding:26px 16px 18px}
-.okic{width:76px;height:76px;border-radius:50%;background:#dcfce7;display:grid;place-items:center;font-size:38px;margin:0 auto 10px}
+.okic{width:76px;height:76px;border-radius:50%;background:var(--ok-soft);display:grid;place-items:center;font-size:38px;margin:0 auto 10px}
 .okic.warnic{background:var(--fill)}.okic.warnic .okin{background:var(--ac);box-shadow:none}.okic.warnic .okin .ic{stroke-width:2;stroke-dasharray:none;stroke-dashoffset:0;animation:none;width:30px;height:30px}
 .done h2{font-size:var(--fs-lg);font-weight:var(--fw-3);margin:0 0 4px;color:var(--text)}
 .done p{color:var(--muted);margin:0;font-size:var(--fs-sm);line-height:1.6}
@@ -170,7 +170,7 @@ button.waOpt svg,button.waBtn svg{width:20px;height:20px;fill:currentColor}
 .bar{height:6px;border-radius:var(--r-xs);background:#e5e7eb;overflow:hidden;margin:14px 6px 0}
 .bar i{display:block;height:100%;width:0;background:#25d366;transition:width 2s linear}
 .count{background:var(--brand-soft);color:var(--ac-tx);border-radius:var(--r-md);padding:10px 12px;font-weight:var(--fw-3);font-size:var(--fs-sm);text-align:center;margin-bottom:10px}
-.kept{background:#ecfdf5;border:1.5px solid #a7f3d0;color:#15803d;border-radius:var(--r-md);padding:10px 12px;font-size:var(--fs-sm);margin-bottom:12px}
+.kept{background:var(--ok-soft);border:1.5px solid #a7f3d0;color:#15803d;border-radius:var(--r-md);padding:10px 12px;font-size:var(--fs-sm);margin-bottom:12px}
 #orderForm > button[type=submit][disabled]{opacity:.85}
 .spin{width:18px;height:18px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -252,14 +252,14 @@ button.primary#doneMore .ic{width:22px;height:22px}
 .sbarBg{position:fixed;z-index:29;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f0f0f2;pointer-events:none}
 /* הודעות */
 .notice{border:0;border-radius:var(--r-md);background:var(--fill);color:var(--tx);font-size:var(--fs-sm);margin:12px 0 0}
-.notice.off{background:#fff1f2;color:#be123c;border:0}
+.notice.off{background:var(--err-soft);color:var(--err-tx);border:0}
 .count{background:var(--ac-soft);color:var(--ac-tx);border-radius:var(--r-sm);margin:12px 0 0;font-weight:var(--fw-2)}
 .kept{border:0;background:#effaf3;color:#15803d;border-radius:var(--r-sm);margin:8px 0 0}
 .preNote{border:0;background:var(--ac-soft);color:var(--ac-tx);border-radius:var(--r-sm);display:flex;gap:8px;align-items:flex-start}
 .preNote .ic{flex:none;margin-top:2px;color:var(--ac-tx)}.preNote b{color:var(--ac-tx)}
 /* מסך "ההזמנה אצל ארי" */
 .done{text-align:center;padding:14px 4px 4px}
-.okic{width:96px;height:96px;border-radius:50%;background:#e8f8ee;display:grid;place-items:center;margin:6px auto 12px;font-size:40px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.okic{width:96px;height:96px;border-radius:50%;background:var(--ok-soft);display:grid;place-items:center;margin:6px auto 12px;font-size:40px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
 .okin{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px #1fbf5a55}
 .okin .ic{width:34px;height:34px;stroke-width:3;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .45s .3s ease-out forwards}
 .done.void .okic{background:#f4f4f5}.done.void .okin{background:#a1a1aa;box-shadow:none}
@@ -281,7 +281,7 @@ button.primary#doneMore .ic{width:22px;height:22px}
 .trk .st.sNow .sd{background:#fff;color:var(--ac-tx);box-shadow:0 0 0 3px var(--ac),0 0 0 8px #ff5a1f22;animation:pulse 1.6s ease-in-out infinite}
 .trk .st.sNow b{color:var(--ac-tx)}
 @keyframes pulse{50%{box-shadow:0 0 0 3px var(--ac),0 0 0 12px #ff5a1f0d}}
-.trkNo{background:#fff1f2;color:#be123c;border-radius:var(--r-sm);padding:10px;font-size:var(--fs-sm);font-weight:var(--fw-2);margin:10px 0 4px}
+.trkNo{background:var(--err-soft);color:var(--err-tx);border-radius:var(--r-sm);padding:10px;font-size:var(--fs-sm);font-weight:var(--fw-2);margin:10px 0 4px}
 /* תשלום בביט / פייבוקס */
 .payCard,.payCard.pbx{background:#fff;border:0;box-shadow:0 0 0 1px var(--ln),0 6px 20px #0000000a;border-radius:var(--r-md);padding:14px 14px 10px;margin:16px 0 12px}
 .payTop{align-items:center;justify-content:flex-start}
@@ -292,7 +292,7 @@ button.primary#doneMore .ic{width:22px;height:22px}
 .cp .lb{font-size:var(--fs-xs);color:var(--mu)}
 .cp .vl{font-size:var(--fs-lg);font-weight:var(--fw-3)}
 button.cpb,.payCard.pbx button.cpb{display:inline-flex;align-items:center;gap:5px;background:var(--ac-soft);color:var(--ac-tx);border-radius:var(--r-pill);padding:8px 13px;font-size:var(--fs-sm);font-weight:var(--fw-2)}
-button.cpb.done{background:#e8f8ee!important;color:#15803d}
+button.cpb.done{background:var(--ok-soft)!important;color:#15803d}
 button.cpb .ic{width:16px;height:16px}
 .payHint{font-size:var(--fs-xs);color:var(--mu)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
@@ -369,7 +369,7 @@ button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:
 .etaBig small{display:block;font-size:var(--fs-xs);color:var(--mu)}.etaBig b{display:block;font-size:var(--fs-xl);line-height:1.1;letter-spacing:.3px;font-variant-numeric:tabular-nums}
 .etaBig .eLeft{margin-right:auto;flex:none;font-size:var(--fs-sm);font-weight:var(--fw-3);color:var(--ac-tx);background:var(--ac-soft);border-radius:var(--r-lg);padding:5px 11px}
 .etaUpd,.nearBox{display:flex;align-items:center;gap:7px;border-radius:var(--r-sm);padding:9px 12px;font-size:var(--fs-sm);font-weight:var(--fw-2);margin:8px 0 0}
-.etaUpd{background:var(--fill);color:var(--tx)}.nearBox{background:#ecfdf3;color:#15803d}
+.etaUpd{background:var(--fill);color:var(--tx)}.nearBox{background:var(--ok-soft);color:#15803d}
 .etaUpd .ic,.nearBox .ic{flex:none;width:16px;height:16px}
 /* ההזמנות שלי – שורה + פס התקדמות + פתיחה */
 #historyToday li.ho{display:block;padding:0;border-bottom:0}
@@ -384,8 +384,8 @@ button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:
 .hch .ic{width:15px;height:15px}
 li.ho.open .hch{transform:rotate(90deg)}
 li.ho.a .hic,li.ho.a .hst em{color:var(--ac-tx)}li.ho.a .hic{background:var(--ac-soft)}
-li.ho.g .hic,li.ho.g .hst em{color:#15803d}li.ho.g .hic{background:#ecfdf3}
-li.ho.r .hic,li.ho.r .hst em{color:#be123c}li.ho.r .hic{background:#fff1f2}
+li.ho.g .hic,li.ho.g .hst em{color:#15803d}li.ho.g .hic{background:var(--ok-soft)}
+li.ho.r .hic,li.ho.r .hst em{color:var(--err-tx)}li.ho.r .hic{background:var(--err-soft)}
 li.ho.w .hst em{color:var(--tx)}
 .hbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:-4px 61px 12px 51px}
 .hbar i{height:4px;border-radius:var(--r-xs);background:var(--ln);transition:background .3s}.hbar i.on{background:var(--ac)}
@@ -397,7 +397,7 @@ li.ho.open .hex{display:block;animation:hexIn .22s ease}
 .trk.mini b{font-size:var(--fs-xs)}.trk.mini .st.sNow .sd{animation:none;box-shadow:0 0 0 2px var(--ac),0 0 0 6px #ff5a1f1f}
 .hex .etaBig{margin:10px 0 0;padding:10px 12px}.hex .etaBig b{font-size:var(--fs-xl)}.hex .etaBig .eIc{width:36px;height:36px}
 .hex .nearBox,.hex .warn{margin:8px 0 0}
-.etaBig.dn .eIc{background:#ecfdf3;color:#15803d}.hex .etaBig.dn{margin-top:12px}.hex .etaBig.dn b{font-size:var(--fs-lg)}
+.etaBig.dn .eIc{background:var(--ok-soft);color:#15803d}.hex .etaBig.dn{margin-top:12px}.hex .etaBig.dn b{font-size:var(--fs-lg)}
 .hdet b.py{color:#15803d}
 .hdet span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hdet b{flex:none;white-space:nowrap}
 .hdet{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--fs-xs);color:var(--mu);margin-top:11px;padding:0 2px}
@@ -433,7 +433,7 @@ button.hchg{flex:none;display:inline;width:auto;background:none;border:0;padding
 input::placeholder,textarea::placeholder{color:#a1a1aa;font-weight:var(--fw-1);opacity:1}
 
 /* ===== האפליקציה "קבועה" במסך: בלי זום, בלי קפיצות, בלי תזוזה הצידה ===== */
-html{overscroll-behavior-y:none}
+html{overscroll-behavior-y:none}html,body{overflow-x:clip}
 @media (max-height:700px){h2.big{font-size:var(--fs-xl);margin:10px 2px 0}#orderForm .card h2,label.lab{margin-top:16px}}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html{touch-action:manipulation}
@@ -570,6 +570,7 @@ header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pDet.one,#dDet.one{grid-template-columns:1fr}
 #orderForm .card > h2.sh,h2.sh{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-size:var(--fs-lg)}
 h2.sh .shi{width:34px;height:34px;border-radius:50%;background:var(--ac-soft);color:var(--ac-tx);display:grid;place-items:center;flex:none}h2.sh .shi .ic{width:18px;height:18px}
+.fl a{position:relative}.fl a::after{content:"";position:absolute;inset:-14px -6px}
 .hRow{display:flex;justify-content:space-between;align-items:center}
 .clrBtn{width:auto!important;flex:none;margin:0!important;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--ac-tx);background:var(--ac-soft);border:0;border-radius:var(--r-pill);padding:0 16px;min-height:var(--h-sm);cursor:pointer}
 .clrBtn.off{opacity:.4;cursor:default}
@@ -577,7 +578,7 @@ h2.sh .shi{width:34px;height:34px;border-radius:50%;background:var(--ac-soft);co
 #clrSheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:22px var(--gutter) calc(18px + env(safe-area-inset-bottom));z-index:61;transform:translateY(110%);visibility:hidden;text-align:center;box-shadow:0 120px 0 #fff,0 -8px 30px #0002}
 #clrSheet h4{margin:0 0 6px;font-size:var(--fs-lg)}#clrSheet p{margin:0 0 16px;color:var(--mu);font-size:var(--fs-sm);line-height:1.5}
 #clrSheet button{display:block;width:100%;min-height:var(--h-md);margin-top:8px;border:0;border-radius:var(--r-md);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer;background:var(--fill);color:var(--tx)}
-#clrSheet .clrYes{background:#fee2e2;color:#b91c1c}
+#clrSheet .clrYes{background:var(--err-soft);color:var(--err-tx)}
 body.clrOpen #clrDim{opacity:1;pointer-events:auto}
 body.clrOpen #clrSheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
 body.clrOpen{overflow:hidden}
@@ -620,6 +621,7 @@ label.terms.bad{box-shadow:none;border:0}label.terms.bad span{color:#be123c}labe
 /* "שלחת לאחרונה": × להסרה */
 .rc{position:relative}
 .rc .rcx{flex:none;width:28px;height:28px;margin-inline-start:4px;margin-inline-end:-6px;border-radius:50%;display:grid;place-items:center;color:#6b6b73;background:#0000000d;cursor:pointer}
+.rc .rcx{position:relative}.rc .rcx::after{content:"";position:absolute;inset:-8px}
 .rc .rcx .ic{width:12px;height:12px;stroke-width:3}
 /* תיקון פרטים (לקוח) */
 #fixSheet{visibility:hidden}
@@ -646,7 +648,7 @@ button.fixBtn .ic{width:16px;height:16px}
 .zoneNote{display:flex;margin:-2px 0 10px;padding:10px 12px;border-radius:var(--r-sm);background:var(--brand-soft,#fff1eb);color:var(--ac-tx);font-size:var(--fs-sm);font-weight:var(--fw-2);line-height:1.4}
 .zoneNote[hidden]{display:none}
 /* בחירה בלי טבעת כתומה: רקע צבעוני + סימן ✓ קטן */
-.chips input:checked + label,#whenChips.whenSeg input:checked + label,#payChips.payGrid input:checked + label{background:#ffe9dd!important;box-shadow:none!important;color:var(--ac-tx)!important;font-weight:var(--fw-3);position:relative}
+.chips input:checked + label,#whenChips.whenSeg input:checked + label,#payChips.payGrid input:checked + label{background:var(--ac-sel)!important;box-shadow:none!important;color:var(--ac-tx)!important;font-weight:var(--fw-3);position:relative}
 .chips input:checked + label .ic{color:var(--ac-tx)!important}
 /* אמצעי תשלום אחד */
 #payChips.payOne{display:block}
@@ -744,15 +746,16 @@ button#histBack.ib,#historyCard #histBack{width:var(--h-sm)!important;height:var
 button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space:nowrap}
 /* ===== ניגודיות: כפתורים מלאים – רקע כהה (כתום #c2410c / ירוק #15803d) וטקסט לבן ===== */
 html button.primary,html button.primary#doneMore,html .popBox button,html button.fixSave,html .dest.set .dot{background:var(--ac-fill)!important;color:#fff!important}
+html #orderForm > button[type=submit]{box-shadow:var(--sh-ok)!important}
 html #orderForm > button[type=submit],html .hact button.wa,html .done:not(.void) .okin,html .trk .st.sOk .sd{background:var(--ok-fill)!important;color:#fff!important}
-html #orderForm > button[type=submit]{min-height:72px;padding:22px 24px;font-size:22px;font-weight:800;border-radius:20px}
+html #orderForm > button[type=submit]{min-height:var(--h-xl);padding:22px 24px;font-size:var(--fs-lg);font-weight:var(--fw-3);border-radius:var(--r-lg)}
 html #orderForm > button[type=submit] svg{width:30px;height:30px}
 html .sbarBg{height:calc(100px + env(safe-area-inset-bottom))}
 html body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 html body.typing{padding-bottom:24px}
 /* ===== דף מצומצם (לקוח עם גבייה במזומן): שולם / לא שולם + סכום, והצעת מקבל לפי טלפון ===== */
 .cashSeg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 4px}
-.cashSeg input{position:absolute;opacity:0;pointer-events:none}
+.cashSeg{position:relative}.cashSeg input{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .cashSeg label{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:var(--r-md);background:var(--fill);color:var(--tx2);font-size:var(--fs-lg);font-weight:var(--fw-3);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cashSeg input:checked + label[for=cashP1]{background:var(--ok-fill);color:#fff}
 .cashSeg input:checked + label[for=cashP2]{background:var(--ac-fill);color:#fff}
@@ -776,7 +779,7 @@ html body.typing{padding-bottom:24px}
 .qty.wide button{width:56px}
 .qty.wide b{min-width:40px;font-size:var(--fs-xl)}
 </style>
-<link rel="stylesheet" href="tokens.css?v=3">
+<link rel="stylesheet" href="tokens.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></symbol><symbol id="i-flower-2" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10" /><path d="M10 20c5.5-2.5.8-6.4 3-10" /><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" /><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" /></symbol><symbol id="i-shopping-basket" viewBox="0 0 24 24"><path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h5" /><path d="M17.5 17.5 16 16.3V14" /><circle cx="16" cy="16" r="6" /></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-message-square-text" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M13 8H7" /><path d="M17 12H7" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></symbol><symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M7 10v12" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" /></symbol><symbol id="i-package-check" viewBox="0 0 24 24"><path d="m16 16 2 2 4-4" /><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14" /><path d="m7.5 4.27 9 5.15" /><polyline points="3.29 7 12 12 20.71 7" /><line x1="12" x2="12" y1="22" y2="12" /></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20" /></symbol><symbol id="i-building-2" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></symbol><symbol id="i-door-open" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14" /><path d="M2 20h3" /><path d="M13 20h9" /><path d="M10 12v.01" /><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" /></symbol><symbol id="i-door-closed" viewBox="0 0 24 24"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14" /><path d="M2 20h20" /><path d="M14 12v.01" /></symbol><symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-bed" viewBox="0 0 24 24"><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><path d="M4 22v-7" /></symbol><symbol id="i-banknote" viewBox="0 0 24 24"><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol></svg>
