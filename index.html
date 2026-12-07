@@ -733,8 +733,11 @@ button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space
 /* ===== ניגודיות: כפתורים מלאים – רקע כהה (כתום #c2410c / ירוק #15803d) וטקסט לבן ===== */
 html button.primary,html button.primary#doneMore,html .popBox button,html button.fixSave,html .dest.set .dot{background:var(--ac-fill)!important;color:#fff!important}
 html #orderForm > button[type=submit],html .hact button.wa,html .done:not(.void) .okin,html .trk .st.sOk .sd{background:var(--ok-fill)!important;color:#fff!important}
-html #orderForm > button[type=submit]{min-height:60px;padding:18px 20px;font-size:var(--fs-lg);font-weight:800}
-html #orderForm > button[type=submit] svg{width:26px;height:26px}
+html #orderForm > button[type=submit]{min-height:72px;padding:22px 24px;font-size:22px;font-weight:800;border-radius:20px}
+html #orderForm > button[type=submit] svg{width:30px;height:30px}
+html .sbarBg{height:calc(100px + env(safe-area-inset-bottom))}
+html body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+html body.typing{padding-bottom:24px}
 </style>
 </head>
 <body>
