@@ -754,6 +754,7 @@ html body.typing{padding-bottom:24px}
 .cashAmt .amtRow input.bad{box-shadow:none;background:none}
 .cashHint{font-size:var(--fs-sm);color:var(--mu);margin-top:2px}
 .phSug{display:grid;gap:8px;margin-top:10px}
+.phSug[hidden],.cashAmt[hidden]{display:none}
 .phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:10px 14px;border:0;border-radius:var(--r-md);background:#ffe9dd;color:var(--tx);font:inherit;text-align:right;cursor:pointer}
 .phSug button b{font-size:var(--fs-md);font-weight:var(--fw-3)}
 .phSug button small{font-size:var(--fs-sm);color:var(--tx2)}
@@ -2189,6 +2190,12 @@ $("doneFinish").addEventListener("click", () => {
 });
 $("doneHistory").addEventListener("click", () => $("historyBtn").click());
 if (LITE) {
+  // המקבל (טלפון ואז שם) מיד מתחת ליעד – ברגע שממלאים את הטלפון, שאר הפרטים נשלפים
+  const wrap = document.querySelector(".destWrap"), row = $("dPhoneF").closest(".row2"), h3 = row.previousElementSibling;
+  row.insertBefore($("dPhoneF"), $("dNameF"));
+  wrap.after(h3, row, $("phSug"));
+}
+if (LITE) {
   $("doneSame").hidden = false; $("doneMore").classList.add("sec"); $("doneMore").querySelector("span").textContent = "הזמנה חדשה";
   $("doneSame").addEventListener("click", () => { $("doneMore").click(); if (lastRecip) useRecipient(lastRecip); $("cashSeg").scrollIntoView({ block: "center" }); });
 }
@@ -2667,7 +2674,12 @@ function paintSug() {
     return b;
   }));
   box.hidden = !list.length;
+  // טלפון מלא של מקבל מוכר: כל הפרטים נשלפים לבד
+  const exact = LITE && d.length >= 9 ? (load(RECIP_KEY) || []).find(r => phoneD(r.phone) === d) : null;
+  if (exact && autoPhone !== d) { autoPhone = d; useRecipient(exact); box.hidden = true; }
+  else if (!exact && d.length < 9) autoPhone = "";
 }
+let autoPhone = "";
 $("dPhone").addEventListener("input", paintSug);
 $("dName").addEventListener("input", () => {
   const r = (load(RECIP_KEY) || []).find(x => recipKey(x) === $("dName").value);
@@ -2675,6 +2687,7 @@ $("dName").addEventListener("input", () => {
 });
 
 function resetForm() {
+  autoPhone = "";
   $("dType").value = "building";
   ["dName", "dAddr", "dStreet", "dNum", "dPhone", "dPlace", "dFloor", "dApt", "dEnt", "dCode", "dNote", "notes", "greeting", "whenTime", "wtTime", "wtTo", "whenTo"].forEach(id => $(id).value = "");
   syncHouse();
