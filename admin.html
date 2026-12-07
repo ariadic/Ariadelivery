@@ -26,7 +26,7 @@
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
-:root{--on-fill:#111;--ac-tx:#c2410c;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
+:root{--on-fill:#111;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
 --fw-1:400;--fw-2:600;--fw-3:700;
 --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:24px;--r-pill:99px;
 --h-sm:44px;--h-md:52px}
@@ -248,7 +248,7 @@ button.ib.copied{background:#e8f8ee;color:#15803d}
 .badge.picked{background:var(--fill);color:var(--tx)}
 .badge.done{background:#e8f8ee;color:#15803d}
 .badge.no{background:#fff1f2;color:#be123c}
-.urg{display:inline-flex;align-items:center;gap:2px;background:#ffe4e4;color:#e11d48;padding:2px 7px;border-radius:var(--r-pill);font-weight:var(--fw-2);font-size:var(--fs-xs)}
+.urg{display:inline-flex;align-items:center;gap:2px;background:#ffe4e4;color:#be123c;padding:2px 7px;border-radius:var(--r-pill);font-weight:var(--fw-2);font-size:var(--fs-xs)}
 .r2{display:flex;align-items:center;gap:8px;margin:7px 0 9px}
 .dst{flex:1;min-width:0}
 .dst b{display:block;font-size:var(--fs-md);font-weight:var(--fw-2)}
@@ -287,7 +287,7 @@ body.sheetOpen{overflow:hidden}
 button.al{width:100%;display:flex;align-items:center;gap:12px;padding:14px 4px;border:0;border-top:1px solid #f0f0f2;background:none;font-size:var(--fs-md);font-weight:var(--fw-1);color:var(--tx);text-align:right;cursor:pointer;border-radius:0}
 button.al .ic{color:var(--tx2)}
 button.al.warn,button.al.warn .ic{color:#b45309}
-button.al.del,button.al.del .ic{color:#e11d48}
+button.al.del,button.al.del .ic{color:#be123c}
 button.al:active{transform:none;background:var(--fill)}
 /* ניווט תחתון */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:flex-start;justify-content:space-around;padding:8px max(var(--gutter),calc(50% - 260px)) calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee}
@@ -330,7 +330,7 @@ h3.sub{font-size:var(--fs-md);font-weight:var(--fw-3);margin:20px 0 4px}
 .chk input{accent-color:var(--ac)}
 button.secondary{border:0;background:var(--fill);border-radius:var(--r-md);color:var(--tx)}
 .saveBtn,#ceSave,#addSave{background:#111!important;box-shadow:none!important;border-radius:var(--r-md);font-weight:var(--fw-2)}
-button.danger{border:0;background:#fff1f2;border-radius:var(--r-md);color:#e11d48}
+button.danger{border:0;background:#fff1f2;border-radius:var(--r-md);color:#be123c}
 #parseBtn,#addSave,#seedBtn,#ceAddRow,#ceSave,#ceDup,#ceDelete,a.sheetLink{display:flex;align-items:center;justify-content:center;gap:7px}
 #parseBtn .ic,#addSave .ic,#seedBtn .ic,#ceAddRow .ic,#ceSave .ic,#ceDup .ic,#ceDelete .ic,a.sheetLink .ic{flex:none}
 details.quick{background:var(--fill);border-radius:var(--r-md)}
@@ -769,6 +769,7 @@ html.night .missTag .ic,html.night .inf .w .ic{color:#f5c26b!important}
 button.act,button.act.grn,button.etaGo,button.waRep,.staleBox button,.saveBtn,#ceSave,#addSave,#loginBtn,.login button,#availOn.on,#urgOn.on,button.pwr.on,.bnav em,.tabs em,
 html.night button.act,html.night .etaGo,html.night button.waRep,html.night .bnav em{color:var(--on-fill)!important}
 html.night{--ac-tx:#ff8a5c;--ok-tx:#4ade80}
+.ceSet summary small{color:var(--mu)}
 </style>
 </head>
 <body>

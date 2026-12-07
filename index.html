@@ -23,7 +23,7 @@
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
-:root{--on-fill:#111;--ac-tx:#c2410c;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
+:root{--on-fill:#111;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
 --fw-1:400;--fw-2:600;--fw-3:700;
 --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:24px;--r-pill:99px;
 --h-sm:44px;--h-md:52px}
@@ -266,7 +266,7 @@ button.primary#doneMore .ic{width:22px;height:22px}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
 .done h2{font-size:var(--fs-xl);font-weight:var(--fw-3);letter-spacing:-.02em;margin:0 0 4px}
-.done p{font-size:var(--fs-sm);color:#a1a1aa}
+.done p{font-size:var(--fs-sm);color:var(--mu)}
 .doneSum{border:0;text-align:center;margin:0;padding:0;color:var(--mu);font-size:var(--fs-sm);line-height:1.6}
 .doneSum b{color:var(--tx);font-weight:var(--fw-2)}
 .trk{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0 8px}
@@ -274,8 +274,8 @@ button.primary#doneMore .ic{width:22px;height:22px}
 .trk .line i{position:absolute;right:0;top:0;bottom:0;width:0;background:var(--ok);border-radius:var(--r-xs);transition:width .6s ease}
 .trk .st{position:relative;text-align:center}
 .trk .sd{width:36px;height:36px;border-radius:50%;background:var(--fill);color:#a1a1aa;display:grid;place-items:center;margin:0 auto 6px;border:3px solid #fff;transition:background .3s,color .3s}
-.trk b{display:block;font-size:var(--fs-xs);font-weight:var(--fw-2);color:#a1a1aa}
-.trk small{font-size:var(--fs-xs);color:#a1a1aa}
+.trk b{display:block;font-size:var(--fs-xs);font-weight:var(--fw-2);color:var(--mu)}
+.trk small{font-size:var(--fs-xs);color:var(--mu)}
 .trk .st.sOk .sd{background:var(--ok);color:#fff}
 .trk .st.sOk b{color:var(--tx)}
 .trk .st.sNow .sd{background:#fff;color:var(--ac-tx);box-shadow:0 0 0 3px var(--ac),0 0 0 8px #ff5a1f22;animation:pulse 1.6s ease-in-out infinite}
@@ -415,7 +415,7 @@ li.ho.open .hex{display:block;animation:hexIn .22s ease}
   @page{size:A4;margin:8mm}
 }
 footer .biz{font-size:var(--fs-xs);color:#6b6b73;margin-top:3px}
-footer .priv{font-size:var(--fs-xs);color:#a1a1aa;margin-top:4px;line-height:1.5}
+footer .priv{font-size:var(--fs-xs);color:var(--mu);margin-top:4px;line-height:1.5}
 #orderForm .card .recBox h2{display:flex;align-items:baseline;gap:8px}
 .recBox h2 em{font-style:normal;font-size:var(--fs-xs);font-weight:var(--fw-1);color:var(--ac-tx)}
 .recs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--gutter)) 4px;padding:0 var(--gutter) 2px}
