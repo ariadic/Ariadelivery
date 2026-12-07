@@ -759,6 +759,10 @@ html body.typing{padding-bottom:24px}
 .phSug button b{font-size:var(--fs-md);font-weight:var(--fw-3)}
 .phSug button small{font-size:var(--fs-sm);color:var(--tx2)}
 #doneSame:not([hidden]){display:flex}
+.qty.wide{width:100%;margin-top:12px;padding:8px 10px 8px 8px;gap:10px}
+.qty.wide span{order:-1;margin-inline-end:auto;padding:0 6px;font-size:var(--fs-md);font-weight:var(--fw-2);color:var(--tx)}
+.qty.wide button{width:56px}
+.qty.wide b{min-width:40px;font-size:var(--fs-xl)}
 </style>
 </head>
 <body>
@@ -1255,6 +1259,7 @@ const qtyTxt = () => qtyN === 1 ? "פריט 1" : `${qtyN} פריטים`;
 const itemVal = () => QTY ? qtyTxt() : LITE ? `${val("size")} · ${qtyTxt()}` : val("size");
 if (QTY || LITE) {
   $("qtyBox").style.display = "";
+  if (LITE && !QTY) { $("qtyBox").classList.add("wide"); $("qtyBox").querySelector("span").textContent = "כמות פריטים"; }
   if (QTY) { $("sizeChips").style.display = "none"; $("sizeLabel").textContent = "כמה פריטים?"; }
   const paint = () => { $("qtyN").textContent = qtyN; $("qtyMinus").disabled = qtyN <= 1; };
   $("qtyMinus").onclick = () => { if (qtyN > 1) qtyN--; paint(); };
