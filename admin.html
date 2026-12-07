@@ -437,6 +437,7 @@ label.chk input:checked{background:var(--okc)}label.chk input:checked::after{rig
 .prow .dspace{display:none}
 .prow .pp{width:76px!important;flex:none}
 .prow .pc,.prow .pdel{display:none}
+.prow .ppk{display:none}.prow.open .ppk,#ceRows.pk .ppk{display:block;flex:1 1 100%;font-size:var(--fs-sm)}
 .prow.open .pc{display:block;flex:1 1 100%}
 .prow.open .pdel{display:block;width:auto!important;flex:1 1 100%;height:var(--h-sm);border:0!important;background:#fff1f2!important;color:#e11d48;font-weight:var(--fw-2);border-radius:var(--r-sm)}
 .prow .pmore{position:relative;width:44px!important;height:var(--h-sm)!important;display:grid;place-items:center}
@@ -912,6 +913,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
         <label class="wide">שם העסק *<input id="ce_name" maxlength="80"></label>
         <label class="chk wide"><input type="checkbox" id="ce_active"> לקוח פעיל <span class="opt">(סימון בלבד – הלינק ממשיך לעבוד)</span></label>
         <label class="wide">כתובת איסוף<input id="ce_addr" maxlength="150" placeholder="רחוב, מספר, עיר"></label>
+      <label class="wide">כמה כתובות איסוף? (לא חובה – שורה לכל כתובת: שם | כתובת)<textarea id="ce_pickups" rows="3" maxlength="700" placeholder="בית דפוס | בעלי המלאכה 26, חיפה&#10;חנות | דבורה 7, קריית מוצקין"></textarea></label><datalist id="pkNames"></datalist>
         <label>טלפון<input id="ce_phone" inputmode="tel" maxlength="20"></label>
         <label>כותרת בדף <span class="opt">(לא חובה)</span><input id="ce_title" maxlength="80" placeholder="🌸 שם החנות"></label>
         <label>תוספת דחוף (₪)<input id="ce_urgent" inputmode="numeric" placeholder="0"></label>
@@ -2137,7 +2139,7 @@ function openEditor(c, dup) {
   $("ceDefFields").style.display = isDef ? "" : "none";
   $("ceDelete").style.display = isNew || isDef ? "none" : "";
   $("ceAgreed").textContent = isDef ? "בלי יעדים במחירון = \"המחיר ייקבע בשיחה\"." : "בלי יעדים במחירון = \"מחיר לפי הסכם\" (לא מוצג מחיר ללקוח).";
-  $("ce_name").value = c.name || ""; $("ce_addr").value = c.addr || ""; $("ce_phone").value = c.phone || "";
+  $("ce_name").value = c.name || ""; $("ce_addr").value = c.addr || ""; $("ce_pickups").value = (c.pickups || []).map(x => x.name + " | " + x.addr).join("\n"); syncPkNames(); $("ce_phone").value = c.phone || "";
   $("ce_title").value = c.title || ""; $("ce_cash").checked = /מזומן/.test(c.pay || ""); $("ce_urgent").value = c.urgentExtra || "";
   $("ce_urgentDef").value = c.urgentExtra || "";
   $("ce_cashDef").checked = isDef && /מזומן/.test(c.pay || "");
@@ -2161,6 +2163,10 @@ function openEditor(c, dup) {
   countRows();
   showView("edit");
 }
+// כמה כתובות איסוף: "שם | כתובת" בשורה, מוגדר כרשימת שמות לבחירה בשורת מחיר
+const parsePk = v => String(v || "").split("\n").map(l => { const i = l.indexOf("|"); return i < 0 ? null : { name: l.slice(0, i).trim(), addr: l.slice(i + 1).trim() }; }).filter(x => x && x.name && x.addr);
+function syncPkNames() { const a = parsePk($("ce_pickups").value); $("pkNames").replaceChildren(...a.map(x => el("option", { value: x.name }))); $("ceRows").classList.toggle("pk", a.length > 1); }
+$("ce_pickups").addEventListener("input", syncPkNames);
 function addRow(p) {
   p = p || {};
   const handle = el("button", { type: "button", className: "drag", textContent: "☰", title: "גרור כדי לשנות סדר", "aria-label": "גרירה לשינוי סדר" });
@@ -2171,11 +2177,13 @@ function addRow(p) {
     el("input", { className: "pp", value: p.price !== undefined ? p.price : "", inputMode: "numeric", placeholder: "מחיר ₪", "aria-label": "מחיר" }),
     aria(el("button", { type: "button", className: "pmore", onclick: () => row.classList.toggle("open") }, ico("ellipsis", "s")), "עוד – כתובת לווייז ומחיקה"),
     el("input", { className: "pc", value: p.city && p.city !== p.label ? p.city : "", placeholder: "כתובת לווייז (לא חובה)", maxLength: 80, "aria-label": "כתובת לווייז" }),
+    el("input", { className: "ppk", value: p.pk || "", placeholder: "רק לכתובת איסוף (שם) – ריק = לכולן", maxLength: 40, "aria-label": "רק לכתובת איסוף" }),
     el("label", { className: "pst" }, el("span", { textContent: "רחובות ששייכים ליעד הזה (לא חובה)" }),
       el("textarea", { className: "pstIn", rows: 2, value: (p.streets || []).join(", "), placeholder: "למשל: הגליל, הכרמל, התבור", maxLength: 2000 }),
       el("small", { textContent: "לקוח שבוחר יעד אחר באותה עיר וכותב אחד מהרחובות – עובר לבד ליעד הזה" })),
     el("button", { type: "button", className: "pdel", textContent: "מחיקת היעד", onclick: () => { row.remove(); countRows(); } }));
-  if ((p.city && p.city !== p.label) || (p.streets || []).length) row.classList.add("hasCity");
+  row.querySelector(".ppk").setAttribute("list", "pkNames");
+  if ((p.city && p.city !== p.label) || (p.streets || []).length || p.pk) row.classList.add("hasCity");
   row.querySelectorAll("input").forEach(i => i.addEventListener("input", countRows));
   handle.addEventListener("pointerdown", e => startDrag(e, row, handle));
   handle.addEventListener("keydown", e => {                     // מקלדת: חיצים למעלה/למטה
@@ -2224,9 +2232,9 @@ function startDrag(e, row, handle) {
 
 function readRows() {
   return [...$("ceRows").querySelectorAll(".prow")].map(r => {
-    const [l, p, c] = r.querySelectorAll("input");
+    const [l, p, c, k] = r.querySelectorAll("input");
     const st = r.querySelector(".pstIn");
-    return { label: l.value.trim(), price: p.value.trim(), city: c.value.trim(),
+    return { label: l.value.trim(), price: p.value.trim(), city: c.value.trim(), pk: k ? k.value.trim() : "",
       streets: st ? st.value.split(/[,،\n]/).map(x => x.trim()).filter(Boolean) : [], row: r };
   });
 }
@@ -2273,9 +2281,9 @@ $("ceSave").onclick = () => {
         pay: $("ce_cash").checked ? "מזומן" : "", urgentExtra: $("ce_urgent").value || 0, fixedPickup: $("ce_fixed").checked,
         hidePayer: $("ce_hidePayer").checked, greeting: false,
         nameOptional: $("ce_nameOpt").checked, floorApt: $("ce_floor").checked, hideDoneTime: $("ce_hideDone").checked,
-        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked,
+        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked, pickups: parsePk($("ce_pickups").value),
         sizes: $("ce_sizes").value.split(",").map(x => x.trim()).filter(Boolean) };
-  customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets }));
+  customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets, pk: r.pk }));
   const btn = $("ceSave"), orig = btn.innerHTML; btn.disabled = true; btn.textContent = "שומר…";
   post({ action: "saveCustomer", code: editing.code, customer })
     .then(() => new Promise(r => setTimeout(r, 1200)))
