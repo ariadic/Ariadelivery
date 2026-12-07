@@ -754,9 +754,9 @@ html body.typing{padding-bottom:24px}
 .cashAmt .amtRow input{flex:1;min-width:0;border:0;background:none;box-shadow:none;font-size:32px;font-weight:var(--fw-3);color:var(--tx);padding:2px 0;height:auto}
 .cashAmt .amtRow input.bad{box-shadow:none;background:none}
 .cashHint{font-size:var(--fs-sm);color:var(--mu);margin-top:2px}
-.phSug{display:grid;gap:8px;margin-top:10px}
+.phSug{display:grid;gap:0;margin:8px 0 18px;background:var(--card);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--ln),0 8px 24px #0000001f;overflow:hidden}
 .phSug[hidden],.cashAmt[hidden]{display:none}
-.phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:10px 14px;border:0;border-radius:var(--r-md);background:#ffe9dd;color:var(--tx);font:inherit;text-align:right;cursor:pointer}
+.phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:12px 16px;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;color:var(--tx);font:inherit;text-align:right;cursor:pointer}.phSug button:last-child{border-bottom:0}.phSug button:active{background:var(--ac-soft)}
 .phSug button b{font-size:var(--fs-md);font-weight:var(--fw-3)}
 .phSug button small{font-size:var(--fs-sm);color:var(--tx2)}
 #doneSame:not([hidden]){display:flex}
