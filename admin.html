@@ -809,6 +809,9 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 #availBox:not(.off){display:none!important}
 #availBox.off{margin:0 0 14px!important}
 .hbtns .hT.on{background:var(--ok-fill)!important;color:#fff!important;border-color:transparent!important}
+.colTag{display:inline-flex;align-items:center;border-radius:var(--r-pill);padding:2px 10px;font-size:var(--fs-sm);font-weight:var(--fw-3);background:var(--fill);color:var(--tx2)}
+.colTag.due{background:var(--ac-fill);color:#fff}
+.colRow{margin:6px 0}
 </style>
 </head>
 <body>
@@ -934,6 +937,8 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       <label class="chk"><input type="checkbox" id="ce_hideDone"> בלי שעת מסירה (הלקוח רואה רק "נמסר")</label>
       <label class="chk"><input type="checkbox" id="ce_urgOn"> אפשרות "דחוף" (תוך שעה מאישור ההזמנה)</label>
       <label class="chk"><input type="checkbox" id="ce_qty"> כמות פריטים במקום "מה שולחים"</label>
+      <label class="chk"><input type="checkbox" id="ce_lite"> דף מצומצם: שולם / לא שולם + סכום לגבייה במזומן, בית פרטי / בניין, היום / מחר</label>
+      <div class="wide" id="ceImpBox" style="display:none"><button type="button" class="lnkBtn" id="ceImport">ייבוא מקבלים מההזמנות הקודמות</button><span class="meta" id="ceImpMsg"></span></div>
       <label class="wide fxn">הסבר מתחת ל"היום" (ריק = "עד סוף יום העסקים")<input id="ce_todayNote" maxlength="60" placeholder="למשל: עד שעתיים מהאיסוף"></label>
       </details>
     </div>
@@ -1216,12 +1221,15 @@ const openCards = new Set();
 const freshNos = new Set();   // הזמנות חדשות שנכנסו מאז הטעינה הקודמת – מודגשות עד שנוגעים בהן
 let seenNos = null, stSel = "";   // stSel: סינון לפי סטטוס מהשורה העליונה (חדשות / בדרך / אושרו)
    // כרטיסי הזמנה פתוחים (נשמר בין רענונים)
+const COLLECT_RE = /\s*·\s*(לגבות ₪[\d.]+|שולם ללקוח)\s*$/;
+const payBase = v => String(v || "").replace(/\s*\(מראש\)/, "").replace(COLLECT_RE, "");
 function card(o) {
   const [bt, bc] = BADGES[o.status] || BADGES["חדשה"];
   const [area, street] = splitAddr(o.address);
   const d = orderTime(o), today = d && d.toDateString() === new Date().toDateString();
   const prepay = /מראש/.test(o.pay || ""), off = VOID(o.status);
-  const payTxt = [String(o.pay || "").replace(/\s*\(מראש\)/, ""), priceTxt(o) + (/(^|\|)תוקן/.test(o.steps || "") ? " (תוקן)" : "")].filter(Boolean).join(" · ");
+  const colM = COLLECT_RE.exec(o.pay || "");   // "מזומן · לגבות ₪180" / "מזומן · שולם ללקוח" (דף מצומצם)
+  const payTxt = [payBase(o.pay), priceTxt(o) + (/(^|\|)תוקן/.test(o.steps || "") ? " (תוקן)" : "")].filter(Boolean).join(" · ");
   const delivUnpaid = o.status === "נמסר" && !o.paid && !off;   // נמסר ולא שולמה: התגית עצמה היא הפעולה
   // "שולם" בלחיצה אחת: לחיצה על התגית מחליפה שולם / לא שולם
   const py = off ? el("span", { className: "py", textContent: payTxt })
@@ -1276,7 +1284,8 @@ function card(o) {
   const wa = waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null;
   const amt = priceTxt(o);
   const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pdi" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
-  const inf = payInf || mt ? el("div", { className: "inf" }, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
+  const colTag = colM && !off ? el("span", { className: "colTag" + (/לגבות/.test(colM[1]) ? " due" : "") , textContent: colM[1] === "שולם ללקוח" ? "הלקוח שילם" : colM[1] }) : null;
+  const inf = payInf || mt || colTag ? el("div", { className: "inf" }, colTag, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
   sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : "") + (freshNos.has(key) ? " fresh" : ""),
     onclick: e => { if (!e.target.closest("a,button,input,select,textarea")) flip(); } },
     el("div", { className: "r1" },
@@ -1295,6 +1304,7 @@ function card(o) {
     el("div", { className: "cdet", id: "cd-" + key },
       o.phone ? el("div", { className: "ph" }, lnk("tel:" + o.phone, fmtPhone(o.phone), "חיוג למקבל")) : null,
       mt ? missTag(o) : null,
+      colTag ? el("div", { className: "colRow" }, colTag.cloneNode(true)) : null,
       o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta" }, handoffOf(o)) : null,
       noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
       rcptRow(o),
@@ -1322,7 +1332,7 @@ function openSummary() {
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ...(ok.length ? [
       el("div", { className: "sumBig" }, big(ok.filter(o => o.status === "נמסר").length, "נמסרו"), big("₪" + sum(ok), "הכנסות"), big("₪" + sum(ok.filter(o => !o.paid)), "לא שולם היום", "or")),
-      el("div", { className: "sumH", textContent: "לפי תשלום" }), ...group(o => String(o.pay || "").replace(/\s*\(מראש\)/, "").trim()).map(([k, l]) => row(k, l)),
+      el("div", { className: "sumH", textContent: "לפי תשלום" }), ...group(o => payBase(o.pay).trim()).map(([k, l]) => row(k, l)),
       el("div", { className: "sumH", textContent: "לפי לקוח" }), ...group(o => o.customer).map(([k, l]) => row(k, l))
     ] : [el("p", { className: "sumNote", textContent: "עוד אין משלוחים היום" })]),
     ...(wait || off ? [el("p", { className: "sumNote", textContent: [wait ? wait + " עדיין בדרך" : "", off ? off + " לא נמסרו (לא פנוי או בוטלה)" : ""].filter(Boolean).join(" · ") })] : []));
@@ -2150,7 +2160,7 @@ function openEditor(c, dup) {
   $("ce_urgOn").checked = isNew && !dup ? false : !c.noUrgent;
   $("ceSet").open = false; setSum();
   $("ce_active").checked = !c.inactive;
-  $("ce_qty").checked = !!c.qty; $("ce_todayNote").value = c.todayNote || "";
+  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
   $("ceRows").replaceChildren();
   (c.prices || []).forEach(p => addRow(p));
   if (!(c.prices || []).length && isNew) addRow();
@@ -2273,7 +2283,7 @@ $("ceSave").onclick = () => {
         pay: $("ce_cash").checked ? "מזומן" : "", urgentExtra: $("ce_urgent").value || 0, fixedPickup: $("ce_fixed").checked,
         hidePayer: $("ce_hidePayer").checked, greeting: false,
         nameOptional: $("ce_nameOpt").checked, floorApt: $("ce_floor").checked, hideDoneTime: $("ce_hideDone").checked,
-        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked,
+        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked,
         sizes: $("ce_sizes").value.split(",").map(x => x.trim()).filter(Boolean) };
   customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets }));
   const btn = $("ceSave"), orig = btn.innerHTML; btn.disabled = true; btn.textContent = "שומר…";
@@ -2304,7 +2314,13 @@ $("ceDelete").onclick = () => {
 };
 $("custNew").onclick = () => openEditor(null);
 // מה דלוק – בשורת הכותרת של "הגדרות הדף", כדי לראות בלי לפתוח
-const SET_NAMES = [["ce_cash", "מזומן"], ["ce_fixed", "איסוף קבוע"], ["ce_nameOpt", "שם מקבל לא חובה"], ["ce_hideDone", "בלי שעת מסירה"], ["ce_qty", "כמות פריטים"]];
+$("ceImport").onclick = () => {
+  const b = $("ceImport"), m = $("ceImpMsg"); b.disabled = true; m.textContent = " מייבא…";
+  fetch(SHEET_URL + "?action=importRecipients&key=" + encodeURIComponent(key) + "&code=" + encodeURIComponent(editing.code)).then(r => r.json())
+    .then(d => { m.textContent = d.ok ? ` יובאו ${d.imported} מקבלים (נמצאו ${d.found})${d.note ? " · " + d.note : ""}` : " " + (d.error || "שגיאה"); })
+    .catch(() => { m.textContent = " לא הצליח – ודא שהקוד בגוגל מעודכן"; }).finally(() => { b.disabled = false; });
+};
+const SET_NAMES = [["ce_cash", "מזומן"], ["ce_fixed", "איסוף קבוע"], ["ce_nameOpt", "שם מקבל לא חובה"], ["ce_hideDone", "בלי שעת מסירה"], ["ce_qty", "כמות פריטים"], ["ce_lite", "דף מצומצם"]];
 function setSum() { const on = SET_NAMES.filter(([id]) => $(id).checked).map(x => x[1]); $("ceSetSum").textContent = on.length ? "פועל: " + on.join(" · ") : "הכול כבוי"; }
 SET_NAMES.forEach(([id]) => $(id).addEventListener("change", setSum));
 $("ceFrom").onchange = () => {

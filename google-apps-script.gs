@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-07a";
+const CODE_VERSION = "2026-12-08a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -91,6 +91,7 @@ function doPost(e) {
       typeof o.price === "number" ? o.price : clean(o.price), clean(o.notes),
       clean(o.pickup), "'" + clean(o.pickupPhone), online ? PENDING_PAY : STATUSES[0], clean(o.code), "לא",
     ]);
+    try { if (o.recip && !online) upsertRecipient(clean(o.code), o.recip); } catch (rErr) {}   // תקלה בשמירת המקבל לא מבטלת את ההזמנה
     if (okEmail(o.email)) sheet.getRange(sheet.getLastRow(), COL.email).setValue(okEmail(o.email));   // מייל לקבלה (לא חובה)
     if (online) {
       try {
@@ -476,7 +477,7 @@ const DEFAULT_ALIASES = ["מזדמנים", "כללי", "לקוחות מזדמנ�
 const DEFAULT_NAME = "לקוחות מזדמנים";
 const CUST_HEADERS = ["קוד", "שם העסק", "כתובת איסוף", "טלפון", "כותרת בדף", "איסוף קבוע", "אמצעי תשלום קבוע",
   "בלי \"מי משלם\"", "ברכה לכרטיס", "תוספת דחוף", "מה שולחים (מופרד בפסיקים)", "עודכן",
-  "שם מקבל לא חובה", "קומה ודירה", "בלי שעת מסירה", "בלי דחוף", "כמות פריטים", "הסבר מתחת ל\"היום\"", "לא פעיל"];
+  "שם מקבל לא חובה", "קומה ודירה", "בלי שעת מסירה", "בלי דחוף", "כמות פריטים", "הסבר מתחת ל\"היום\"", "לא פעיל", "דף מצומצם (גבייה במזומן)"];
 const PRICE_HEADERS = ["קוד לקוח", "לקוח", "יעד", "מחיר", "כתובת לווייז (לא חובה)", "רחובות ששייכים ליעד (מופרד בפסיקים)"];
 
 function getTab(name, headers) {
@@ -542,7 +543,7 @@ function readCustomers() {
       name: code === DEFAULT_CODE ? DEFAULT_NAME : r[1], addr: r[2], phone: r[3], title: r[4], fixedPickup: yes(r[5]),
       pay: r[6], hidePayer: yes(r[7]), greeting: yes(r[8]), urgentExtra: r[9],
       sizes: String(r[10] || "").split(",").map(s => s.trim()).filter(String), prices: [],
-      nameOptional: yes(r[12]), floorApt: yes(r[13]), hideDoneTime: yes(r[14]), noUrgent: yes(r[15]), qty: yes(r[16]), todayNote: r[17], inactive: yes(r[18]),
+      nameOptional: yes(r[12]), floorApt: yes(r[13]), hideDoneTime: yes(r[14]), noUrgent: yes(r[15]), qty: yes(r[16]), todayNote: r[17], inactive: yes(r[18]), lite: yes(r[19]),
     });
     map[code].code = code;
   });
@@ -567,7 +568,7 @@ function sanitizeCustomer(c) {
     name: str(c.name, 80), addr: str(c.addr, 150), phone: str(c.phone, 20), title: str(c.title, 80),
     fixedPickup: !!c.fixedPickup, pay: str(c.pay, 30), hidePayer: !!c.hidePayer, greeting: !!c.greeting,
     urgentExtra: num(c.urgentExtra, 1000), nameOptional: !!c.nameOptional, floorApt: !!c.floorApt,
-    hideDoneTime: !!c.hideDoneTime, noUrgent: !!c.noUrgent, qty: !!c.qty, todayNote: str(c.todayNote, 60), inactive: !!c.inactive,
+    hideDoneTime: !!c.hideDoneTime, noUrgent: !!c.noUrgent, qty: !!c.qty, todayNote: str(c.todayNote, 60), inactive: !!c.inactive, lite: !!c.lite,
     sizes: (Array.isArray(c.sizes) ? c.sizes : []).map(s => str(s, 30)).filter(String).slice(0, 10),
     prices: (Array.isArray(c.prices) ? c.prices : []).map(p => ({
       label: str(p.label, 60), city: str(p.city, 80) || str(p.label, 60), price: num(p.price, 10000),
@@ -609,7 +610,7 @@ function saveCustomerData(code, c) {
   const name = isDef ? DEFAULT_NAME : d.name;
   const yn = b => b ? "כן" : "לא";
   const row = [fromCode(code), name, d.addr, "'" + d.phone, d.title, yn(d.fixedPickup), d.pay, yn(d.hidePayer),
-    yn(d.greeting), d.urgentExtra, d.sizes.join(", "), new Date(), yn(d.nameOptional), yn(d.floorApt), yn(d.hideDoneTime), yn(d.noUrgent), yn(d.qty), d.todayNote, d.inactive ? "כן" : ""];
+    yn(d.greeting), d.urgentExtra, d.sizes.join(", "), new Date(), yn(d.nameOptional), yn(d.floorApt), yn(d.hideDoneTime), yn(d.noUrgent), yn(d.qty), d.todayNote, d.inactive ? "כן" : "", yn(d.lite)];
   if (d.phone === "") row[3] = "";
   const sh = getTab(CUST_SHEET, CUST_HEADERS);
   const r = findCustRow(sh, code);
@@ -627,6 +628,78 @@ function deleteCustomer(o) {
   writePrices(code, "", []);
   bumpCfgVer();
   return json({ ok: true });
+}
+
+/* ---------- מקבלים חוזרים של לקוח "דף מצומצם" (נשמרים בטבלה, כדי שיישארו גם במכשיר אחר) ---------- */
+const RECIP_SHEET = "מקבלים";
+const RECIP_HEADERS = ["קוד לקוח", "שם", "טלפון", "יעד", "רחוב ומספר", "סוג מקום", "מקום", "קומה", "דירה", "כניסה", "קוד כניסה", "הוראות", "עודכן"];
+function phoneKey(v) { return String(v || "").replace(/\D/g, "").replace(/^972/, "0"); }
+function upsertRecipient(code, r) {
+  const phone = phoneKey(r.phone);
+  if (!code || !/^0\d{8,9}$/.test(phone)) return;
+  const sh = getTab(RECIP_SHEET, RECIP_HEADERS);
+  const row = [fromCode(code), str(r.name, 80), "'" + phone, str(r.label, 80), str(r.street, 120), str(r.type, 20), str(r.place, 60),
+    str(r.floor, 10), str(r.apt, 10), str(r.ent, 20), str(r.code, 20), str(r.note, 300), new Date()];
+  const n = sh.getLastRow() - 1;
+  let at = 0;
+  if (n > 0) {
+    const vals = sh.getRange(2, 1, n, 3).getDisplayValues();
+    for (let i = 0; i < n; i++) if (toCode(vals[i][0]) === code && phoneKey(vals[i][2]) === phone) { at = i + 2; break; }
+  }
+  if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+}
+// עובר על כל ההזמנות של לקוחות "דף מצומצם" (הלשונית הראשית וגם "ארכיון <שנה>") ומשלים את לשונית "מקבלים".
+// לכל טלפון נשמרת ההזמנה האחרונה שלו. מקבל שכבר קיים בלשונית לא נדרס (מה שנשלח דרך הדף עדכני יותר).
+function importRecipients(codeOnly) {
+  const codes = readCustomers().filter(c => c.lite && (!codeOnly || c.code === codeOnly)).map(c => c.code);
+  if (!codes.length) return { imported: 0, found: 0, note: "אין לקוח שמסומן דף מצומצם" };
+  const ss = getSpreadsheet();
+  const tabs = [getSheet()].concat(ss.getSheets().filter(t => t.getName().indexOf(ARCHIVE_PREFIX) === 0));
+  const latest = {};
+  tabs.forEach(sh => {
+    const n = sh.getLastRow() - 1;
+    if (n < 1) return;
+    sh.getRange(2, 1, n, HEADERS.length).getDisplayValues().forEach(r => {
+      const code = toCode(r[COL.code - 1]);
+      if (codes.indexOf(code) === -1) return;
+      if (["בוטלה", DELETED].indexOf(r[COL.status - 1]) !== -1) return;
+      const phone = phoneKey(r[COL.phone - 1]);
+      if (!/^0\d{8,9}$/.test(phone)) return;
+      const t = parseDate(r[COL.date - 1], r[COL.time - 1]), k = code + "|" + phone;
+      if (latest[k] && latest[k].t > t) return;
+      const addr = String(r[COL.address - 1] || ""), cut = addr.lastIndexOf(", ");
+      const notes = String(r[COL.notes - 1] || ""), unknown = /לא צוינו/.test(notes);
+      const grab = re => { const m = re.exec(notes); return m ? m[1] : ""; };
+      latest[k] = { t: t, code: code, rec: {
+        name: r[COL.recipient - 1], phone: phone, label: r[COL.dest - 1], street: cut > 0 ? addr.slice(0, cut) : addr,
+        type: /בית פרטי/.test(notes) ? "house" : "building",
+        floor: unknown ? "" : grab(/קומה ([^\s·]+)/), apt: unknown ? "" : grab(/דירה ([^\s·]+)/),
+        ent: grab(/כניסה ([^\s·]+)/), code: grab(/קוד ([^\s·]+)/), note: "" } };
+    });
+  });
+  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), have = {};
+  const m = sh.getLastRow() - 1;
+  if (m > 0) sh.getRange(2, 1, m, 3).getDisplayValues().forEach(r => { have[toCode(r[0]) + "|" + phoneKey(r[2])] = true; });
+  const add = [];
+  Object.keys(latest).forEach(k => {
+    if (have[k]) return;
+    const x = latest[k], r = x.rec;
+    add.push([fromCode(x.code), str(r.name, 80), "'" + r.phone, str(r.label, 80), str(r.street, 120), r.type, "", str(r.floor, 10), str(r.apt, 10), str(r.ent, 20), str(r.code, 20), "", new Date(x.t || Date.now())]);
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, RECIP_HEADERS.length).setValues(add);
+  return { imported: add.length, found: Object.keys(latest).length };
+}
+function importRecipientsNow() { Logger.log(JSON.stringify(importRecipients(""))); }   // להרצה ידנית מהעורך
+
+function listRecipients(code) {
+  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  const out = [];
+  sh.getRange(2, 1, n, RECIP_HEADERS.length).getDisplayValues().forEach(r => {
+    if (toCode(r[0]) !== code) return;
+    out.push({ name: r[1], phone: phoneKey(r[2]), label: r[3], street: r[4], type: r[5], place: r[6], floor: r[7], apt: r[8], ent: r[9], code: r[10], note: r[11], t: r[12] });
+  });
+  return out.reverse().slice(0, 300);      // הכי חדשים קודם
 }
 
 function bumpCfgVer() {
@@ -699,6 +772,20 @@ function doGetInner(e) {
   const sheet = needRows ? getSheet() : null;
   const rows = sheet && sheet.getLastRow() > 1
     ? sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getDisplayValues() : [];
+
+  // לדף מצומצם (למשל ארז): המקבלים שהלקוח שלח אליהם בעבר – להשלמה אוטומטית. רק ללקוח שהוגדר "דף מצומצם", לפי הקוד האישי שלו
+  if (p.action === "recipients") {
+    const code = str(p.code, 20);
+    const c = code.length >= 4 ? readCustomers().filter(x => x.code === code)[0] : null;
+    if (!c || !c.lite) return json({ ok: true, recipients: [] });
+    return json({ ok: true, recipients: listRecipients(code) });
+  }
+
+  // למנהל: ייבוא חד-פעמי של מקבלים מההזמנות הקודמות של לקוחות "דף מצומצם" (גם מהארכיון), להשלמה אוטומטית
+  if (p.action === "importRecipients") {
+    if (!checkPassword(p.key)) return json({ ok: false, error: "סיסמה שגויה" });
+    return json(Object.assign({ ok: true }, importRecipients(str(p.code, 20))));
+  }
 
   // ללקוח: האם ארי פנוי כרגע
   if (p.action === "availability") return json(Object.assign({ ok: true }, getAvailability()));
