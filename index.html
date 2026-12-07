@@ -738,6 +738,26 @@ html #orderForm > button[type=submit] svg{width:30px;height:30px}
 html .sbarBg{height:calc(100px + env(safe-area-inset-bottom))}
 html body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 html body.typing{padding-bottom:24px}
+/* ===== דף מצומצם (לקוח עם גבייה במזומן): שולם / לא שולם + סכום, והצעת מקבל לפי טלפון ===== */
+.cashSeg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 4px}
+.cashSeg input{position:absolute;opacity:0;pointer-events:none}
+.cashSeg label{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:var(--r-md);background:var(--fill);color:var(--tx2);font-size:var(--fs-lg);font-weight:var(--fw-3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cashSeg input:checked + label[for=cashP1]{background:var(--ok-fill);color:#fff}
+.cashSeg input:checked + label[for=cashP2]{background:var(--ac-fill);color:#fff}
+.cashSeg input:focus-visible + label{outline:3px solid var(--tx);outline-offset:2px}
+.cashSeg.bad{box-shadow:0 0 0 3px #e11d4833;border-radius:var(--r-md)}
+.cashAmt{margin-top:10px;padding:12px 14px;border-radius:var(--r-md);background:#fff1ea;box-shadow:inset 0 0 0 2px var(--ac)}
+.cashAmt label{display:block;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--ac-tx);margin-bottom:4px}
+.cashAmt .amtRow{display:flex;align-items:center;gap:6px}
+.cashAmt .amtRow span{font-size:28px;font-weight:var(--fw-3);color:var(--tx)}
+.cashAmt .amtRow input{flex:1;min-width:0;border:0;background:none;box-shadow:none;font-size:32px;font-weight:var(--fw-3);color:var(--tx);padding:2px 0;height:auto}
+.cashAmt .amtRow input.bad{box-shadow:none;background:none}
+.cashHint{font-size:var(--fs-sm);color:var(--mu);margin-top:2px}
+.phSug{display:grid;gap:8px;margin-top:10px}
+.phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:10px 14px;border:0;border-radius:var(--r-md);background:#ffe9dd;color:var(--tx);font:inherit;text-align:right;cursor:pointer}
+.phSug button b{font-size:var(--fs-md);font-weight:var(--fw-3)}
+.phSug button small{font-size:var(--fs-sm);color:var(--tx2)}
+#doneSame:not([hidden]){display:flex}
 </style>
 </head>
 <body>
@@ -857,6 +877,7 @@ html body.typing{padding-bottom:24px}
       <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
       <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
       </div>
+      <div class="phSug" id="phSug" hidden></div>
     </section>
 
     <section class="card">
@@ -880,6 +901,17 @@ html body.typing{padding-bottom:24px}
         <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-wallet"/></svg></span>איך משלמים?</h2>
         <div class="chips" id="payChips"></div>
         <div class="whenHint payHintL" id="payChoiceHint" style="display:none"></div>
+        <div id="cashBox" hidden>
+          <div class="cashSeg" id="cashSeg" role="radiogroup" aria-label="שולם או לא שולם">
+            <input type="radio" name="cashp" id="cashP1" value="paid"><label for="cashP1">שולם</label>
+            <input type="radio" name="cashp" id="cashP2" value="unpaid"><label for="cashP2">לא שולם</label>
+          </div>
+          <div class="cashAmt" id="cashAmtBox" hidden>
+            <label for="cashAmt">כמה צריך לגבות מהלקוח?</label>
+            <div class="amtRow"><span aria-hidden="true">₪</span><input id="cashAmt" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0"></div>
+            <div class="cashHint" id="cashHint"></div>
+          </div>
+        </div>
         <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
         <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
         <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
@@ -923,6 +955,7 @@ html body.typing{padding-bottom:24px}
       <div class="nearBox" id="nearBox" style="display:none"><svg class="ic"><use href="#i-map-pin"/></svg><b>ארי ממש קרוב – עוד כ-5 דקות</b></div>
       <div class="trkNo" id="handoffNote" style="display:none;color:var(--text);background:var(--bg)"></div>
       <div class="trkNo" id="trkNo" style="display:none">ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר</div>
+      <button type="button" class="primary" id="doneSame" hidden><svg class="ic"><use href="#i-history"/></svg><span>עוד הזמנה לאותו מקבל</span></button>
       <button type="button" class="primary" id="doneMore"><svg class="ic"><use href="#i-plus"/></svg><span>משלוח נוסף</span></button>
       <div class="fixRow" id="doneFixRow" style="display:none">
         <button type="button" class="fixBtn" id="doneFix"><svg class="ic s"><use href="#i-pencil"/></svg><span>תיקון פרטים</span></button>
@@ -1215,10 +1248,13 @@ const NO_URGENT = true;   // "דחוף" הוסר מהאתר (אף אחד לא ה
 // כמות פריטים במקום "מה שולחים" (מוגדר בדף הניהול, למשל לחוות החיות)
 const QTY = !!(CUSTOMER && CUSTOMER.qty);
 let qtyN = 1;
-const itemVal = () => QTY ? (qtyN === 1 ? "פריט 1" : `${qtyN} פריטים`) : val("size");
-if (QTY) {
-  $("sizeChips").style.display = "none"; $("qtyBox").style.display = "";
-  $("sizeLabel").textContent = "כמה פריטים?";
+// "דף מצומצם" (מוגדר בדף הניהול, למשל לחוות החיות ארז): גודל משלוח + כמות פריטים, בית פרטי / בניין, היום / מחר, שולם / לא שולם + סכום לגבייה במזומן
+const LITE = !!(CUSTOMER && CUSTOMER.lite);
+const qtyTxt = () => qtyN === 1 ? "פריט 1" : `${qtyN} פריטים`;
+const itemVal = () => QTY ? qtyTxt() : LITE ? `${val("size")} · ${qtyTxt()}` : val("size");
+if (QTY || LITE) {
+  $("qtyBox").style.display = "";
+  if (QTY) { $("sizeChips").style.display = "none"; $("sizeLabel").textContent = "כמה פריטים?"; }
   const paint = () => { $("qtyN").textContent = qtyN; $("qtyMinus").disabled = qtyN <= 1; };
   $("qtyMinus").onclick = () => { if (qtyN > 1) qtyN--; paint(); };
   $("qtyPlus").onclick = () => { if (qtyN < 99) qtyN++; paint(); };
@@ -1283,7 +1319,7 @@ const PAY_TILES = {
 };
 const PAY_BADGES = `<span class="pbd${PAY_METHODS.length === 1 ? " one" : ""}">` + PAY_METHODS.map(k => PAY_TILES[k]).join("") + `</span>`;
 const PAY_ICON = { "מזומן": ICO("banknote"), "ביט": '<b class="pbit">bit</b>', "פייבוקס": '<b class="ppb">P</b>', [CC]: ICO("credit-card") };
-const PAY_ALL = [...(CASH_OK ? ["מזומן"] : []), "ביט", ...(CONFIG.pbOn ? ["פייבוקס"] : []), ...(CC_OK ? [CC] : [])];
+const PAY_ALL = LITE ? ["מזומן"] : [...(CASH_OK ? ["מזומן"] : []), "ביט", ...(CONFIG.pbOn ? ["פייבוקס"] : []), ...(CC_OK ? [CC] : [])];
 const PAY_ONE_TXT = { "ביט": ["תשלום בביט, מראש", "כפתור ביט יופיע אחרי שליחת ההזמנה"], "מזומן": ["תשלום במזומן", "משלמים לארי בסכום מדויק"],
   "פייבוקס": ["תשלום בפייבוקס, מראש", "הפרטים יופיעו אחרי שליחת ההזמנה"], [CC]: ["תשלום בכרטיס אשראי", "בדף תשלום מאובטח"] };
 chips("payChips", "pay", PAY_ALL, t => PAY_ALL.length === 1
@@ -1301,6 +1337,28 @@ function updPay() {
   $("preNote").style.display = "none";
 }
 $("payChips").addEventListener("change", updPay);
+
+/* ---------- דף מצומצם: שולם / לא שולם + סכום לגבייה במזומן ---------- */
+const cashVal = () => { const r = document.querySelector("input[name=cashp]:checked"); return r ? r.value : ""; };
+const cashAmt = () => { const n = parseFloat(String($("cashAmt").value).replace(",", ".")); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+const payVal = () => !LITE ? val("pay") : "מזומן" + (cashVal() === "paid" ? " · שולם ללקוח" : cashVal() === "unpaid" ? ` · לגבות ₪${cashAmt()}` : "");
+if (LITE) {
+  $("payChips").style.display = "none"; $("payChoiceHint").style.display = "none";
+  const h = document.querySelector("#payBox > h2"); if (h) h.lastChild.textContent = "תשלום במזומן";
+  $("cashBox").hidden = false;
+  const paintCash = () => {
+    const u = cashVal() === "unpaid";
+    $("cashAmtBox").hidden = !u;
+    $("cashHint").textContent = u && cashAmt() > 0 ? `השליח יגבה ₪${cashAmt()} במזומן` : "";
+  };
+  document.querySelectorAll("input[name=cashp]").forEach(r => r.addEventListener("change", () => {
+    $("cashSeg").classList.remove("bad"); paintCash();
+    if (cashVal() === "unpaid") setTimeout(() => $("cashAmt").focus(), 50);
+  }));
+  $("cashAmt").addEventListener("input", paintCash);
+  document.querySelectorAll("#wtDays [data-d=x]").forEach(b => b.style.display = "none");   // רק היום / מחר
+  $("wtMode").style.display = "none";                                                         // שעה מסוימת בלבד, בלי טווח
+}
 
 const opt = t => { const o = document.createElement("option"); o.value = o.textContent = t; return o; };
 $("dCity").replaceChildren(Object.assign(opt("בחרו יעד…"), { value: "" }),
@@ -1330,7 +1388,8 @@ function applyType(k) {
   $(k + "Det").classList.toggle("one", Object.keys(t.f).length === 1);
   $(k + "Det").style.display = Object.keys(t.f).length ? "" : "none";
 }
-["p", "d"].forEach(k => { $(k + "Type").addEventListener("change", () => applyType(k)); applyType(k); });
+if (LITE) ["hotel", "other"].forEach(v => { const o = $("dType").querySelector(`option[value="${v}"]`); if (o) o.remove(); });   // רק בית פרטי / בניין
+["p", "d"].forEach(k => { $(k + "Type").addEventListener("change", () => { applyType(k); syncExtra(k); }); applyType(k); });
 const syncHouse = () => ["p", "d"].forEach(k => { applyType(k); syncExtra(k); });
 // פרטי המקום כטקסט לארי: "דירה · קומה 3 · דירה 12 · כניסה א · קוד 1234#"
 function placeOf(k, quiet) {
@@ -1346,11 +1405,15 @@ function placeOf(k, quiet) {
 const PLACE_IDS = ["Type", "Place", "Floor", "Apt", "Ent", "Code", "Note"];
 // "+ כניסה, קוד והוראות לשליח" – נפתח רק למי שצריך (ונפתח לבד אם כבר יש בו משהו)
 function syncExtra(k, open) {
+  if (LITE && k === "d" && $("dType").value === "house") {      // בית פרטי: בלי כניסה וקוד
+    ["Ent", "Code", "Note"].forEach(x => $("d" + x).value = "");
+    $("dExtra").hidden = true; $("dMoreBtn").hidden = true; return;
+  }
   const has = ["Ent", "Code", "Note"].some(x => $(k + x).value.trim());
   const show = open || has;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
-function syncEmail() { const has = !!$("pEmail").value.trim(); $("emailBox").hidden = !has && !$("emailBox").dataset.open; $("eMoreBtn").hidden = !$("emailBox").hidden; }
+function syncEmail() { if (LITE) { $("emailBox").hidden = true; $("eMoreBtn").hidden = true; return; } const has = !!$("pEmail").value.trim(); $("emailBox").hidden = !has && !$("emailBox").dataset.open; $("eMoreBtn").hidden = !$("emailBox").hidden; }
 $("eMoreBtn").addEventListener("click", () => { $("emailBox").dataset.open = "1"; syncEmail(); $("pEmail").focus(); });
 $("pEmail").addEventListener("input", syncEmail); syncEmail();
 ["p", "d"].forEach(k => $(k + "MoreBtn").addEventListener("click", () => { syncExtra(k, true); $(k + "Ent").focus(); }));
@@ -1677,6 +1740,10 @@ function validate() {
   if (tOk) try { localStorage.setItem("ariTermsOk", "1"); } catch (e) {}
   // פרטי האיסוף מוסתרים (שורה למעלה) אבל משהו בהם חסר – פותחים אותם
   if (!fixedPick && $("pickupCard").style.display === "none" && ["pName", "pStreet", "pNum", "pCity", "pPhone"].some(id => $(id).classList.contains("bad"))) showPickup();
+  if (LITE) {
+    ok = check("cashSeg", !!cashVal()) && ok;
+    if (cashVal() === "unpaid") ok = check("cashAmt", cashAmt() > 0) && ok;
+  }
   if (val("when") === WHEN[2]) {
     syncWhen(); ok = check("wtTime", $("whenTime").value !== "" && new Date($("whenTime").value).getTime() > Date.now() - 5 * 60000) && ok;
     if (wtRange) ok = check("wtTo", $("wtTo").value !== "" && $("wtTo").value > $("wtTime").value) && ok;
@@ -1687,12 +1754,13 @@ document.querySelectorAll("input,select,textarea").forEach(el => el.addEventList
 
 /* ---------- "מה חסר": שורה מעל כפתור השליחה, אחרי ניסיון שליחה שנכשל ---------- */
 const MISS_LABELS = { pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
-  dCity: "יעד", dStreet: "רחוב המסירה", dNum: "מספר בניין במסירה", dName: "שם המקבל", dPhone: "טלפון המקבל", termsOk: "אישור התקנון" };
+  dCity: "יעד", dStreet: "רחוב המסירה", dNum: "מספר בניין במסירה", dName: "שם המקבל", dPhone: "טלפון המקבל", termsOk: "אישור התקנון", cashSeg: "שולם או לא שולם", cashAmt: "הסכום לגבייה" };
 function missing() {
   const fixedPick = CUSTOMER && CUSTOMER.fixedPickup, nameOpt = CUSTOMER && CUSTOMER.nameOptional;
   const ids = (fixedPick ? [] : ["pCity", "pStreet", "pNum", "pName", "pPhone"]).concat(["dCity", "dStreet", "dNum", "dName", "dPhone"])
     .filter(id => !(nameOpt && id === "dName"));
   const out = ids.filter(id => (id === "pPhone" || id === "dPhone") ? !phoneOk($(id).value) : $(id).value.trim() === "");
+  if (LITE) { if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
   if (!$("termsOk").checked) out.push("termsOk");
   return out;
 }
@@ -1764,7 +1832,7 @@ $("orderForm").addEventListener("submit", e => {
     ``,
     `📏 ${itemVal()} | ⏱ ${when}`,
     isPre() ? `💰 ${val("pay")} – תשלום מראש (לבדוק שהתקבל לפני יציאה)`
-      : `💰 ${val("pay")}`,
+      : `💰 ${payVal()}`,
     AGREED ? `💵 מחיר: לפי הסכם`
       : price !== null ? `💵 מחיר: ₪${price}` : `💵 מחיר: לתיאום (${label})`,
   ];
@@ -1791,15 +1859,17 @@ $("orderForm").addEventListener("submit", e => {
     pickup: [$("pAddr").value.trim(), pickFloor].filter(Boolean).join(" · "), pickupPhone: $("pPhone").value.trim(),
     recipient: $("dName").value.trim(), dest: label, address: destLine, recipientPhone: $("dPhone").value.trim(),
     item: itemVal(), when,
-    pay: isOnline() ? PAY_ONLINE : isPre() ? val("pay") + " (מראש)" : val("pay"),
+    pay: isOnline() ? PAY_ONLINE : isPre() ? val("pay") + " (מראש)" : payVal(),
     price: AGREED ? "לפי הסכם" : price !== null ? price : "לתיאום",
     notes, message: text, code: CUSTOMER ? CUSTOMER_CODE : "", email: $("pEmail").value.trim(),
   };
   if (isOnline()) { record.payOnline = true; record.returnUrl = location.origin + location.pathname; }
 
   saveHistory(record);                     // נשמר במכשיר – אם השליחה תיכשל, הגיבוי ישלח שוב
-  saveRecipient({ name: record.recipient, label, street, phone: record.recipientPhone, type: $("dType").value, place: $("dPlace").value.trim(), floor: $("dFloor").value.trim(), apt: $("dApt").value.trim(),
-    ent: $("dEnt").value.trim(), code: $("dCode").value.trim(), note: $("dNote").value.trim() });
+  const rc = { name: record.recipient, label, street, phone: record.recipientPhone, type: $("dType").value, place: $("dPlace").value.trim(), floor: $("dFloor").value.trim(), apt: $("dApt").value.trim(),
+    ent: $("dEnt").value.trim(), code: $("dCode").value.trim(), note: $("dNote").value.trim() };
+  saveRecipient(rc);
+  if (LITE) { record.recip = rc; lastRecip = rc; }                    // נשמר גם בטבלה, כדי שיישאר בכל מכשיר
   lastKept = { size: QTY ? "" : val("size"), when: val("when") };
   if (!CONFIG.sheetUrl) {                  // בלי מערכת – ווצאפ כמו פעם
     addPending({ no: orderNo, summary: `${record.recipient} – ${label}`, link: waLink });
@@ -1823,7 +1893,7 @@ function payProblem(msg) {
 const submitBtn = document.querySelector("#orderForm > button[type=submit]");
 if (CONFIG.sheetUrl) submitBtn.querySelector("span").textContent = subText();
 updPay();
-let lastKept = null, fbTimer = null, fbShownAt = 0;
+let lastKept = null, fbTimer = null, fbShownAt = 0, lastRecip = null;
 
 function sendOrder(record, waLink, label) {
   submitBtn.disabled = true;
@@ -2024,7 +2094,7 @@ function showPayCard(record) {
   const card = $("payCard");
   const method = /פייבוקס/.test(record.pay) ? "פייבוקס" : /ביט/.test(record.pay) ? "ביט" : "";
   card.style.display = method ? "block" : "none";
-  $("doneMore").classList.toggle("sec", !!method);      // עד שמשלמים – כפתור התשלום הוא הבולט היחיד
+  $("doneMore").classList.toggle("sec", !!method || LITE);      // עד שמשלמים – כפתור התשלום הוא הבולט היחיד
   if (!method) return;
   card.className = "payCard" + (method === "פייבוקס" ? " pbx" : "");
   const amount = typeof record.price === "number" ? "₪" + record.price : "";
@@ -2118,6 +2188,10 @@ $("doneFinish").addEventListener("click", () => {
   showOnly("orderForm");
 });
 $("doneHistory").addEventListener("click", () => $("historyBtn").click());
+if (LITE) {
+  $("doneSame").hidden = false; $("doneMore").classList.add("sec"); $("doneMore").querySelector("span").textContent = "הזמנה חדשה";
+  $("doneSame").addEventListener("click", () => { $("doneMore").click(); if (lastRecip) useRecipient(lastRecip); $("cashSeg").scrollIntoView({ block: "center" }); });
+}
 
 /* ---------- היסטוריית הזמנות במכשיר ---------- */
 const scope = CUSTOMER_CODE && CUSTOMER ? CUSTOMER_CODE : "_";
@@ -2528,10 +2602,11 @@ $("historyClose").addEventListener("click", () => {
 }));
 
 /* ---------- מקבלים חוזרים: השלמה אוטומטית ---------- */
+const phoneD = v => String(v || "").replace(/\D/g, "").replace(/^972/, "0");
 const recipKey = r => `${r.name} – ${r.street}, ${r.label}`;
 function saveRecipient(r) {
   if (!r.street) return;                  // גם בלי שם (כשהשם לא חובה)
-  const all = (load(RECIP_KEY) || []).filter(x => recipKey(x) !== recipKey(r));
+  const all = (load(RECIP_KEY) || []).filter(x => recipKey(x) !== recipKey(r) && !(LITE && r.phone && phoneD(x.phone) === phoneD(r.phone)));
   all.unshift(r);
   save(RECIP_KEY, all.slice(0, 200));
   renderRecipients();
@@ -2571,6 +2646,29 @@ function useRecipient(r) {
   });
 }
 renderRecipients();
+// דף מצומצם: המקבלים שנשמרו בטבלה (גם ממכשיר אחר) מצטרפים לרשימה שבמכשיר
+if (LITE && CONFIG.sheetUrl) {
+  fetch(CONFIG.sheetUrl + "?action=recipients&code=" + encodeURIComponent(CUSTOMER_CODE)).then(r => r.json()).then(d => {
+    if (!d || !d.recipients || !d.recipients.length) return;
+    const local = load(RECIP_KEY) || [], have = new Set(local.map(x => phoneD(x.phone)).filter(Boolean));
+    const add = d.recipients.filter(r => r.phone && !have.has(phoneD(r.phone)))
+      .map(r => ({ name: r.name, label: r.label, street: r.street, phone: r.phone, type: r.type || "building", place: r.place, floor: r.floor, apt: r.apt, ent: r.ent, code: r.code, note: r.note }));
+    if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 300)); renderRecipients(); }
+  }).catch(() => {});
+}
+// הצעת מקבל תוך כדי הקלדת טלפון (דף מצומצם): לחיצה ממלאת שם, כתובת וסוג מקום
+function paintSug() {
+  const box = $("phSug"), d = phoneD($("dPhone").value);
+  const list = LITE && d.length >= 3 ? (load(RECIP_KEY) || []).filter(r => phoneD(r.phone).startsWith(d)).slice(0, 3) : [];
+  box.replaceChildren(...list.map(r => {
+    const b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("small");
+    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.street, String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + " · " + r.phone;
+    b.append(n, t); b.onclick = () => { useRecipient(r); box.hidden = true; };
+    return b;
+  }));
+  box.hidden = !list.length;
+}
+$("dPhone").addEventListener("input", paintSug);
 $("dName").addEventListener("input", () => {
   const r = (load(RECIP_KEY) || []).find(x => recipKey(x) === $("dName").value);
   if (r) useRecipient(r);
@@ -2582,6 +2680,8 @@ function resetForm() {
   syncHouse();
   $("dCity").value = ""; showPrice(); if ($("whenSched")) $("whenSched").textContent = ""; setWtRange(false);
   $("notesBox").style.display = "none"; $("notesLink").style.display = "";
+  document.querySelectorAll("input[name=cashp]").forEach(r => r.checked = false);
+  $("cashAmt").value = ""; $("cashAmtBox").hidden = true; $("cashHint").textContent = ""; $("phSug").hidden = true;
 }
 
 /* ---------- הזמנות שעוד לא אושר שנשלחו בווצאפ ---------- */
