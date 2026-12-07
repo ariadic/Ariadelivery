@@ -770,6 +770,15 @@ html button.act:not(.grn),html button.etaGo,html .staleBox button,html .saveBtn,
 html button.act.grn,html button.waRep,html #availOn.on,html button.pwr.on{background:var(--ok-fill)!important;color:#fff!important}
 html.night{--ac-tx:#ff8a5c;--ok-tx:#4ade80}
 .ceSet summary small{color:var(--mu)}
+/* ===== שורת סטטוס (חדשות / בדרך / אושרו) והדגשת הזמנה חדשה ===== */
+.stStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.stStrip .stc{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h-sm);border:0;border-radius:var(--r-sm);background:var(--fill);color:var(--tx2);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2)}
+.stStrip .stc b{font-size:var(--fs-lg);font-weight:var(--fw-3);color:var(--tx)}
+.stStrip .stc.z{opacity:.55}
+.stStrip .stc.on{background:#111;color:#fff}.stStrip .stc.on b{color:#fff}
+html.night .stStrip .stc.on{background:#f5f5f7;color:#111}html.night .stStrip .stc.on b{color:#111}
+.frTag{background:var(--ac-fill);color:#fff;border-radius:var(--r-pill);padding:1px 9px;font-size:var(--fs-xs);font-weight:var(--fw-3)}
+section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 </style>
 </head>
 <body>
@@ -821,6 +830,7 @@ html.night{--ac-tx:#ff8a5c;--ok-tx:#4ade80}
         <option value="30">30 יום</option><option value="7">7 ימים</option><option value="1">היום</option>
       </select>
     </div>
+    <div class="stStrip" id="stStrip"></div>
     <div class="tabs">
       <button type="button" id="tabOpen" class="on">פתוחות</button>
       <button type="button" id="tabDone">נסגרו</button>
@@ -1007,6 +1017,9 @@ setInterval(() => { $("staleBox").style.display = (key && view === "orders" && !
 function applyList(d, savedAt, startedAt) {
   if (savedAt === undefined) { lastOkAt = Date.now(); $("staleBox").style.display = "none"; }
   orders = d.orders || [];
+  { const now = new Set(orders.map(x => String(x.no)));
+    if (seenNos) orders.forEach(x => { if (!seenNos.has(String(x.no)) && x.status === "חדשה") freshNos.add(String(x.no)); });
+    seenNos = now; }
   orders.forEach(x => { const h = optHold[x.no]; if (!h) return;
     if (Date.now() > h.until || (h.postedAt && startedAt && startedAt > h.postedAt)) delete optHold[x.no]; else Object.assign(x, h.fields); });
   fillCustomers();
@@ -1104,6 +1117,7 @@ function render() {
     tile("₪" + sumP(valid.filter(isToday)), "היום"));
   // טווח הזמן חל על הזמנות שנסגרו; פתוחות מוצגות תמיד
   $("rangeFilter").style.display = tab === "done" ? "" : "none";
+  $("stStrip").style.display = tab === "open" && !$("q").value.trim() ? "" : "none";
   const pf = $("paidFilter").value;
   // חיפוש: מחפש בכל ההזמנות (פתוחות וסגורות), בלי קשר ללשונית
   const q = $("q").value.trim(), qd = q.replace(/\D/g, "");
@@ -1136,6 +1150,12 @@ function render() {
     return;
   }
   if (tab !== "open" || q) { $("list").replaceChildren(...shown.map(card)); return; }
+  const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"]];
+  if (stSel && !shown.some(o => o.status === stSel)) stSel = "";
+  $("stStrip").replaceChildren(...SS.map(([t, st]) => { const n = shown.filter(o => o.status === st).length;
+    return el("button", { type: "button", className: "stc" + (stSel === st ? " on" : "") + (!n ? " z" : ""), "aria-pressed": stSel === st ? "true" : "false",
+      onclick: () => { stSel = stSel === st ? "" : st; render(); } }, el("b", { textContent: n }), t); }));
+  if (stSel) { $("list").replaceChildren(...shown.filter(o => o.status === stSel).sort((a, b) => (a.time || "").localeCompare(b.time || "")).map(card)); return; }
   // פתוחות: קודם מה שצריך לטפל בו עכשיו (חדשות + שעה שעברה), אחר כך בדרך, ואז שאושרו
   const late = o => { const t = parseEta(o.eta).time, dl = deadlineOf(o); return (o.status === "אושרה" || o.status === "נאסף") && ((t && etaMin(t) <= 0) || (dl && dl.d < Date.now())); };
   const groups = [["צריך לטפל עכשיו", o => o.status === "חדשה" || late(o)], ["בדרך", o => o.status === "נאסף"], ["אושרו · לאיסוף", o => o.status === "אושרה"], ["נמסרו · מחכים לתשלום", o => o.status === "נמסר"], ["", () => true]];
@@ -1144,7 +1164,7 @@ function render() {
     const g = shown.filter(o => !used.has(o) && f(o));
     if (!g.length) return;
     g.forEach(o => used.add(o));
-    if (title) out.push(el("div", { className: "grpH", textContent: title }));
+    if (title) out.push(el("div", { className: "grpH", textContent: title + " · " + g.length }));
     out.push(...g.map(card));
   });
   $("list").replaceChildren(...out);
@@ -1156,7 +1176,10 @@ const priceTxt = o => o.price === "" || o.price == null ? "" : isNaN(o.price) ? 
 const navAddr = o => (o.address || "").replace(/ – [^,]*$/, "");
 function splitAddr(a) { a = a || ""; const i = a.lastIndexOf(", "); return i > 0 ? [a.slice(i + 2), a.slice(0, i)] : [a, ""]; }
 
-const openCards = new Set();   // כרטיסי הזמנה פתוחים (נשמר בין רענונים)
+const openCards = new Set();
+const freshNos = new Set();   // הזמנות חדשות שנכנסו מאז הטעינה הקודמת – מודגשות עד שנוגעים בהן
+let seenNos = null, stSel = "";   // stSel: סינון לפי סטטוס מהשורה העליונה (חדשות / בדרך / אושרו)
+   // כרטיסי הזמנה פתוחים (נשמר בין רענונים)
 function card(o) {
   const [bt, bc] = BADGES[o.status] || BADGES["חדשה"];
   const [area, street] = splitAddr(o.address);
@@ -1206,6 +1229,7 @@ function card(o) {
   let sec;
   const flip = () => {
     const on = !sec.classList.contains("open");
+    freshNos.delete(key); sec.classList.remove("fresh"); const ft = sec.querySelector(".frTag"); if (ft) ft.remove();
     sec.classList.toggle("open", on); on ? openCards.add(key) : openCards.delete(key);
     tg.setAttribute("aria-expanded", on ? "true" : "false"); tg.setAttribute("aria-label", on ? "הסתרת פרטים" : "פרטים נוספים");
     const w = tg.querySelector("span"); if (w) w.textContent = on ? "פחות" : "פרטים";
@@ -1217,11 +1241,12 @@ function card(o) {
   const amt = priceTxt(o);
   const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pdi" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
   const inf = payInf || mt ? el("div", { className: "inf" }, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
-  sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : ""),
+  sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : "") + (freshNos.has(key) ? " fresh" : ""),
     onclick: e => { if (!e.target.closest("a,button,input,select,textarea")) flip(); } },
     el("div", { className: "r1" },
       el("span", { className: "cust", textContent: o.customer || "לקוח" }),
       el("span", { className: "badge " + bc, textContent: bt }),
+      freshNos.has(key) ? el("span", { className: "frTag", textContent: "חדש" }) : null,
       dueStrip(o),
       el("span", { className: "tm", textContent: today ? o.time : `${(o.date || "").slice(0, 5)} ${o.time || ""}` })),
     el("div", { className: "r2" },
