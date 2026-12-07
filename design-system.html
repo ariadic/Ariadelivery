@@ -14,28 +14,14 @@ p{color:var(--mu);margin:0 0 var(--sp-3)} code{background:var(--fill);padding:1p
 .sw{width:104px} .sw i{display:block;height:56px;border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--ln)} .sw b{display:block;font-size:var(--fs-xs);margin-top:4px} .sw span{font-size:var(--fs-xs);color:var(--mu);direction:ltr;display:block}
 .sp i{display:block;background:var(--ac);height:12px;border-radius:2px}
 .rd i{display:block;width:72px;height:72px;background:var(--fill);box-shadow:0 0 0 1px var(--ln)}
-/* ---- components (קלאסים ds-* משקפים את האפליקציה, רק מתוך tokens) ---- */
-.btn{font:inherit;font-weight:var(--fw-3);border:0;cursor:pointer;min-height:var(--h-md);padding:0 var(--sp-6);border-radius:var(--r-md);background:var(--fill);color:var(--tx);font-size:var(--fs-md)}
-.btn.pri{background:var(--ac-fill);color:var(--on-fill)} .btn.ok{background:var(--ok-fill);color:var(--on-fill)}
-.btn.sm{min-height:var(--h-sm);font-size:var(--fs-sm);border-radius:var(--r-sm)} .btn.xl{min-height:var(--h-xl);font-size:22px;font-weight:800;border-radius:20px;width:100%}
-.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ln)}
-.inp{font:inherit;width:100%;min-height:var(--h-md);padding:0 var(--sp-4);border:0;border-radius:var(--r-sm);background:var(--fill);color:var(--tx)}
-.inp:focus{outline:0;box-shadow:0 0 0 3px var(--ring)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:var(--r-sm);padding:3px;gap:2px;width:100%}
-.seg b{padding:10px;text-align:center;border-radius:calc(var(--r-sm) - 3px);font-weight:var(--fw-2);font-size:var(--fs-sm)} .seg b.on{background:var(--card);box-shadow:var(--shadow);color:var(--ac-tx)}
-.chip{padding:6px 14px;border-radius:var(--r-pill);background:var(--fill);font-size:var(--fs-sm);font-weight:var(--fw-2)} .chip.on{background:var(--ac-soft);color:var(--ac-tx)}
-.badge{font-size:var(--fs-xs);font-weight:var(--fw-2);padding:2px 10px;border-radius:var(--r-pill);background:var(--fill)}
-.badge.new{background:var(--ac-soft);color:var(--ac-tx)} .badge.ok{color:var(--ok-tx);background:color-mix(in srgb,var(--ok-fill) 14%,transparent)} .badge.err{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
-.card{background:var(--card);border-radius:var(--r-md);padding:var(--sp-4);box-shadow:0 0 0 1px var(--ln),var(--shadow)}
-.oc{position:relative;padding-inline-start:26px}.oc::before{content:"";position:absolute;inset-block:14px;inset-inline-start:8px;width:4px;border-radius:var(--r-xs);background:var(--ac)}
-.oc.done::before{background:var(--ok)}
-.tgl{margin-bottom:var(--sp-4)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=2">
+<link rel="stylesheet" href="components.css?v=1">
+<style>.tgl{margin-bottom:var(--sp-4)}</style>
 </head>
 <body>
 <div class="w">
-<button class="btn sm tgl" onclick="document.documentElement.classList.toggle('night')">יום / לילה</button>
+<button class="ui-btn sm tgl" onclick="document.documentElement.classList.toggle('night')">יום / לילה</button>
 <h1>Ari Delivery · Design System</h1>
 <p>המסמך החי של העיצוב. כל הערכים נטענים מ-<code>tokens.css</code> – משנים שם, וכאן (ובאפליקציה) זה מתעדכן. כפתור למעלה מחליף יום/לילה.</p>
 
@@ -58,17 +44,17 @@ p{color:var(--mu);margin:0 0 var(--sp-3)} code{background:var(--fill);padding:1p
 
 <h2>רכיבים</h2>
 <h3>כפתורים</h3>
-<div class="row"><button class="btn pri">קיבלתי</button><button class="btn ok">נמסר</button><button class="btn">משני</button><button class="btn ghost">מסגרת</button><button class="btn sm">קטן</button></div>
-<div style="margin-top:12px"><button class="btn ok xl">שלח הזמנה</button></div>
+<div class="row"><button class="ui-btn pri">קיבלתי</button><button class="ui-btn ok">נמסר</button><button class="ui-btn">משני</button><button class="ui-btn ghost">מסגרת</button><button class="ui-btn sm">קטן</button></div>
+<div style="margin-top:12px"><button class="ui-btn ok xl">שלח הזמנה</button></div>
 <h3>שדה קלט</h3>
-<input class="inp" placeholder="שם מקבל">
+<input class="ui-inp" placeholder="שם מקבל">
 <h3>מתג בחירה (Segmented)</h3>
-<div class="seg"><b class="on">שולם</b><b>לא שולם</b></div>
+<div class="ui-seg"><b class="on">שולם</b><b>לא שולם</b></div>
 <h3>צ'יפים ותגיות</h3>
-<div class="row"><span class="chip on">חדשות 3</span><span class="chip">בדרך 2</span><span class="chip">נסגרו 29</span><span class="badge new">חדשה</span><span class="badge ok">נמסרה</span><span class="badge err">בוטלה</span><span class="badge">לגבות ₪50</span></div>
+<div class="row"><span class="ui-chip on">חדשות 3</span><span class="ui-chip">בדרך 2</span><span class="ui-chip">נסגרו 29</span><span class="ui-badge new">חדשה</span><span class="ui-badge ok">נמסרה</span><span class="ui-badge err">בוטלה</span><span class="ui-badge">לגבות ₪50</span></div>
 <h3>כרטיס הזמנה (פס סטטוס)</h3>
-<div class="card oc"><b>דנה לוי · 0101-1</b><p style="margin:0">קרית אתא · הרצל 12</p></div>
-<div class="card oc done" style="margin-top:10px"><b>יוסי כהן · 0101-2</b><p style="margin:0">נמסרה</p></div>
+<div class="ui-card ui-oc"><b>דנה לוי · 0101-1</b><p style="margin:0">קרית אתא · הרצל 12</p></div>
+<div class="ui-card ui-oc done" style="margin-top:10px"><b>יוסי כהן · 0101-2</b><p style="margin:0">נמסרה</p></div>
 
 <h2>כללים</h2>
 <p>כפתור ראשי אחד למסך · אין אימוג'ים כאייקונים · טקסט על רקע כתום/ירוק תמיד לבן (<code>--on-fill</code>) · פס סטטוס: רווח של 14px לפחות מהטקסט · יעד לחיצה מינימלי 44px.</p>
