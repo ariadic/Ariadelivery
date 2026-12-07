@@ -938,6 +938,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       <label class="chk"><input type="checkbox" id="ce_urgOn"> אפשרות "דחוף" (תוך שעה מאישור ההזמנה)</label>
       <label class="chk"><input type="checkbox" id="ce_qty"> כמות פריטים במקום "מה שולחים"</label>
       <label class="chk"><input type="checkbox" id="ce_lite"> דף מצומצם: שולם / לא שולם + סכום לגבייה במזומן, בית פרטי / בניין, היום / מחר</label>
+      <div class="wide" id="ceImpBox" style="display:none"><button type="button" class="lnkBtn" id="ceImport">ייבוא מקבלים מההזמנות הקודמות</button><span class="meta" id="ceImpMsg"></span></div>
       <label class="wide fxn">הסבר מתחת ל"היום" (ריק = "עד סוף יום העסקים")<input id="ce_todayNote" maxlength="60" placeholder="למשל: עד שעתיים מהאיסוף"></label>
       </details>
     </div>
@@ -2159,7 +2160,7 @@ function openEditor(c, dup) {
   $("ce_urgOn").checked = isNew && !dup ? false : !c.noUrgent;
   $("ceSet").open = false; setSum();
   $("ce_active").checked = !c.inactive;
-  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ce_todayNote").value = c.todayNote || "";
+  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
   $("ceRows").replaceChildren();
   (c.prices || []).forEach(p => addRow(p));
   if (!(c.prices || []).length && isNew) addRow();
@@ -2313,6 +2314,12 @@ $("ceDelete").onclick = () => {
 };
 $("custNew").onclick = () => openEditor(null);
 // מה דלוק – בשורת הכותרת של "הגדרות הדף", כדי לראות בלי לפתוח
+$("ceImport").onclick = () => {
+  const b = $("ceImport"), m = $("ceImpMsg"); b.disabled = true; m.textContent = " מייבא…";
+  fetch(SHEET_URL + "?action=importRecipients&key=" + encodeURIComponent(key) + "&code=" + encodeURIComponent(editing.code)).then(r => r.json())
+    .then(d => { m.textContent = d.ok ? ` יובאו ${d.imported} מקבלים (נמצאו ${d.found})${d.note ? " · " + d.note : ""}` : " " + (d.error || "שגיאה"); })
+    .catch(() => { m.textContent = " לא הצליח – ודא שהקוד בגוגל מעודכן"; }).finally(() => { b.disabled = false; });
+};
 const SET_NAMES = [["ce_cash", "מזומן"], ["ce_fixed", "איסוף קבוע"], ["ce_nameOpt", "שם מקבל לא חובה"], ["ce_hideDone", "בלי שעת מסירה"], ["ce_qty", "כמות פריטים"], ["ce_lite", "דף מצומצם"]];
 function setSum() { const on = SET_NAMES.filter(([id]) => $(id).checked).map(x => x[1]); $("ceSetSum").textContent = on.length ? "פועל: " + on.join(" · ") : "הכול כבוי"; }
 SET_NAMES.forEach(([id]) => $(id).addEventListener("change", setSum));

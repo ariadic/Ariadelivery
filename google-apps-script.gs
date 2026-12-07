@@ -648,6 +648,49 @@ function upsertRecipient(code, r) {
   }
   if (at) sh.getRange(at, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }
+// עובר על כל ההזמנות של לקוחות "דף מצומצם" (הלשונית הראשית וגם "ארכיון <שנה>") ומשלים את לשונית "מקבלים".
+// לכל טלפון נשמרת ההזמנה האחרונה שלו. מקבל שכבר קיים בלשונית לא נדרס (מה שנשלח דרך הדף עדכני יותר).
+function importRecipients(codeOnly) {
+  const codes = readCustomers().filter(c => c.lite && (!codeOnly || c.code === codeOnly)).map(c => c.code);
+  if (!codes.length) return { imported: 0, found: 0, note: "אין לקוח שמסומן דף מצומצם" };
+  const ss = getSpreadsheet();
+  const tabs = [getSheet()].concat(ss.getSheets().filter(t => t.getName().indexOf(ARCHIVE_PREFIX) === 0));
+  const latest = {};
+  tabs.forEach(sh => {
+    const n = sh.getLastRow() - 1;
+    if (n < 1) return;
+    sh.getRange(2, 1, n, HEADERS.length).getDisplayValues().forEach(r => {
+      const code = toCode(r[COL.code - 1]);
+      if (codes.indexOf(code) === -1) return;
+      if (["בוטלה", DELETED].indexOf(r[COL.status - 1]) !== -1) return;
+      const phone = phoneKey(r[COL.phone - 1]);
+      if (!/^0\d{8,9}$/.test(phone)) return;
+      const t = parseDate(r[COL.date - 1], r[COL.time - 1]), k = code + "|" + phone;
+      if (latest[k] && latest[k].t > t) return;
+      const addr = String(r[COL.address - 1] || ""), cut = addr.lastIndexOf(", ");
+      const notes = String(r[COL.notes - 1] || ""), unknown = /לא צוינו/.test(notes);
+      const grab = re => { const m = re.exec(notes); return m ? m[1] : ""; };
+      latest[k] = { t: t, code: code, rec: {
+        name: r[COL.recipient - 1], phone: phone, label: r[COL.dest - 1], street: cut > 0 ? addr.slice(0, cut) : addr,
+        type: /בית פרטי/.test(notes) ? "house" : "building",
+        floor: unknown ? "" : grab(/קומה ([^\s·]+)/), apt: unknown ? "" : grab(/דירה ([^\s·]+)/),
+        ent: grab(/כניסה ([^\s·]+)/), code: grab(/קוד ([^\s·]+)/), note: "" } };
+    });
+  });
+  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), have = {};
+  const m = sh.getLastRow() - 1;
+  if (m > 0) sh.getRange(2, 1, m, 3).getDisplayValues().forEach(r => { have[toCode(r[0]) + "|" + phoneKey(r[2])] = true; });
+  const add = [];
+  Object.keys(latest).forEach(k => {
+    if (have[k]) return;
+    const x = latest[k], r = x.rec;
+    add.push([fromCode(x.code), str(r.name, 80), "'" + r.phone, str(r.label, 80), str(r.street, 120), r.type, "", str(r.floor, 10), str(r.apt, 10), str(r.ent, 20), str(r.code, 20), "", new Date(x.t || Date.now())]);
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, RECIP_HEADERS.length).setValues(add);
+  return { imported: add.length, found: Object.keys(latest).length };
+}
+function importRecipientsNow() { Logger.log(JSON.stringify(importRecipients(""))); }   // להרצה ידנית מהעורך
+
 function listRecipients(code) {
   const sh = getTab(RECIP_SHEET, RECIP_HEADERS), n = sh.getLastRow() - 1;
   if (n < 1) return [];
@@ -736,6 +779,12 @@ function doGetInner(e) {
     const c = code.length >= 4 ? readCustomers().filter(x => x.code === code)[0] : null;
     if (!c || !c.lite) return json({ ok: true, recipients: [] });
     return json({ ok: true, recipients: listRecipients(code) });
+  }
+
+  // למנהל: ייבוא חד-פעמי של מקבלים מההזמנות הקודמות של לקוחות "דף מצומצם" (גם מהארכיון), להשלמה אוטומטית
+  if (p.action === "importRecipients") {
+    if (!checkPassword(p.key)) return json({ ok: false, error: "סיסמה שגויה" });
+    return json(Object.assign({ ok: true }, importRecipients(str(p.code, 20))));
   }
 
   // ללקוח: האם ארי פנוי כרגע
