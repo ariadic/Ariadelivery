@@ -795,6 +795,11 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
 .typeSeg{margin:0 0 var(--sp-3)}
 #finBox{margin:0 0 var(--sp-6)}
 #finBox .terms{margin-top:var(--sp-1)}
+
+/* ===== "נבחר": מראה אחד לכל הבוררים (כמו צ'יפים של "מה שולחים") ===== */
+html .hseg button.on,html .wtMode button.on,html .wtDays button.on,html .bType button.on,
+html .cashSeg input:checked + label[for=cashP1],html .cashSeg input:checked + label[for=cashP2]{background:var(--ac-soft)!important;color:var(--ac-tx)!important;box-shadow:inset 0 0 0 2px var(--ac)!important;font-weight:var(--fw-3)}
+html .bType button.on .ic{color:var(--ac-tx)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=5">
 </head>
