@@ -888,12 +888,12 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     <section class="card stp" id="st2">
       <h2 class="sh stH" id="stH2"><span class="shi"><b>2</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מי מקבל?</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h2>
       <div class="row2">
-      <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
-      <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
       <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
       <input id="dName" list="recipients" autocomplete="off" required>
       <datalist id="recipients"></datalist>
       <div class="errmsg">נא למלא שם מקבל</div></div>
+      <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
+      <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
       </div>
       <div class="phSug" id="phSug" hidden></div>
     </section>
@@ -977,7 +977,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     </section>
     <div class="finBox" id="finBox">
         <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
-        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
+        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לשליחת חשבונית <span class="opt">(לא חובה)</span></label>
         <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
         <div class="errmsg">מייל לא תקין</div></div>
         <label class="terms" id="termsRow"><input type="checkbox" id="termsOk"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank" rel="noopener">התקנון ומדיניות הביטולים</a></span></label>
@@ -1500,7 +1500,7 @@ function syncExtra(k, open) {
   const show = open || has;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
-function syncEmail() { if (LITE) { $("emailBox").hidden = true; $("eMoreBtn").hidden = true; return; } const has = !!$("pEmail").value.trim(); $("emailBox").hidden = !has && !$("emailBox").dataset.open; $("eMoreBtn").hidden = !$("emailBox").hidden; }
+function syncEmail() { $("eMoreBtn").hidden = true; $("emailBox").hidden = LITE; }   // חשבונית למייל: שדה גלוי לכולם, חוץ מהדף המצומצם
 $("eMoreBtn").addEventListener("click", () => { $("emailBox").dataset.open = "1"; syncEmail(); $("pEmail").focus(); });
 $("pEmail").addEventListener("input", syncEmail); syncEmail();
 ["p", "d"].forEach(k => $(k + "MoreBtn").addEventListener("click", () => { syncExtra(k, true); $(k + "Ent").focus(); }));
