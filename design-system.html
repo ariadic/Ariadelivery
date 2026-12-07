@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-app="admin">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ari Delivery – Design System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-size:var(--fs-md);line-height:1.5}
+.w{max-width:760px;margin:0 auto;padding:var(--sp-6) var(--gutter) 80px}
+h1{font-size:var(--fs-xl);margin:0 0 var(--sp-2)} h2{font-size:var(--fs-lg);margin:var(--sp-8) 0 var(--sp-3);padding-top:var(--sp-4);border-top:1px solid var(--ln)}
+h3{font-size:var(--fs-sm);color:var(--mu);font-weight:var(--fw-2);margin:var(--sp-4) 0 var(--sp-2)}
+p{color:var(--mu);margin:0 0 var(--sp-3)} code{background:var(--fill);padding:1px 6px;border-radius:var(--r-xs);font-size:var(--fs-xs);direction:ltr;unicode-bidi:embed}
+.row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center}
+.sw{width:104px} .sw i{display:block;height:56px;border-radius:var(--r-sm);box-shadow:0 0 0 1px var(--ln)} .sw b{display:block;font-size:var(--fs-xs);margin-top:4px} .sw span{font-size:var(--fs-xs);color:var(--mu);direction:ltr;display:block}
+.sp i{display:block;background:var(--ac);height:12px;border-radius:2px}
+.rd i{display:block;width:72px;height:72px;background:var(--fill);box-shadow:0 0 0 1px var(--ln)}
+/* ---- components (קלאסים ds-* משקפים את האפליקציה, רק מתוך tokens) ---- */
+.btn{font:inherit;font-weight:var(--fw-3);border:0;cursor:pointer;min-height:var(--h-md);padding:0 var(--sp-6);border-radius:var(--r-md);background:var(--fill);color:var(--tx);font-size:var(--fs-md)}
+.btn.pri{background:var(--ac-fill);color:var(--on-fill)} .btn.ok{background:var(--ok-fill);color:var(--on-fill)}
+.btn.sm{min-height:var(--h-sm);font-size:var(--fs-sm);border-radius:var(--r-sm)} .btn.xl{min-height:var(--h-xl);font-size:22px;font-weight:800;border-radius:20px;width:100%}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ln)}
+.inp{font:inherit;width:100%;min-height:var(--h-md);padding:0 var(--sp-4);border:0;border-radius:var(--r-sm);background:var(--fill);color:var(--tx)}
+.inp:focus{outline:0;box-shadow:0 0 0 3px var(--ring)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:var(--r-sm);padding:3px;gap:2px;width:100%}
+.seg b{padding:10px;text-align:center;border-radius:calc(var(--r-sm) - 3px);font-weight:var(--fw-2);font-size:var(--fs-sm)} .seg b.on{background:var(--card);box-shadow:var(--shadow);color:var(--ac-tx)}
+.chip{padding:6px 14px;border-radius:var(--r-pill);background:var(--fill);font-size:var(--fs-sm);font-weight:var(--fw-2)} .chip.on{background:var(--ac-soft);color:var(--ac-tx)}
+.badge{font-size:var(--fs-xs);font-weight:var(--fw-2);padding:2px 10px;border-radius:var(--r-pill);background:var(--fill)}
+.badge.new{background:var(--ac-soft);color:var(--ac-tx)} .badge.ok{color:var(--ok-tx);background:color-mix(in srgb,var(--ok-fill) 14%,transparent)} .badge.err{color:var(--err);background:color-mix(in srgb,var(--err) 12%,transparent)}
+.card{background:var(--card);border-radius:var(--r-md);padding:var(--sp-4);box-shadow:0 0 0 1px var(--ln),var(--shadow)}
+.oc{position:relative;padding-inline-start:26px}.oc::before{content:"";position:absolute;inset-block:14px;inset-inline-start:8px;width:4px;border-radius:var(--r-xs);background:var(--ac)}
+.oc.done::before{background:var(--ok)}
+.tgl{margin-bottom:var(--sp-4)}
+</style>
+<link rel="stylesheet" href="tokens.css?v=2">
+</head>
+<body>
+<div class="w">
+<button class="btn sm tgl" onclick="document.documentElement.classList.toggle('night')">יום / לילה</button>
+<h1>Ari Delivery · Design System</h1>
+<p>המסמך החי של העיצוב. כל הערכים נטענים מ-<code>tokens.css</code> – משנים שם, וכאן (ובאפליקציה) זה מתעדכן. כפתור למעלה מחליף יום/לילה.</p>
+
+<h2>צבעים</h2>
+<h3>מותג וסטטוס</h3>
+<div class="row" id="c1"></div>
+<h3>משטחים וטקסט</h3>
+<div class="row" id="c2"></div>
+
+<h2>טיפוגרפיה</h2>
+<p>פונט: <code>Rubik</code> (גיבוי Heebo). עובי 400 / 600 / 700.</p>
+<div id="ty"></div>
+
+<h2>ריווח</h2>
+<p>סקאלה של 4: שוליים בצדדים <code>--gutter</code> 20px; בין אלמנטים 8/12/16.</p>
+<div class="row sp" id="sp"></div>
+
+<h2>עיגול פינות</h2>
+<div class="row rd" id="rd"></div>
+
+<h2>רכיבים</h2>
+<h3>כפתורים</h3>
+<div class="row"><button class="btn pri">קיבלתי</button><button class="btn ok">נמסר</button><button class="btn">משני</button><button class="btn ghost">מסגרת</button><button class="btn sm">קטן</button></div>
+<div style="margin-top:12px"><button class="btn ok xl">שלח הזמנה</button></div>
+<h3>שדה קלט</h3>
+<input class="inp" placeholder="שם מקבל">
+<h3>מתג בחירה (Segmented)</h3>
+<div class="seg"><b class="on">שולם</b><b>לא שולם</b></div>
+<h3>צ'יפים ותגיות</h3>
+<div class="row"><span class="chip on">חדשות 3</span><span class="chip">בדרך 2</span><span class="chip">נסגרו 29</span><span class="badge new">חדשה</span><span class="badge ok">נמסרה</span><span class="badge err">בוטלה</span><span class="badge">לגבות ₪50</span></div>
+<h3>כרטיס הזמנה (פס סטטוס)</h3>
+<div class="card oc"><b>דנה לוי · 0101-1</b><p style="margin:0">קרית אתא · הרצל 12</p></div>
+<div class="card oc done" style="margin-top:10px"><b>יוסי כהן · 0101-2</b><p style="margin:0">נמסרה</p></div>
+
+<h2>כללים</h2>
+<p>כפתור ראשי אחד למסך · אין אימוג'ים כאייקונים · טקסט על רקע כתום/ירוק תמיד לבן (<code>--on-fill</code>) · פס סטטוס: רווח של 14px לפחות מהטקסט · יעד לחיצה מינימלי 44px.</p>
+</div>
+<script>
+const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const sw=(a,id)=>document.getElementById(id).innerHTML=a.map(([n,l])=>`<div class="sw"><i style="background:var(${n})"></i><b>${l}</b><span>${n}</span></div>`).join('');
+sw([["--ac","כתום מותג"],["--ac-fill","כפתור כתום"],["--ac-tx","טקסט כתום"],["--ac-soft","כתום עדין"],["--ok-fill","כפתור ירוק"],["--ok-tx","טקסט ירוק"],["--err","שגיאה"]],'c1');
+sw([["--bg","רקע"],["--card","כרטיס"],["--tx","טקסט"],["--tx2","טקסט 2"],["--mu","מושתק"],["--fill","מילוי"],["--ln","קו"]],'c2');
+document.getElementById('ty').innerHTML=[["--fs-xl","כותרת","28 · 700"],["--fs-lg","כותרת משנה","20 · 700"],["--fs-md","טקסט גוף","16 · 400"],["--fs-sm","טקסט קטן","14 · 600"],["--fs-xs","מיקרו / תגית","12 · 600"]].map(([v,t,d])=>`<div style="font-size:var(${v});font-weight:${v=='--fs-md'?400:700};margin:6px 0">${t} <code>${v} · ${d}</code></div>`).join('');
+document.getElementById('sp').innerHTML=[1,2,3,4,5,6,8].map(n=>`<div style="width:88px"><i style="width:var(--sp-${n})"></i><code>--sp-${n}</code></div>`).join('');
+document.getElementById('rd').innerHTML=[["--r-xs"],["--r-sm"],["--r-md"],["--r-lg"],["--r-pill"]].map(([v])=>`<div><i style="border-radius:var(${v})"></i><code>${v}</code></div>`).join('');
+</script>
+</body></html>
