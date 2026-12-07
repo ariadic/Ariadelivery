@@ -545,7 +545,7 @@ a.bitGo .bgt small{font-size:var(--fs-sm);font-weight:var(--fw-1);opacity:.8}
 /* פונט אחד בכל המסכים: Rubik – גם בכפתורים ובשדות */
 button,input,select,textarea{font-family:Rubik,Heebo,system-ui,sans-serif}
 header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#eMoreBtn{margin-top:12px}#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
+#emailBox{margin-top:12px}#emailBox[hidden]{display:none}#pEmail{text-align:right}#pEmail:placeholder-shown{direction:rtl}
 .row31{display:grid;grid-template-columns:2fr 1fr;gap:10px}
 .row31 .f{min-width:0}
 /* בניין / בית פרטי */
@@ -781,22 +781,20 @@ html body.typing{padding-bottom:24px}
 
 /* ===== מסך ההזמנה: שלבים ממוספרים ===== */
 [hidden]{display:none!important}
-#orderForm .card.stp{margin:0 0 22px!important}
-#orderForm .card.stp > h2.stH,h2.stH{margin:0 0 14px!important;gap:10px}
+#orderForm .card.stp{margin:0 0 var(--sp-6)!important}
+#orderForm .card.stp > h2.stH,h2.stH{margin:0 0 var(--sp-3)!important;gap:var(--sp-3)}
 h2.stH .shi{position:relative;background:var(--fill);color:var(--mu);transition:background .2s,color .2s}
 h2.stH,#orderForm h2.sh.stH{font-size:var(--fs-lg)!important}
 h2.stH .shi b{font-size:var(--fs-md);font-weight:var(--fw-3)}
 h2.stH .shi .ck{display:none;position:absolute;inset:0;margin:auto}
-h2.stH.done .shi{background:var(--ok-fill);color:#fff}
+h2.stH.done .shi{background:var(--ok-fill);color:var(--on-fill)}
 h2.stH.done .shi b{visibility:hidden}h2.stH.done .shi .ck{display:block;stroke-width:3}
-h2.stH .stP{margin-inline-start:auto;font-size:var(--fs-lg);font-weight:var(--fw-3);color:var(--ac-tx)}
+h2.stH .stP{margin-inline-start:auto;font-size:var(--fs-md);font-weight:var(--fw-3);color:var(--ac-tx)}
 h2.stH .clrBtn{margin-inline-start:auto!important}
-#orderForm h3.whenH{margin:20px 2px 10px!important}
-.typeSeg{margin:0 0 14px}
-.typeSeg button{min-height:var(--h-md)}
-#finBox{margin:0 0 26px}
-#finBox .moreF{border:0;min-height:var(--h-sm);padding:0 2px;margin:0 0 4px;justify-content:flex-start;color:var(--ac-tx);background:none}
-#finBox .terms{margin-top:2px}
+#orderForm h3.whenH{margin:var(--sp-5) 2px var(--sp-3)!important}
+.typeSeg{margin:0 0 var(--sp-3)}
+#finBox{margin:0 0 var(--sp-6)}
+#finBox .terms{margin-top:var(--sp-1)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=5">
 </head>
@@ -876,7 +874,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
         <h2>שלחת לאחרונה <em>לחיצה ממלאת הכל</em></h2>
         <div class="recs" id="recs"></div>
       </div>
-      <h2 class="sh stH" id="stH1"><span class="shi"><b>1</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">לאן שולחים?</span><small class="stP" id="s1P"></small></h2>
+      <h2 class="sh stH" id="stH1"><span class="shi" aria-hidden="true"><b>1</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">לאן שולחים?</span><small class="stP" id="s1P"></small></h2>
       <div class="destWrap">
         <button type="button" class="dest" id="destBtn"><span class="dot"><svg class="ic"><use href="#i-map-pin"/></svg></span><span class="dt"><b id="destName">בחרו יעד</b><small id="destSub">לחצו לבחירה מהרשימה</small></span><svg class="ic chev"><use href="#i-chevron-left"/></svg></button>
         <select id="dCity" required tabindex="-1" aria-label="יעד"></select>
@@ -886,7 +884,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     </section>
 
     <section class="card stp" id="st2">
-      <h2 class="sh stH" id="stH2"><span class="shi"><b>2</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מי מקבל?</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h2>
+      <h2 class="sh stH" id="stH2"><span class="shi" aria-hidden="true"><b>2</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מי מקבל?</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h2>
       <div class="row2">
       <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
       <input id="dName" list="recipients" autocomplete="off" required>
@@ -899,7 +897,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     </section>
 
     <section class="card stp" id="st3">
-      <h2 class="sh stH" id="stH3"><span class="shi"><b>3</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">כתובת המסירה</span></h2>
+      <h2 class="sh stH" id="stH3"><span class="shi" aria-hidden="true"><b>3</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">כתובת המסירה</span></h2>
       <div class="row31">
       <div class="f" id="dStreetF"><label for="dStreet">רחוב</label>
       <input id="dStreet" autocomplete="off" required><div class="errmsg">נא למלא רחוב</div></div>
@@ -933,7 +931,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     </section>
 
 <section class="card stp" id="st4">
-      <h2 class="sh stH lab2" id="stH4"><span class="shi"><b>4</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT" id="sizeLabel">מה שולחים?</span></h2>
+      <h2 class="sh stH lab2" id="stH4"><span class="shi" aria-hidden="true"><b>4</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT" id="sizeLabel">מה שולחים?</span></h2>
       <div class="chips" id="sizeChips"></div>
       <div class="qty" id="qtyBox" style="display:none"><button type="button" id="qtyMinus" aria-label="פחות">−</button><b id="qtyN">1</b><button type="button" id="qtyPlus" aria-label="עוד">+</button><span>פריטים</span></div>
       <h3 class="sub3 whenH">מתי?</h3>
@@ -952,7 +950,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
     </section>
     <section class="card stp" id="st5">
       <div id="payBox">
-        <h2 class="sh stH lab2" id="stH5"><span class="shi"><b>5</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">איך משלמים?</span></h2>
+        <h2 class="sh stH lab2" id="stH5"><span class="shi" aria-hidden="true"><b>5</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">איך משלמים?</span></h2>
         <div class="chips" id="payChips"></div>
         <div class="whenHint payHintL" id="payChoiceHint" style="display:none"></div>
         <div id="cashBox" hidden>
@@ -976,7 +974,6 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
       <div class="price" id="priceBox" style="display:none"></div>
     </section>
     <div class="finBox" id="finBox">
-        <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
         <div class="f" id="emailBox" hidden><label for="pEmail">מייל לשליחת חשבונית <span class="opt">(לא חובה)</span></label>
         <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
         <div class="errmsg">מייל לא תקין</div></div>
@@ -1500,8 +1497,7 @@ function syncExtra(k, open) {
   const show = open || has;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
-function syncEmail() { $("eMoreBtn").hidden = true; $("emailBox").hidden = LITE; }   // חשבונית למייל: שדה גלוי לכולם, חוץ מהדף המצומצם
-$("eMoreBtn").addEventListener("click", () => { $("emailBox").dataset.open = "1"; syncEmail(); $("pEmail").focus(); });
+function syncEmail() { $("emailBox").hidden = LITE; }   // חשבונית למייל: שדה גלוי לכולם, חוץ מהדף המצומצם
 $("pEmail").addEventListener("input", syncEmail); syncEmail();
 ["p", "d"].forEach(k => $(k + "MoreBtn").addEventListener("click", () => { syncExtra(k, true); $(k + "Ent").focus(); }));
 ["p", "d"].forEach(k => syncExtra(k));
@@ -2913,9 +2909,9 @@ function updSteps() {
   const cash = !$("cashBox").hidden, payOk = !!document.querySelector("input[name=pay]:checked") && (!cash || !!document.querySelector("input[name=cashp]:checked"));
   const st = {
     1: has("dCity"),
-    2: phoneOk($("dPhone").value) && $("dName").value.trim().length >= 2,
+    2: phoneOk($("dPhone").value) && ($("dName").value.trim() !== "" || !!(CUSTOMER && CUSTOMER.nameOptional)),
     3: has("dStreet") && has("dNum"),
-    4: !!document.querySelector("input[name=size]:checked") && !!document.querySelector("input[name=when]:checked"),
+    4: !!document.querySelector("input[name=size]:checked") && !!document.querySelector("input[name=when]:checked") && !document.querySelector("#whenTimeBox .bad"),
     5: payOk,
   };
   Object.keys(st).forEach(n => { const h = $("stH" + n); h.classList.toggle("done", !!st[n]); });
