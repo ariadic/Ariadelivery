@@ -36,7 +36,9 @@
   --grad:linear-gradient(135deg,#ff8a3d,#ff5f6d);
   --ring:#ff5a1f2e;
   --ok:#22c55e; --ok-fill:#16a34a; --ok-tx:#15803d;
-  --err:#dc2626;
+  --err:#dc2626; --err-tx:#be123c; --err-soft:#fff1f2;   /* אזהרה / מחיקה: טקסט ורקע עדין */
+  --ok-soft:#e8f8ee;                                     /* הצלחה: רקע עדין */
+  --ac-sel:#ffe9dd;                                      /* בחירה פעילה (צ'יפ שנבחר) */
   --on-fill:#fff;
 
   /* משטחים וטקסט */
@@ -70,6 +72,7 @@ html.night{
   --bg:#000 !important; --card:#1c1c1e !important;
   --text:#f5f5f7 !important; --tx:#f5f5f7 !important; --tx2:#d4d4d8 !important;
   --muted:#9a9aa3 !important; --mu:#9a9aa3 !important;
+  --err-soft:#3a1519; --err-tx:#fb7185; --ok-soft:#10301d; --ac-sel:#4a2616;
   --st-new:#ff9a70; --st-done:#4ade80; --st-no:#ff6b81;
   --fill:#2c2c2e !important; --ln:#38383a !important; --line:#38383a !important;
 }

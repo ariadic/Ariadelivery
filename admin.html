@@ -188,7 +188,7 @@ button.ib.copied{background:#e8f8ee;color:#15803d}
 /* זמינות */
 .card{border-radius:var(--r-md);box-shadow:0 0 0 1px var(--ln),0 4px 14px #0000000a;background:#fff}
 .avail,.avail.off{border:0;box-shadow:none;background:#effaf3;padding:12px 14px;border-radius:var(--r-md)}
-.avail.off{background:#fff1f2}
+.avail.off{background:var(--err-soft)}
 .availRow{gap:12px}
 .adot{width:10px;height:10px;border-radius:50%;background:var(--okc);box-shadow:0 0 0 4px #1fbf5a33;flex:none}
 .avail.off .adot{background:#e11d48;box-shadow:0 0 0 4px #e11d4833}
@@ -321,14 +321,14 @@ h3.sub{font-size:var(--fs-md);font-weight:var(--fw-3);margin:20px 0 4px}
 .chk input{accent-color:var(--ac)}
 button.secondary{border:0;background:var(--fill);border-radius:var(--r-md);color:var(--tx)}
 .saveBtn,#ceSave,#addSave{background:#111!important;box-shadow:none!important;border-radius:var(--r-md);font-weight:var(--fw-2)}
-button.danger{border:0;background:#fff1f2;border-radius:var(--r-md);color:#be123c}
+button.danger{border:0;background:var(--err-soft);border-radius:var(--r-md);color:var(--err-tx)}
 #parseBtn,#addSave,#seedBtn,#ceAddRow,#ceSave,#ceDup,#ceDelete,a.sheetLink{display:flex;align-items:center;justify-content:center;gap:7px}
 #parseBtn .ic,#addSave .ic,#seedBtn .ic,#ceAddRow .ic,#ceSave .ic,#ceDup .ic,#ceDelete .ic,a.sheetLink .ic{flex:none}
 details.quick{background:var(--fill);border-radius:var(--r-md)}
 .copyFrom select,.copyFrom button{border:0!important;background:var(--fill)!important;border-radius:var(--r-sm)}
 .login{box-shadow:none}
 .login button{background:var(--ac)!important;box-shadow:0 8px 20px #ff5a1f44!important;border-radius:var(--r-md)}
-.alertBox{border:0;background:#fff1f2;border-radius:var(--r-md)}
+.alertBox{border:0;background:var(--err-soft);border-radius:var(--r-md)}
 .quotaBox{border:0;background:#fff7e0;border-radius:var(--r-md)}
 .empty{color:var(--mu)}
 .card.login{margin-top:20px;padding:0}
@@ -439,7 +439,7 @@ label.chk input:checked{background:var(--okc)}label.chk input:checked::after{rig
 .prow .pc,.prow .pdel{display:none}
 .prow .ppk{display:none}.prow.open .ppk,#ceRows.pk .ppk{display:block;flex:1 1 100%;font-size:var(--fs-sm)}
 .prow.open .pc{display:block;flex:1 1 100%}
-.prow.open .pdel{display:block;width:auto!important;flex:1 1 100%;height:var(--h-sm);border:0!important;background:#fff1f2!important;color:#e11d48;font-weight:var(--fw-2);border-radius:var(--r-sm)}
+.prow.open .pdel{display:block;width:auto!important;flex:1 1 100%;height:var(--h-sm);border:0!important;background:var(--err-soft)!important;color:var(--err-tx);font-weight:var(--fw-2);border-radius:var(--r-sm)}
 .prow .pmore{position:relative;width:44px!important;height:var(--h-sm)!important;display:grid;place-items:center}
 .prow.hasCity .pmore::after{content:"";position:absolute;top:8px;left:8px;width:7px;height:7px;border-radius:50%;background:var(--ac)}
 .prow .drag{width:36px!important;height:var(--h-sm)!important}
@@ -802,7 +802,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 .colTag.due{background:var(--ac-fill);color:#fff}
 .colRow{margin:6px 0}
 </style>
-<link rel="stylesheet" href="tokens.css?v=4">
+<link rel="stylesheet" href="tokens.css?v=5">
 <link rel="stylesheet" href="components.css?v=2">
 </head>
 <body>
