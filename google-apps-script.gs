@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-09b";
+const CODE_VERSION = "2026-12-09e";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -22,9 +22,16 @@ const PUSHOVER_USER = "";    // Your User Key – מופיע בעמוד הראש
 // גיבוי ישן: ntfy בחינם. משמש רק אם אין מפתחות Pushover. (בחינם הוא נחסם הרבה פעמים מגוגל)
 const NTFY_TOPIC = "";   // כבוי: לא בשימוש. (היה נושא ציבורי באינטרנט שבו נשלחו פרטי הזמנות)
 
-// סיסמה לדף המנהל – בחרו סיסמה משלכם (אותיות ומספרים, לפחות 6 תווים).
+// סיסמה לדף המנהל – עדיף לשמור ב"מאפייני סקריפט" (ראו למעלה) כדי שלא תימחק בהדבקת קוד.
+// בחרו סיסמה משלכם (אותיות ומספרים, לפחות 6 תווים).
 // אותה סיסמה מקלידים פעם אחת בדף המנהל.
 const ADMIN_PASSWORD = "";
+
+// סודות: עדיף לשמור ב"מאפייני סקריפט" (הגדרות פרויקט) – הם לא נמחקים כשמדביקים קוד חדש.
+// אם יש שם ערך (ADMIN_PASSWORD / NOTIFY_EMAIL / PUSHOVER_TOKEN / PUSHOVER_USER) הוא גובר על הקבוע שלמעלה.
+function secret(k, fb) { return String(PropertiesService.getScriptProperties().getProperty(k) || fb || "").trim(); }
+function pushTok() { return secret("PUSHOVER_TOKEN", PUSHOVER_TOKEN); }
+function pushUsr() { return secret("PUSHOVER_USER", PUSHOVER_USER); }
 
 const STATUSES = ["חדשה", "נאסף", "נמסר", "לא פנוי", "אושרה", "בוטלה"];   // "אושרה" = ארי לחץ "קיבלתי" · "בוטלה" = הלקוח ביטל
 const CLOSED = ["נמסר", "לא פנוי", "בוטלה"];      // הזמנות סגורות – מוצגות בדף המנהל עד CLOSED_DAYS ימים אחורה
@@ -110,7 +117,7 @@ function doPost(e) {
 
     // ההזמנה כבר שמורה בטבלה – תקלה במייל לא מבטלת אותה
     try {
-      const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+      const to = secret("NOTIFY_EMAIL", NOTIFY_EMAIL) || Session.getEffectiveUser().getEmail();
       MailApp.sendEmail({
         to: to,
         subject: (o.resync ? "🔁 הזמנה שלא נקלטה (נשלחה שוב) #" : "🚙 הזמנה חדשה #") + o.no + " – " + clean(o.customer) + " ← " + clean(o.dest),
@@ -161,7 +168,7 @@ function cancelOrder(o) {
   const what = g(COL.recipient) + " ← " + g(COL.address) + " · #" + no;
   pushNote("❌ הזמנה בוטלה – " + g(COL.customer), what + "\nהלקוח ביטל לפני שאישרת – לא צריך לצאת.");
   try {
-    MailApp.sendEmail({ to: NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
+    MailApp.sendEmail({ to: secret("NOTIFY_EMAIL", NOTIFY_EMAIL) || Session.getEffectiveUser().getEmail(),
       subject: "❌ הזמנה בוטלה #" + no + " – " + g(COL.customer), body: what + "\nהלקוח ביטל את ההזמנה לפני שאישרת." });
   } catch (e) {}
   return json({ ok: true });
@@ -349,7 +356,7 @@ function onlinePaid(q, body) {
   o.no = no; o.pay = "שולם באתר ✓";
   try { notifyPhone(o); } catch (e) {}
   try {
-    MailApp.sendEmail({ to: NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
+    MailApp.sendEmail({ to: secret("NOTIFY_EMAIL", NOTIFY_EMAIL) || Session.getEffectiveUser().getEmail(),
       subject: "🚙 הזמנה חדשה · שולם באתר #" + no + " – " + clean(o.customer) + " ← " + clean(o.dest),
       body: String(o.message || "").replace(/\*/g, "") });
   } catch (e) {}
@@ -458,7 +465,7 @@ function customerEdit(o) {
   const what = g(COL.recipient) + " · " + g(COL.phone) + "\n" + g(COL.address) + (g(COL.notes) ? "\n📝 " + g(COL.notes) : "") + "\n#" + no;
   pushNote("✏️ הלקוח תיקן פרטים – " + g(COL.customer), what);
   try {
-    MailApp.sendEmail({ to: NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
+    MailApp.sendEmail({ to: secret("NOTIFY_EMAIL", NOTIFY_EMAIL) || Session.getEffectiveUser().getEmail(),
       subject: "✏️ תיקון פרטים בהזמנה #" + no + " – " + g(COL.customer), body: "הלקוח תיקן את פרטי ההזמנה:\n" + what });
   } catch (e) {}
   return json({ ok: true, address: g(COL.address) });
@@ -641,13 +648,20 @@ function deleteCustomer(o) {
 }
 
 /* ---------- מקבלים חוזרים של לקוח "דף מצומצם" (נשמרים בטבלה, כדי שיישארו גם במכשיר אחר) ---------- */
-const RECIP_SHEET = "מקבלים";
+const RECIP_SHEET = "לקוחות ארז קבועים";
+const RECIP_SHEET_OLD = "מקבלים";     // השם הקודם – מוחלף אוטומטית
+function getRecipSheet() {
+  const ss = getSpreadsheet();
+  const old = ss.getSheetByName(RECIP_SHEET_OLD);
+  if (old && !ss.getSheetByName(RECIP_SHEET)) old.setName(RECIP_SHEET);
+  return getTab(RECIP_SHEET, RECIP_HEADERS);
+}
 const RECIP_HEADERS = ["קוד לקוח", "שם", "טלפון", "יעד", "רחוב ומספר", "סוג מקום", "מקום", "קומה", "דירה", "כניסה", "קוד כניסה", "הוראות", "עודכן"];
 function phoneKey(v) { return String(v || "").replace(/\D/g, "").replace(/^972/, "0"); }
 function upsertRecipient(code, r) {
   const phone = phoneKey(r.phone);
   if (!code || !/^0\d{8,9}$/.test(phone)) return;
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS);
+  const sh = getRecipSheet();
   const row = [fromCode(code), str(r.name, 80), "'" + phone, str(r.label, 80), str(r.street, 120), str(r.type, 20), str(r.place, 60),
     str(r.floor, 10), str(r.apt, 10), str(r.ent, 20), str(r.code, 20), str(r.note, 300), new Date()];
   const n = sh.getLastRow() - 1;
@@ -687,7 +701,7 @@ function importRecipients(codeOnly) {
         ent: grab(/כניסה ([^\s·]+)/), code: grab(/קוד ([^\s·]+)/), note: "" } };
     });
   });
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), have = {};
+  const sh = getRecipSheet(), have = {};
   const m = sh.getLastRow() - 1;
   if (m > 0) sh.getRange(2, 1, m, 3).getDisplayValues().forEach(r => { have[toCode(r[0]) + "|" + phoneKey(r[2])] = true; });
   const add = [];
@@ -702,14 +716,14 @@ function importRecipients(codeOnly) {
 function importRecipientsNow() { Logger.log(JSON.stringify(importRecipients(""))); }   // להרצה ידנית מהעורך
 
 function listRecipients(code) {
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), n = sh.getLastRow() - 1;
+  const sh = getRecipSheet(), n = sh.getLastRow() - 1;
   if (n < 1) return [];
   const out = [];
   sh.getRange(2, 1, n, RECIP_HEADERS.length).getDisplayValues().forEach(r => {
     if (toCode(r[0]) !== code) return;
     out.push({ name: r[1], phone: phoneKey(r[2]), label: r[3], street: r[4], type: r[5], place: r[6], floor: r[7], apt: r[8], ent: r[9], code: r[10], note: r[11], t: r[12] });
   });
-  return out.reverse().slice(0, 300);      // הכי חדשים קודם
+  return out.reverse().slice(0, 2000);      // הכי חדשים קודם
 }
 
 function bumpCfgVer() {
@@ -926,7 +940,7 @@ function addStatusDropdown(sheet, row) {
 }
 
 function checkPassword(key) {
-  return ADMIN_PASSWORD.length >= 6 && String(key || "") === ADMIN_PASSWORD;
+  return secret("ADMIN_PASSWORD", ADMIN_PASSWORD).length >= 6 && String(key || "") === secret("ADMIN_PASSWORD", ADMIN_PASSWORD);
 }
 
 function parseDate(d, t) {
@@ -1102,7 +1116,7 @@ function morningReport() {
     ADMIN_URL,
   ];
   MailApp.sendEmail({
-    to: NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
+    to: secret("NOTIFY_EMAIL", NOTIFY_EMAIL) || Session.getEffectiveUser().getEmail(),
     subject: "☀️ בוקר טוב – Ari Delivery: המערכת תקינה",
     body: lines.join("\n"),
   });
@@ -1123,7 +1137,7 @@ function checkSystem() {
     say((tr.indexOf("morningReport") !== -1 ? "✅" : "⚠️") + " מייל בוקר" + (tr.indexOf("morningReport") !== -1 ? " פעיל" : " לא פעיל – להריץ installMorningReport"));
     say((tr.indexOf("monthlyMaintenance") !== -1 ? "✅" : "⚠️") + " תחזוקה חודשית (ארכיון + פרטיות)" + (tr.indexOf("monthlyMaintenance") !== -1 ? " פעילה" : " לא פעילה – להריץ installMaintenance"));
   } catch (e) {}
-  say(PUSHOVER_TOKEN && PUSHOVER_USER ? "✅ התראות לאייפון: Pushover" : NTFY_TOPIC ? "⚠️ התראות לאייפון: ntfy בחינם (לא אמין) – כדאי למלא מפתחות Pushover" : "ℹ️ התראות לאייפון כבויות (אין מפתחות Pushover) – לא נשלח שום דבר החוצה");
+  say(pushTok() && pushUsr() ? "✅ התראות לאייפון: Pushover" : NTFY_TOPIC ? "⚠️ התראות לאייפון: ntfy בחינם (לא אמין) – כדאי למלא מפתחות Pushover" : "ℹ️ התראות לאייפון כבויות (אין מפתחות Pushover) – לא נשלח שום דבר החוצה");
   try {
     const ss = getSpreadsheet();
     say("✅ טבלה: " + ss.getName() + " – " + ss.getSheets().map(s => s.getName() + " (" + s.getLastRow() + " שורות, " + s.getMaxColumns() + " עמודות)").join(" | "));
@@ -1144,7 +1158,7 @@ function checkSystem() {
 
 /* ---------- התראה לאייפון (ntfy) ---------- */
 function notifyPhone(o) {
-  if (PUSHOVER_TOKEN && PUSHOVER_USER) return notifyPushover(o);
+  if (pushTok() && pushUsr()) return notifyPushover(o);
   if (!NTFY_TOPIC) return false;
   try {
     const urgent = /דחוף/.test(String(o.when || ""));
@@ -1169,9 +1183,9 @@ function notifyPhone(o) {
 // התראה כללית קצרה לאייפון (למשל: הזמנה בוטלה)
 function pushNote(title, message) {
   try {
-    if (PUSHOVER_TOKEN && PUSHOVER_USER) {
+    if (pushTok() && pushUsr()) {
       UrlFetchApp.fetch("https://api.pushover.net/1/messages.json", { method: "post", muteHttpExceptions: true,
-        payload: { token: PUSHOVER_TOKEN, user: PUSHOVER_USER, title: title.slice(0, 240), message: message.slice(0, 1000), priority: "1" } });
+        payload: { token: pushTok(), user: pushUsr(), title: title.slice(0, 240), message: message.slice(0, 1000), priority: "1" } });
     } else if (NTFY_TOPIC) {
       UrlFetchApp.fetch("https://ntfy.sh/", { method: "post", contentType: "application/json", muteHttpExceptions: true,
         payload: JSON.stringify({ topic: NTFY_TOPIC, title: title, message: message, priority: 4, click: ADMIN_URL }) });
@@ -1197,7 +1211,7 @@ function notifyPushover(o) {
       o.notes ? "📝 " + h(o.notes) : "",
       '<a href="' + ADMIN_URL + '">פתיחת דף הניהול</a>',
     ].filter(String);
-    const p = { token: PUSHOVER_TOKEN, user: PUSHOVER_USER, title: title.slice(0, 240), message: lines.join("\n").slice(0, 1000), html: "1" };
+    const p = { token: pushTok(), user: pushUsr(), title: title.slice(0, 240), message: lines.join("\n").slice(0, 1000), html: "1" };
     const ack = o.no ? ackUrl(o.no) : "";
     // הקישור בהתראה פותח ישר את דף הניהול – שם מאשרים בלחיצה אחת על "קיבלתי", בלי לעבור דרך דף גוגל וחזרה
     p.url = ADMIN_URL; p.url_title = "פתיחת ההזמנות";
@@ -1264,7 +1278,7 @@ function ackPage(r) {
 function testNotification() {
   const ok = notifyPhone({ customer: "בדיקה", recipient: "התראת בדיקה", address: "אם קיבלת – זה עובד ✅", price: 0, pay: "", when: "רגיל" });
   Logger.log(ok ? "✅ התראה נשלחה – בדוק את האייפון"
-    : PUSHOVER_TOKEN && PUSHOVER_USER ? "❌ Pushover לא שלח: " + lastPushError + " – בדוק את שני המפתחות (PUSHOVER_TOKEN / PUSHOVER_USER)"
+    : pushTok() && pushUsr() ? "❌ Pushover לא שלח: " + lastPushError + " – בדוק את שני המפתחות (pushTok() / pushUsr())"
     : "❌ ההתראה לא נשלחה – חסרים המפתחות של Pushover בראש הקוד");
 }
 // להרצה מהעורך: התראת חירום לבדיקה (מצלצלת כל דקה עד שמאשרים באפליקציה)

@@ -570,6 +570,17 @@ header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pDet.one,#dDet.one{grid-template-columns:1fr}
 #orderForm .card > h2.sh,h2.sh{display:flex!important;flex-direction:row;align-items:center;gap:10px;font-size:var(--fs-lg)}
 h2.sh .shi{width:34px;height:34px;border-radius:50%;background:var(--ac-soft);color:var(--ac-tx);display:grid;place-items:center;flex:none}h2.sh .shi .ic{width:18px;height:18px}
+.hRow{display:flex;justify-content:space-between;align-items:center}
+.clrBtn{width:auto!important;flex:none;margin:0!important;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--ac-tx);background:var(--ac-soft);border:0;border-radius:var(--r-pill);padding:0 16px;min-height:var(--h-sm);cursor:pointer}
+.clrBtn.off{opacity:.4;cursor:default}
+#clrDim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+#clrSheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:22px var(--gutter) calc(18px + env(safe-area-inset-bottom));z-index:61;transform:translateY(110%);visibility:hidden;text-align:center;box-shadow:0 120px 0 #fff,0 -8px 30px #0002}
+#clrSheet h4{margin:0 0 6px;font-size:var(--fs-lg)}#clrSheet p{margin:0 0 16px;color:var(--mu);font-size:var(--fs-sm);line-height:1.5}
+#clrSheet button{display:block;width:100%;min-height:var(--h-md);margin-top:8px;border:0;border-radius:var(--r-md);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer;background:var(--fill);color:var(--tx)}
+#clrSheet .clrYes{background:#fee2e2;color:#b91c1c}
+body.clrOpen #clrDim{opacity:1;pointer-events:auto}
+body.clrOpen #clrSheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+body.clrOpen{overflow:hidden}
 .sub3{font-size:var(--fs-sm);font-weight:var(--fw-3);color:var(--mu);margin:16px 2px 8px}
 /* אישור תקנון */
 label.terms{display:flex;align-items:center;gap:12px;min-height:var(--h-md);margin:10px 0 0;padding:0 2px;font-size:var(--fs-sm);line-height:1.45;color:#3a3a3c;cursor:pointer}
@@ -754,9 +765,9 @@ html body.typing{padding-bottom:24px}
 .cashAmt .amtRow input{flex:1;min-width:0;border:0;background:none;box-shadow:none;font-size:32px;font-weight:var(--fw-3);color:var(--tx);padding:2px 0;height:auto}
 .cashAmt .amtRow input.bad{box-shadow:none;background:none}
 .cashHint{font-size:var(--fs-sm);color:var(--mu);margin-top:2px}
-.phSug{display:grid;gap:8px;margin-top:10px}
+.phSug{display:grid;gap:0;margin:8px 0 18px;background:var(--card);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--ln),0 8px 24px #0000001f;overflow:hidden}
 .phSug[hidden],.cashAmt[hidden]{display:none}
-.phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:10px 14px;border:0;border-radius:var(--r-md);background:#ffe9dd;color:var(--tx);font:inherit;text-align:right;cursor:pointer}
+.phSug button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--h-md);padding:12px 16px;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:transparent;color:var(--tx);font:inherit;text-align:right;cursor:pointer}.phSug button:last-child{border-bottom:0}.phSug button:active{background:var(--ac-soft)}
 .phSug button b{font-size:var(--fs-md);font-weight:var(--fw-3)}
 .phSug button small{font-size:var(--fs-sm);color:var(--tx2)}
 #doneSame:not([hidden]){display:flex}
@@ -879,7 +890,7 @@ html body.typing{padding-bottom:24px}
       <div class="f" id="dNoteF"><label for="dNote">הוראות לשליח</label>
       <textarea id="dNote" rows="2" maxlength="300"></textarea></div>
       </div>
-      <h3 class="sub3">המקבל</h3>
+      <h3 class="sub3 hRow"><span>המקבל</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h3>
       <div class="row2">
       <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
       <input id="dName" list="recipients" autocomplete="off" required>
@@ -1049,6 +1060,13 @@ html body.typing{padding-bottom:24px}
 <div id="printArea" aria-hidden="true"></div>
 <div class="dim" id="destDim"></div>
 <div class="dim" id="fixDim"></div>
+<div id="clrDim"></div>
+<div id="clrSheet" role="dialog" aria-label="ניקוי פרטי המקבל">
+  <h4>לנקות את פרטי המקבל?</h4>
+  <p>שם, טלפון, כתובת, קומה ודירה יימחקו. כל השאר (גודל, שעה, תשלום, יעד) נשאר.</p>
+  <button type="button" class="clrYes" id="clrYes">כן, לנקות</button>
+  <button type="button" class="clrNo" id="clrNo">ביטול</button>
+</div>
 <div class="sheet" id="fixSheet" role="dialog" aria-label="תיקון פרטים">
   <div class="grab"></div>
   <div class="shh"><div style="flex:1"><small id="fixNo" class="fixSm"></small><h2>תיקון פרטים</h2></div><button type="button" class="ib" id="fixClose" aria-label="סגירה"><svg class="ic s"><use href="#i-x"/></svg></button></div>
@@ -2668,7 +2686,7 @@ function saveRecipient(r) {
   if (!r.street) return;                  // גם בלי שם (כשהשם לא חובה)
   const all = (load(RECIP_KEY) || []).filter(x => recipKey(x) !== recipKey(r) && !(LITE && r.phone && phoneD(x.phone) === phoneD(r.phone)));
   all.unshift(r);
-  save(RECIP_KEY, all.slice(0, 200));
+  save(RECIP_KEY, all.slice(0, LITE ? 2000 : 200));
   renderRecipients();
 }
 function renderRecipients() {
@@ -2677,7 +2695,7 @@ function renderRecipients() {
     const o = document.createElement("option"); o.value = recipKey(r); return o;
   }));
   // "שלחת לאחרונה" – לחיצה ממלאת יעד, שם, רחוב וטלפון
-  $("recs").replaceChildren(...all.slice(0, 8).map(r => {
+  $("recs").replaceChildren(...all.filter(r => r.name || r.phone).slice(0, 8).map(r => {
     const b = document.createElement("button"); b.type = "button"; b.className = "rc";
     const t = document.createElement("span"), n = document.createElement("b"), d = document.createElement("small");
     n.textContent = r.name || r.street;
@@ -2699,7 +2717,7 @@ function useRecipient(r) {
   PLACE_IDS.forEach(x => { $("d" + x).value = x === "Type" ? typeOf(r.type || "building") : (r[x.toLowerCase()] || ""); }); syncHouse();
   if ([...$("dCity").options].some(o => o.value === r.label)) $("dCity").value = r.label;
   autoFrom = ""; $("zoneNote").hidden = true;
-  showPrice(); streetZone();
+  showPrice(); streetZone(); updClr();
   ["dName", "dStreet", "dNum", "dPhone", "dCity"].forEach(id => $(id).classList.remove("bad"));
   [$("destBtn"), ...["dName", "dStreet", "dNum", "dPhone"].map(id => $(id).closest(".f"))].forEach(el => {
     if (!el) return; el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
@@ -2710,10 +2728,12 @@ renderRecipients();
 if (LITE && CONFIG.sheetUrl) {
   fetch(CONFIG.sheetUrl + "?action=recipients&code=" + encodeURIComponent(CUSTOMER_CODE)).then(r => r.json()).then(d => {
     if (!d || !d.recipients || !d.recipients.length) return;
-    const local = load(RECIP_KEY) || [], have = new Set(local.map(x => phoneD(x.phone)).filter(Boolean));
-    const add = d.recipients.filter(r => r.phone && !have.has(phoneD(r.phone)))
+    // כתובת בלי שם וטלפון (למשל רשימת כתובות שהוזנה בטבלה) נכנסת גם היא, ומזוהה לפי רחוב + עיר
+    const idOf = r => phoneD(r.phone) || ("a:" + normQ(r.street) + "|" + normQ(r.label));
+    const local = load(RECIP_KEY) || [], have = new Set(local.map(idOf).filter(x => x !== "a:|"));
+    const add = d.recipients.filter(r => (r.phone || r.street) && !have.has(idOf(r)) && have.add(idOf(r)))
       .map(r => ({ name: r.name, label: r.label, street: r.street, phone: r.phone, type: r.type || "building", place: r.place, floor: r.floor, apt: r.apt, ent: r.ent, code: r.code, note: r.note }));
-    if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 300)); renderRecipients(); }
+    if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 2000)); renderRecipients(); }
   }).catch(() => {});
 }
 // הצעת מקבל תוך כדי הקלדה (דף מצומצם): לפי שם, רחוב או טלפון. לחיצה ממלאת שם, כתובת וסוג מקום
@@ -2733,7 +2753,7 @@ function paintSug(ev) {
   if (list.length) sugAnchor[fid]().after(box);
   box.replaceChildren(...list.map(r => {
     const b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("small");
-    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.street, String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + (r.phone ? " · " + r.phone : "");
+    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.name ? r.street : "", String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + (r.phone ? " · " + r.phone : "");
     b.append(n, t); b.onclick = () => { useRecipient(r); box.hidden = true; };
     return b;
   }));
@@ -2756,6 +2776,24 @@ $("dName").addEventListener("input", () => {
   if (r) useRecipient(r);
 });
 
+/* ---------- ניקוי פרטי המקבל (אחרי טעות בהזנה) ---------- */
+const RECIP_FIELDS = ["dName", "dStreet", "dNum", "dPhone", "dPlace", "dFloor", "dApt", "dEnt", "dCode", "dNote"];
+function updClr() {
+  const off = !RECIP_FIELDS.some(id => $(id).value.trim());
+  $("clrBtn").classList.toggle("off", off); $("clrBtn").setAttribute("aria-disabled", off);
+}
+function clearRecipient() {
+  RECIP_FIELDS.forEach(id => { $(id).value = ""; $(id).classList.remove("bad"); $(id).closest(".f") && $(id).closest(".f").classList.remove("bad"); });
+  $("dType").value = "building"; syncHouse(); syncAddr();
+  autoFrom = ""; autoPhone = ""; $("zoneNote").hidden = true; $("phSug").hidden = true;
+  updClr();
+  const first = $(LITE ? "dPhone" : "dName"); first.scrollIntoView({ block: "center", behavior: "smooth" }); first.focus({ preventScroll: true });
+}
+$("clrBtn").addEventListener("click", () => { if (!$("clrBtn").classList.contains("off")) document.body.classList.add("clrOpen"); });
+const closeClr = () => document.body.classList.remove("clrOpen");
+$("clrNo").addEventListener("click", closeClr); $("clrDim").addEventListener("click", closeClr);
+$("clrYes").addEventListener("click", () => { closeClr(); clearRecipient(); });
+$("orderForm").addEventListener("input", updClr);
 function resetForm() {
   autoPhone = "";
   $("dType").value = "building";
@@ -2765,6 +2803,7 @@ function resetForm() {
   $("notesBox").style.display = "none"; $("notesLink").style.display = "";
   document.querySelectorAll("input[name=cashp]").forEach(r => r.checked = false);
   $("cashAmt").value = ""; $("cashAmtBox").hidden = true; $("cashHint").textContent = ""; $("phSug").hidden = true;
+  updClr();
 }
 
 /* ---------- הזמנות שעוד לא אושר שנשלחו בווצאפ ---------- */
