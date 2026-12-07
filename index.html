@@ -778,6 +778,25 @@ html body.typing{padding-bottom:24px}
 .qty.wide span{order:-1;margin-inline-end:auto;padding:0 6px;font-size:var(--fs-md);font-weight:var(--fw-2);color:var(--tx)}
 .qty.wide button{width:56px}
 .qty.wide b{min-width:40px;font-size:var(--fs-xl)}
+
+/* ===== מסך ההזמנה: שלבים ממוספרים ===== */
+[hidden]{display:none!important}
+#orderForm .card.stp{margin:0 0 22px!important}
+#orderForm .card.stp > h2.stH,h2.stH{margin:0 0 14px!important;gap:10px}
+h2.stH .shi{position:relative;background:var(--fill);color:var(--mu);transition:background .2s,color .2s}
+h2.stH,#orderForm h2.sh.stH{font-size:var(--fs-lg)!important}
+h2.stH .shi b{font-size:var(--fs-md);font-weight:var(--fw-3)}
+h2.stH .shi .ck{display:none;position:absolute;inset:0;margin:auto}
+h2.stH.done .shi{background:var(--ok-fill);color:#fff}
+h2.stH.done .shi b{visibility:hidden}h2.stH.done .shi .ck{display:block;stroke-width:3}
+h2.stH .stP{margin-inline-start:auto;font-size:var(--fs-lg);font-weight:var(--fw-3);color:var(--ac-tx)}
+h2.stH .clrBtn{margin-inline-start:auto!important}
+#orderForm h3.whenH{margin:20px 2px 10px!important}
+.typeSeg{margin:0 0 14px}
+.typeSeg button{min-height:var(--h-md)}
+#finBox{margin:0 0 26px}
+#finBox .moreF{border:0;min-height:var(--h-sm);padding:0 2px;margin:0 0 4px;justify-content:flex-start;color:var(--ac-tx);background:none}
+#finBox .terms{margin-top:2px}
 </style>
 <link rel="stylesheet" href="tokens.css?v=5">
 </head>
@@ -852,26 +871,44 @@ html body.typing{padding-bottom:24px}
       <label class="check" id="rememberRow"><input type="checkbox" id="remember" checked> לזכור את פרטי האיסוף שלי לפעם הבאה</label>
     </section>
 
-    <section class="card">
+    <section class="card stp" id="st1">
       <div class="recBox" id="recBox" style="display:none">
         <h2>שלחת לאחרונה <em>לחיצה ממלאת הכל</em></h2>
         <div class="recs" id="recs"></div>
       </div>
-      <h2 class="sh"><span class="shi"><svg class="ic"><use href="#i-flag"/></svg></span>מקום המסירה</h2>
+      <h2 class="sh stH" id="stH1"><span class="shi"><b>1</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">לאן שולחים?</span><small class="stP" id="s1P"></small></h2>
       <div class="destWrap">
         <button type="button" class="dest" id="destBtn"><span class="dot"><svg class="ic"><use href="#i-map-pin"/></svg></span><span class="dt"><b id="destName">בחרו יעד</b><small id="destSub">לחצו לבחירה מהרשימה</small></span><svg class="ic chev"><use href="#i-chevron-left"/></svg></button>
         <select id="dCity" required tabindex="-1" aria-label="יעד"></select>
         <div class="errmsg">נא לבחור יעד</div>
       </div>
+      <p class="zoneNote" id="zoneNote" hidden></p>
+    </section>
+
+    <section class="card stp" id="st2">
+      <h2 class="sh stH" id="stH2"><span class="shi"><b>2</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מי מקבל?</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h2>
+      <div class="row2">
+      <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
+      <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
+      <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
+      <input id="dName" list="recipients" autocomplete="off" required>
+      <datalist id="recipients"></datalist>
+      <div class="errmsg">נא למלא שם מקבל</div></div>
+      </div>
+      <div class="phSug" id="phSug" hidden></div>
+    </section>
+
+    <section class="card stp" id="st3">
+      <h2 class="sh stH" id="stH3"><span class="shi"><b>3</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">כתובת המסירה</span></h2>
       <div class="row31">
       <div class="f" id="dStreetF"><label for="dStreet">רחוב</label>
       <input id="dStreet" autocomplete="off" required><div class="errmsg">נא למלא רחוב</div></div>
       <div class="f" id="dNumF"><label for="dNum">מספר בניין</label>
       <input id="dNum" inputmode="text" maxlength="8" autocomplete="off" required><div class="errmsg">חובה</div></div>
       </div>
-      <p class="zoneNote" id="zoneNote" hidden></p>
       <input type="hidden" id="dAddr">
-      <div class="f wi sel" id="dTypeF"><svg class="ic fi"><use href="#i-building-2" id="dTypeIc"/></svg><label for="dType">סוג המקום</label>
+      <div class="hseg typeSeg" id="dTypeSeg" role="radiogroup" aria-label="סוג המקום"></div>
+      <div class="f wi sel" id="dTypeF" hidden><svg class="ic fi"><use href="#i-building-2" id="dTypeIc"/></svg><label for="dType">סוג המקום</label>
       <select id="dType"><option value="building">בניין</option><option value="house">בית פרטי</option><option value="hotel">מלון</option><option value="other">אחר</option></select>
       <svg class="ic chevd"><use href="#i-chevron-down"/></svg></div>
       <div class="row2" id="dDet">
@@ -893,23 +930,13 @@ html body.typing{padding-bottom:24px}
       <div class="f" id="dNoteF"><label for="dNote">הוראות לשליח</label>
       <textarea id="dNote" rows="2" maxlength="300"></textarea></div>
       </div>
-      <h3 class="sub3 hRow"><span>המקבל</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h3>
-      <div class="row2">
-      <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
-      <input id="dName" list="recipients" autocomplete="off" required>
-      <datalist id="recipients"></datalist>
-      <div class="errmsg">נא למלא שם מקבל</div></div>
-      <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
-      <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
-      </div>
-      <div class="phSug" id="phSug" hidden></div>
     </section>
 
-    <section class="card">
-      <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-package"/></svg></span><span id="sizeLabel">מה שולחים?</span></h2>
+<section class="card stp" id="st4">
+      <h2 class="sh stH lab2" id="stH4"><span class="shi"><b>4</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT" id="sizeLabel">מה שולחים?</span></h2>
       <div class="chips" id="sizeChips"></div>
       <div class="qty" id="qtyBox" style="display:none"><button type="button" id="qtyMinus" aria-label="פחות">−</button><b id="qtyN">1</b><button type="button" id="qtyPlus" aria-label="עוד">+</button><span>פריטים</span></div>
-      <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-clock"/></svg></span>מתי?</h2>
+      <h3 class="sub3 whenH">מתי?</h3>
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
@@ -922,8 +949,10 @@ html body.typing{padding-bottom:24px}
         <div class="errmsg">צריך להיות אחרי "משעה"</div></div></div>
         <input type="hidden" id="whenTime"><input type="hidden" id="whenTo">
       </div>
+    </section>
+    <section class="card stp" id="st5">
       <div id="payBox">
-        <h2 class="sh lab2"><span class="shi"><svg class="ic"><use href="#i-wallet"/></svg></span>איך משלמים?</h2>
+        <h2 class="sh stH lab2" id="stH5"><span class="shi"><b>5</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">איך משלמים?</span></h2>
         <div class="chips" id="payChips"></div>
         <div class="whenHint payHintL" id="payChoiceHint" style="display:none"></div>
         <div id="cashBox" hidden>
@@ -937,13 +966,6 @@ html body.typing{padding-bottom:24px}
             <div class="cashHint" id="cashHint"></div>
           </div>
         </div>
-        <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
-        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
-        <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
-        <div class="errmsg">מייל לא תקין</div></div>
-        <label class="terms" id="termsRow"><input type="checkbox" id="termsOk"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank" rel="noopener">התקנון ומדיניות הביטולים</a></span></label>
-        <div class="errmsg termsErr" id="termsErr">צריך לאשר את התקנון כדי להמשיך</div>
-        <div class="preNote" id="preNote" style="display:none"><svg class="ic s"><use href="#i-wallet"/></svg><span><b>תשלום מראש</b> · פרטי ההעברה יופיעו אחרי השליחה</span></div>
       </div>
 <input type="hidden" id="greeting">
       <button type="button" class="lnk" id="notesLink" style="display:none!important"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span class="lt"><b>הוספת הערה לשליח</b><small>קוד לבניין, מה בחבילה… (לא חובה)</small></span></button>
@@ -953,6 +975,15 @@ html body.typing{padding-bottom:24px}
       </div>
       <div class="price" id="priceBox" style="display:none"></div>
     </section>
+    <div class="finBox" id="finBox">
+        <button type="button" class="moreF" id="eMoreBtn"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span>מייל לקבלה <small>· לא חובה</small></span></button>
+        <div class="f" id="emailBox" hidden><label for="pEmail">מייל לקבלה <span class="opt">(לא חובה)</span></label>
+        <input id="pEmail" type="email" inputmode="email" autocomplete="email" maxlength="120" dir="ltr">
+        <div class="errmsg">מייל לא תקין</div></div>
+        <label class="terms" id="termsRow"><input type="checkbox" id="termsOk"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank" rel="noopener">התקנון ומדיניות הביטולים</a></span></label>
+        <div class="errmsg termsErr" id="termsErr">צריך לאשר את התקנון כדי להמשיך</div>
+        <div class="preNote" id="preNote" style="display:none"><svg class="ic s"><use href="#i-wallet"/></svg><span><b>תשלום מראש</b> · פרטי ההעברה יופיעו אחרי השליחה</span></div>
+    </div>
     <div class="sbarBg"></div>
 
     <button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>שלח הזמנה בווצאפ</span><span class="pr" id="btnPrice" style="display:none"></span></button>
@@ -1436,8 +1467,15 @@ function applyType(k) {
   });
   $(k + "Det").classList.toggle("one", Object.keys(t.f).length === 1);
   $(k + "Det").style.display = Object.keys(t.f).length ? "" : "none";
+  if (k === "d") syncSeg();
 }
 if (LITE) ["hotel", "other"].forEach(v => { const o = $("dType").querySelector(`option[value="${v}"]`); if (o) o.remove(); });   // רק בית פרטי / בניין
+[...$("dType").options].forEach(o => {            // בית פרטי / בניין – כפתורים במקום רשימה (הרשימה נשארת מאחורי הקלעים)
+  const b = document.createElement("button"); b.type = "button"; b.dataset.v = o.value; b.textContent = o.textContent; b.setAttribute("role", "radio");
+  b.addEventListener("click", () => { $("dType").value = o.value; $("dType").dispatchEvent(new Event("change")); });
+  $("dTypeSeg").appendChild(b);
+});
+function syncSeg() { $("dTypeSeg").querySelectorAll("button").forEach(b => { const on = b.dataset.v === $("dType").value; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); }
 ["p", "d"].forEach(k => { $(k + "Type").addEventListener("change", () => { applyType(k); syncExtra(k); }); applyType(k); });
 const syncHouse = () => ["p", "d"].forEach(k => { applyType(k); syncExtra(k); });
 // פרטי המקום כטקסט לארי: "דירה · קומה 3 · דירה 12 · כניסה א · קוד 1234#"
@@ -2264,12 +2302,6 @@ $("doneFinish").addEventListener("click", () => {
 });
 $("doneHistory").addEventListener("click", () => $("historyBtn").click());
 if (LITE) {
-  // המקבל (טלפון ואז שם) מיד מתחת ליעד – ברגע שממלאים את הטלפון, שאר הפרטים נשלפים
-  const wrap = document.querySelector(".destWrap"), row = $("dPhoneF").closest(".row2"), h3 = row.previousElementSibling;
-  row.insertBefore($("dPhoneF"), $("dNameF"));
-  wrap.after(h3, row, $("phSug"));
-}
-if (LITE) {
   $("doneSame").hidden = false; $("doneMore").classList.add("sec"); $("doneMore").querySelector("span").textContent = "הזמנה חדשה";
   $("doneSame").addEventListener("click", () => { $("doneMore").click(); if (lastRecip) useRecipient(lastRecip); $("cashSeg").scrollIntoView({ block: "center" }); });
 }
@@ -2874,6 +2906,24 @@ window.addEventListener("pageshow", showPendingOnReturn);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) showPendingOnReturn(); });
 
 
+/* ---------- שלבים ממוספרים: כל כותרת הופכת ל-✓ ירוק כשהשלב מלא ---------- */
+function updSteps() {
+  const has = id => $(id).value.trim() !== "";
+  const price = (document.querySelector("#priceBox b") || {}).textContent || "";
+  const cash = !$("cashBox").hidden, payOk = !!document.querySelector("input[name=pay]:checked") && (!cash || !!document.querySelector("input[name=cashp]:checked"));
+  const st = {
+    1: has("dCity"),
+    2: phoneOk($("dPhone").value) && $("dName").value.trim().length >= 2,
+    3: has("dStreet") && has("dNum"),
+    4: !!document.querySelector("input[name=size]:checked") && !!document.querySelector("input[name=when]:checked"),
+    5: payOk,
+  };
+  Object.keys(st).forEach(n => { const h = $("stH" + n); h.classList.toggle("done", !!st[n]); });
+  $("s1P").textContent = st[1] ? price : "";
+}
+["input", "change", "click"].forEach(ev => $("orderForm").addEventListener(ev, () => setTimeout(updSteps, 0)));
+new MutationObserver(updSteps).observe($("priceBox"), { childList: true, characterData: true, subtree: true });
+setInterval(updSteps, 700); updSteps();
 }
 </script>
 <script>
@@ -2909,6 +2959,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) show
   document.addEventListener("focusout", () => setTimeout(fix, 150));
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(fix, 60));
 })();
+
 </script>
 </body>
 </html>
