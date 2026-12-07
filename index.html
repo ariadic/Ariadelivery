@@ -2677,7 +2677,7 @@ function renderRecipients() {
     const o = document.createElement("option"); o.value = recipKey(r); return o;
   }));
   // "שלחת לאחרונה" – לחיצה ממלאת יעד, שם, רחוב וטלפון
-  $("recs").replaceChildren(...all.slice(0, 8).map(r => {
+  $("recs").replaceChildren(...all.filter(r => r.name || r.phone).slice(0, 8).map(r => {
     const b = document.createElement("button"); b.type = "button"; b.className = "rc";
     const t = document.createElement("span"), n = document.createElement("b"), d = document.createElement("small");
     n.textContent = r.name || r.street;
@@ -2710,8 +2710,10 @@ renderRecipients();
 if (LITE && CONFIG.sheetUrl) {
   fetch(CONFIG.sheetUrl + "?action=recipients&code=" + encodeURIComponent(CUSTOMER_CODE)).then(r => r.json()).then(d => {
     if (!d || !d.recipients || !d.recipients.length) return;
-    const local = load(RECIP_KEY) || [], have = new Set(local.map(x => phoneD(x.phone)).filter(Boolean));
-    const add = d.recipients.filter(r => r.phone && !have.has(phoneD(r.phone)))
+    // כתובת בלי שם וטלפון (למשל רשימת כתובות שהוזנה בטבלה) נכנסת גם היא, ומזוהה לפי רחוב + עיר
+    const idOf = r => phoneD(r.phone) || ("a:" + normQ(r.street) + "|" + normQ(r.label));
+    const local = load(RECIP_KEY) || [], have = new Set(local.map(idOf).filter(x => x !== "a:|"));
+    const add = d.recipients.filter(r => (r.phone || r.street) && !have.has(idOf(r)) && have.add(idOf(r)))
       .map(r => ({ name: r.name, label: r.label, street: r.street, phone: r.phone, type: r.type || "building", place: r.place, floor: r.floor, apt: r.apt, ent: r.ent, code: r.code, note: r.note }));
     if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 2000)); renderRecipients(); }
   }).catch(() => {});
@@ -2733,7 +2735,7 @@ function paintSug(ev) {
   if (list.length) sugAnchor[fid]().after(box);
   box.replaceChildren(...list.map(r => {
     const b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("small");
-    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.street, String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + (r.phone ? " · " + r.phone : "");
+    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.name ? r.street : "", String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + (r.phone ? " · " + r.phone : "");
     b.append(n, t); b.onclick = () => { useRecipient(r); box.hidden = true; };
     return b;
   }));
