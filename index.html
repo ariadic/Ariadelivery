@@ -1333,7 +1333,8 @@ const qtyTxt = () => qtyN === 1 ? "פריט 1" : `${qtyN} פריטים`;
 const itemVal = () => QTY ? qtyTxt() : LITE ? `${val("size")} · ${qtyTxt()}` : val("size");
 if (QTY || LITE) {
   $("qtyBox").style.display = "";
-  if (LITE && !QTY) { $("qtyBox").classList.add("wide"); $("qtyBox").querySelector("span").textContent = "כמות פריטים"; }
+  $("qtyBox").classList.add("wide");                      // מונה כמות: לאורך כל השורה בכל הדפים
+  if (LITE && !QTY) $("qtyBox").querySelector("span").textContent = "כמות פריטים";
   if (QTY) { $("sizeChips").style.display = "none"; $("sizeLabel").textContent = "כמה פריטים?"; }
   const paint = () => { $("qtyN").textContent = qtyN; $("qtyMinus").disabled = qtyN <= 1; };
   $("qtyMinus").onclick = () => { if (qtyN > 1) qtyN--; paint(); };
