@@ -86,8 +86,8 @@
   .badge.no{background:var(--err-soft);color:var(--err-tx)}
   .badge.ok{background:#ede9fe;color:#6d28d9}
   .paidY{color:#15803d;font-weight:var(--fw-2)}.paidN{color:var(--ac-tx);font-weight:var(--fw-2)}
-  ul.hist .warn{color:#be123c;font-size:var(--fs-sm);font-weight:var(--fw-2)}
-  .notice.off{background:#fef2f2;border-color:#dc2626;color:#be123c;font-weight:var(--fw-2)}
+  ul.hist .warn{color:var(--err-tx);font-size:var(--fs-sm);font-weight:var(--fw-2)}
+  .notice.off{background:#fef2f2;border-color:#dc2626;color:var(--err-tx);font-weight:var(--fw-2)}
   .statusNote{color:var(--muted);font-size:var(--fs-xs);text-align:center;margin-top:8px}
   #pickupFixedText{line-height:1.6}
   footer{text-align:center;color:var(--muted);font-size:var(--fs-sm);padding:8px 16px 28px}
@@ -203,7 +203,7 @@ h2.big{font-size:var(--fs-xl);font-weight:var(--fw-3);letter-spacing:-.02em;marg
 .f input,.f textarea{display:block;border:0!important;background:none!important;padding:2px 0 0;border-radius:0;font-size:var(--fs-md);font-weight:var(--fw-1);box-shadow:none!important;outline:0;color:var(--tx);width:100%}
 .f textarea{min-height:var(--h-md)}
 .f:focus-within{background:#fff;box-shadow:0 0 0 2px var(--ac)}
-.f:has(.bad){box-shadow:0 0 0 2px #e11d48;background:#fff5f6}
+.f:has(.bad){box-shadow:0 0 0 2px var(--err);background:var(--err-soft)}
 .f .errmsg{margin:3px 0 0;font-size:var(--fs-xs)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label.check{font-size:var(--fs-sm);font-weight:var(--fw-1);color:var(--mu);margin:2px 2px 0}
@@ -217,7 +217,7 @@ button.dest{width:100%;display:flex;align-items:center;gap:12px;padding:14px;bor
 .dest b{display:block;font-size:var(--fs-md);font-weight:var(--fw-2)}
 .dest small{display:block;color:var(--mu);font-size:var(--fs-sm);font-weight:var(--fw-1);margin-top:1px}
 .dest .chev{color:#a1a1aa}
-.destWrap:has(select.bad) .dest{box-shadow:0 0 0 2px #e11d48}
+.destWrap:has(select.bad) .dest{box-shadow:0 0 0 2px var(--err)}
 .destWrap .errmsg{margin:6px 4px 0}
 /* כפתורי בחירה */
 .chips{gap:8px}
@@ -341,9 +341,9 @@ button.li .ck{color:var(--ac-tx)}
 button.li:active{transform:none;background:var(--fill)}
 .empty{color:var(--mu);text-align:center;padding:20px 0;font-size:var(--fs-sm)}
 footer{padding:4px var(--gutter) 18px}
-button.lnkc.cancel{color:#e11d48;margin-top:6px;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
+button.lnkc.cancel{color:var(--err);margin-top:6px;font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
 .trkNo.cx{background:#f4f4f5;color:#3a3a3c}
-button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:4px 0 0;margin:0;color:#e11d48;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:4px 0 0;margin:0;color:var(--err);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 .hseg{display:flex;background:var(--fill);border-radius:var(--r-sm);padding:3px;gap:3px;margin:0 0 12px}
 .hseg button{flex:1;width:auto;margin:0;border:0;background:none;color:#3a3a3c;border-radius:var(--r-sm);padding:8px 2px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-1);box-shadow:none}
 .pickSeg{margin:8px 0 0}.pickSeg button{display:flex;flex-direction:column;gap:2px;padding:10px 6px;min-height:56px}.pickSeg small{font-size:var(--fs-xs);color:var(--mu);font-weight:var(--fw-1)}
@@ -590,7 +590,7 @@ label.terms input:checked{background:var(--ac) url("data:image/svg+xml,%3Csvg xm
 
 label.terms input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 label.terms a{color:var(--ac-tx);font-weight:var(--fw-2)}
-label.terms.bad{box-shadow:none;border:0}label.terms.bad span{color:#be123c}label.terms.bad input{outline:2px solid #e11d48;outline-offset:1px}
+label.terms.bad{box-shadow:none;border:0}label.terms.bad span{color:var(--err-tx)}label.terms.bad input{outline:2px solid var(--err);outline-offset:1px}
 .termsErr{display:none;margin:2px 46px 0 0}
 /* ===== יישור קו: מערכת עיצוב אחידה =====
    אייקונים: 16 (קטן, בתוך טקסט) · 20 (רגיל) · 24 (אריחים) · פינות: 12 · 16 · 20 */
@@ -636,7 +636,7 @@ button.fixSave{flex:none}
 .fxF span{font-size:var(--fs-xs);color:#6b6b73}
 .fxF input,.fxF textarea{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0;font:inherit;font-size:var(--fs-md);color:#111;min-height:26px;width:100%;resize:none;outline:0}
 .fxF.ch{background:#fff;box-shadow:inset 0 0 0 2px var(--brand)}
-.fixMsg{color:#be123c;font-size:var(--fs-sm);margin:4px 2px 8px;min-height:0}
+.fixMsg{color:var(--err-tx);font-size:var(--fs-sm);margin:4px 2px 8px;min-height:0}
 .fixMsg:empty{display:none}
 button.fixSave{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-3);cursor:pointer}
 .fixHint{font-size:var(--fs-xs);color:#6b6b73;text-align:center;margin:10px 0 2px}
@@ -669,7 +669,7 @@ footer .fl{display:block}
 #doneBox .sbarBg,#doneHistory{display:none!important}
 .fixRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .fixRow button.fixBtn{margin:0;min-height:var(--h-md)}
-button.fixBtn.red{color:#be123c}button.fixBtn.red .ic{color:#be123c}
+button.fixBtn.red{color:var(--err-tx)}button.fixBtn.red .ic{color:var(--err-tx)}
 .fixHint2{text-align:center;font-size:var(--fs-sm);color:#6b6b73;margin:8px 0 0}
 /* ההזמנות שלי: בלי קופסה בתוך קופסה, גדלים כמו במסך הסיום */
 .hex{margin:0!important;background:none!important;border-radius:0!important;padding:4px 14px 16px!important}
@@ -734,7 +734,7 @@ h3.sub3{margin:18px 2px 10px!important}
 .fixCall a,.fixHint2 a{color:var(--ac-tx);font-weight:var(--fw-3);text-decoration:none}
 .fixCall{line-height:1.8}
 /* מה חסר */
-button.missL{position:fixed;z-index:31;left:var(--gutter);right:var(--gutter);max-width:480px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;background:#fff;color:#be123c;border:0;border-radius:var(--r-pill);min-height:var(--h-sm);padding:0 16px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);box-shadow:0 4px 16px #00000026;text-align:center}
+button.missL{position:fixed;z-index:31;left:var(--gutter);right:var(--gutter);max-width:480px;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));width:auto;background:#fff;color:var(--err-tx);border:0;border-radius:var(--r-pill);min-height:var(--h-sm);padding:0 16px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);box-shadow:0 4px 16px #00000026;text-align:center}
 button.missL[hidden]{display:none}
 body.typing button.missL,body:has(#doneBox[style*="block"]) button.missL{display:none!important}
 /* גבהים: שני גבהים לכל הבקרים (44 משני · 52 ראשי ושדות) */
@@ -760,7 +760,7 @@ html body.typing{padding-bottom:24px}
 .cashSeg input:checked + label[for=cashP1]{background:var(--ok-fill);color:#fff}
 .cashSeg input:checked + label[for=cashP2]{background:var(--ac-fill);color:#fff}
 .cashSeg input:focus-visible + label{outline:3px solid var(--tx);outline-offset:2px}
-.cashSeg.bad{box-shadow:0 0 0 3px #e11d4833;border-radius:var(--r-md)}
+.cashSeg.bad{box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 20%,transparent);border-radius:var(--r-md)}
 .cashAmt{margin-top:10px;padding:12px 14px;border-radius:var(--r-md);background:#fff1ea;box-shadow:inset 0 0 0 2px var(--ac)}
 .cashAmt label{display:block;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--ac-tx);margin-bottom:4px}
 .cashAmt .amtRow{display:flex;align-items:center;gap:6px}
@@ -800,6 +800,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
 html .hseg button.on,html .wtMode button.on,html .wtDays button.on,html .bType button.on,
 html .cashSeg input:checked + label[for=cashP1],html .cashSeg input:checked + label[for=cashP2]{background:var(--ac-soft)!important;color:var(--ac-tx)!important;box-shadow:inset 0 0 0 2px var(--ac)!important;font-weight:var(--fw-3)}
 html .bType button.on .ic{color:var(--ac-tx)}
+#pickSel > h2.sh,#pickupFixed > h2.sh{margin:0 0 var(--sp-3)!important;font-size:var(--fs-lg)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=5">
 </head>
@@ -822,11 +823,11 @@ html .bType button.on .ic{color:var(--ac-tx)}
     <div class="count" id="countBanner" style="display:none"></div>
     <div class="kept" id="keptBanner" style="display:none"></div>
     <section class="card" id="pickSel" style="display:none">
-      <h2>איסוף מ</h2>
+      <h2 class="sh"><span class="shi"><svg class="ic"><use href="#i-package"/></svg></span>איסוף מ</h2>
       <div class="hseg pickSeg" id="pickSeg" role="group" aria-label="כתובת איסוף"></div>
     </section>
     <section class="card" id="pickupFixed" style="display:none">
-      <h2>מאיפה אוספים?</h2>
+      <h2 class="sh"><span class="shi"><svg class="ic"><use href="#i-package"/></svg></span>מאיפה אוספים?</h2>
       <div id="pickupFixedText"></div>
     </section>
 
@@ -871,7 +872,7 @@ html .bType button.on .ic{color:var(--ac-tx)}
       <div class="f" id="pPhoneF"><label for="pPhone">טלפון</label>
       <input id="pPhone" type="tel" inputmode="tel" autocomplete="tel" required><div class="errmsg">מספר טלפון לא תקין</div></div>
       </div>
-      <label class="check" id="rememberRow"><input type="checkbox" id="remember" checked> לזכור את פרטי האיסוף שלי לפעם הבאה</label>
+      <label class="terms" id="rememberRow"><input type="checkbox" id="remember" checked> לזכור את פרטי האיסוף שלי לפעם הבאה</label>
     </section>
 
     <section class="card stp" id="st1">
@@ -971,9 +972,9 @@ html .bType button.on .ic{color:var(--ac-tx)}
         </div>
       </div>
 <input type="hidden" id="greeting">
-      <button type="button" class="lnk" id="notesLink" style="display:none!important"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span class="lt"><b>הוספת הערה לשליח</b><small>קוד לבניין, מה בחבילה… (לא חובה)</small></span></button>
+      <button type="button" class="lnk" id="notesLink" style="display:none!important"><span class="pl"><svg class="ic s"><use href="#i-plus"/></svg></span><span class="lt"><b>הוספת הוראות לשליח</b><small>קוד לבניין, מה בחבילה… (לא חובה)</small></span></button>
       <div id="notesBox" style="display:none">
-        <div class="f" style="margin-top:14px"><label for="notes">הערה לשליח <span class="opt">(קומה, קוד לבניין, מה בחבילה…)</span></label>
+        <div class="f" style="margin-top:14px"><label for="notes">הוראות לשליח <span class="opt">(קומה, קוד לבניין, מה בחבילה…)</span></label>
         <textarea id="notes"></textarea></div>
       </div>
       <div class="price" id="priceBox" style="display:none"></div>
