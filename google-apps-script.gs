@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-09c";
+const CODE_VERSION = "2026-12-09d";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -641,13 +641,20 @@ function deleteCustomer(o) {
 }
 
 /* ---------- מקבלים חוזרים של לקוח "דף מצומצם" (נשמרים בטבלה, כדי שיישארו גם במכשיר אחר) ---------- */
-const RECIP_SHEET = "מקבלים";
+const RECIP_SHEET = "לקוחות ארז קבועים";
+const RECIP_SHEET_OLD = "מקבלים";     // השם הקודם – מוחלף אוטומטית
+function getRecipSheet() {
+  const ss = getSpreadsheet();
+  const old = ss.getSheetByName(RECIP_SHEET_OLD);
+  if (old && !ss.getSheetByName(RECIP_SHEET)) old.setName(RECIP_SHEET);
+  return getTab(RECIP_SHEET, RECIP_HEADERS);
+}
 const RECIP_HEADERS = ["קוד לקוח", "שם", "טלפון", "יעד", "רחוב ומספר", "סוג מקום", "מקום", "קומה", "דירה", "כניסה", "קוד כניסה", "הוראות", "עודכן"];
 function phoneKey(v) { return String(v || "").replace(/\D/g, "").replace(/^972/, "0"); }
 function upsertRecipient(code, r) {
   const phone = phoneKey(r.phone);
   if (!code || !/^0\d{8,9}$/.test(phone)) return;
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS);
+  const sh = getRecipSheet();
   const row = [fromCode(code), str(r.name, 80), "'" + phone, str(r.label, 80), str(r.street, 120), str(r.type, 20), str(r.place, 60),
     str(r.floor, 10), str(r.apt, 10), str(r.ent, 20), str(r.code, 20), str(r.note, 300), new Date()];
   const n = sh.getLastRow() - 1;
@@ -687,7 +694,7 @@ function importRecipients(codeOnly) {
         ent: grab(/כניסה ([^\s·]+)/), code: grab(/קוד ([^\s·]+)/), note: "" } };
     });
   });
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), have = {};
+  const sh = getRecipSheet(), have = {};
   const m = sh.getLastRow() - 1;
   if (m > 0) sh.getRange(2, 1, m, 3).getDisplayValues().forEach(r => { have[toCode(r[0]) + "|" + phoneKey(r[2])] = true; });
   const add = [];
@@ -702,7 +709,7 @@ function importRecipients(codeOnly) {
 function importRecipientsNow() { Logger.log(JSON.stringify(importRecipients(""))); }   // להרצה ידנית מהעורך
 
 function listRecipients(code) {
-  const sh = getTab(RECIP_SHEET, RECIP_HEADERS), n = sh.getLastRow() - 1;
+  const sh = getRecipSheet(), n = sh.getLastRow() - 1;
   if (n < 1) return [];
   const out = [];
   sh.getRange(2, 1, n, RECIP_HEADERS.length).getDisplayValues().forEach(r => {
