@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-09a";
+const CODE_VERSION = "2026-12-09b";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -20,7 +20,7 @@ const PUSHOVER_TOKEN = "";   // API Token של האפליקציה "Ari Delivery"
 const PUSHOVER_USER = "";    // Your User Key – מופיע בעמוד הראשי אחרי התחברות (מתחיל ב-u)
 
 // גיבוי ישן: ntfy בחינם. משמש רק אם אין מפתחות Pushover. (בחינם הוא נחסם הרבה פעמים מגוגל)
-const NTFY_TOPIC = "ari-orders-bawytzw56nm2wo";
+const NTFY_TOPIC = "";   // כבוי: לא בשימוש. (היה נושא ציבורי באינטרנט שבו נשלחו פרטי הזמנות)
 
 // סיסמה לדף המנהל – בחרו סיסמה משלכם (אותיות ומספרים, לפחות 6 תווים).
 // אותה סיסמה מקלידים פעם אחת בדף המנהל.
@@ -1123,7 +1123,7 @@ function checkSystem() {
     say((tr.indexOf("morningReport") !== -1 ? "✅" : "⚠️") + " מייל בוקר" + (tr.indexOf("morningReport") !== -1 ? " פעיל" : " לא פעיל – להריץ installMorningReport"));
     say((tr.indexOf("monthlyMaintenance") !== -1 ? "✅" : "⚠️") + " תחזוקה חודשית (ארכיון + פרטיות)" + (tr.indexOf("monthlyMaintenance") !== -1 ? " פעילה" : " לא פעילה – להריץ installMaintenance"));
   } catch (e) {}
-  say(PUSHOVER_TOKEN && PUSHOVER_USER ? "✅ התראות לאייפון: Pushover" : NTFY_TOPIC ? "⚠️ התראות לאייפון: ntfy בחינם (לא אמין) – כדאי למלא מפתחות Pushover" : "⚠️ אין התראות לאייפון");
+  say(PUSHOVER_TOKEN && PUSHOVER_USER ? "✅ התראות לאייפון: Pushover" : NTFY_TOPIC ? "⚠️ התראות לאייפון: ntfy בחינם (לא אמין) – כדאי למלא מפתחות Pushover" : "ℹ️ התראות לאייפון כבויות (אין מפתחות Pushover) – לא נשלח שום דבר החוצה");
   try {
     const ss = getSpreadsheet();
     say("✅ טבלה: " + ss.getName() + " – " + ss.getSheets().map(s => s.getName() + " (" + s.getLastRow() + " שורות, " + s.getMaxColumns() + " עמודות)").join(" | "));
