@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-09b";
+const CODE_VERSION = "2026-12-09c";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -709,7 +709,7 @@ function listRecipients(code) {
     if (toCode(r[0]) !== code) return;
     out.push({ name: r[1], phone: phoneKey(r[2]), label: r[3], street: r[4], type: r[5], place: r[6], floor: r[7], apt: r[8], ent: r[9], code: r[10], note: r[11], t: r[12] });
   });
-  return out.reverse().slice(0, 300);      // הכי חדשים קודם
+  return out.reverse().slice(0, 2000);      // הכי חדשים קודם
 }
 
 function bumpCfgVer() {

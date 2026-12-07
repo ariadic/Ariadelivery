@@ -2668,7 +2668,7 @@ function saveRecipient(r) {
   if (!r.street) return;                  // גם בלי שם (כשהשם לא חובה)
   const all = (load(RECIP_KEY) || []).filter(x => recipKey(x) !== recipKey(r) && !(LITE && r.phone && phoneD(x.phone) === phoneD(r.phone)));
   all.unshift(r);
-  save(RECIP_KEY, all.slice(0, 200));
+  save(RECIP_KEY, all.slice(0, LITE ? 2000 : 200));
   renderRecipients();
 }
 function renderRecipients() {
@@ -2713,7 +2713,7 @@ if (LITE && CONFIG.sheetUrl) {
     const local = load(RECIP_KEY) || [], have = new Set(local.map(x => phoneD(x.phone)).filter(Boolean));
     const add = d.recipients.filter(r => r.phone && !have.has(phoneD(r.phone)))
       .map(r => ({ name: r.name, label: r.label, street: r.street, phone: r.phone, type: r.type || "building", place: r.place, floor: r.floor, apt: r.apt, ent: r.ent, code: r.code, note: r.note }));
-    if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 300)); renderRecipients(); }
+    if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 2000)); renderRecipients(); }
   }).catch(() => {});
 }
 // הצעת מקבל תוך כדי הקלדה (דף מצומצם): לפי שם, רחוב או טלפון. לחיצה ממלאת שם, כתובת וסוג מקום
