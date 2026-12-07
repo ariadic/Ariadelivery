@@ -23,7 +23,7 @@
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
-:root{--on-fill:#111;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
+:root{--on-fill:#fff;--ac-fill:#c2410c;--ok-fill:#15803d;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
 --fw-1:400;--fw-2:600;--fw-3:700;
 --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:24px;--r-pill:99px;
 --h-sm:44px;--h-md:52px}
@@ -730,8 +730,9 @@ button#histBack.ib,#historyCard #histBack{width:var(--h-sm)!important;height:var
 /* מניעת שבירת שורה אחרי איחוד הגדלים */
 .moreF,.moreF span{font-size:var(--fs-sm)!important}
 button.fixBtn,.fixRow button.fixBtn{font-size:var(--fs-sm)!important;white-space:nowrap}
-/* ===== ניגודיות: טקסט ואייקונים על כתום/ירוק המותג – כהה (#111), לא לבן ===== */
-#orderForm > button[type=submit],button.primary,button.primary#doneMore,.popBox button,button.fixSave,.hact button.wa,.okin,.trk .st.sOk .sd,.dest.set .dot,.chips input:checked + label{color:var(--on-fill)!important}
+/* ===== ניגודיות: כפתורים מלאים – רקע כהה (כתום #c2410c / ירוק #15803d) וטקסט לבן ===== */
+html #orderForm > button[type=submit],html button.primary,html button.primary#doneMore,html .popBox button,html button.fixSave,html .dest.set .dot{background:var(--ac-fill)!important;color:#fff!important}
+html .hact button.wa,html .done:not(.void) .okin,html .trk .st.sOk .sd{background:var(--ok-fill)!important;color:#fff!important}
 </style>
 </head>
 <body>

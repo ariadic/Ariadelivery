@@ -26,7 +26,7 @@
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
-:root{--on-fill:#111;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
+:root{--on-fill:#fff;--ac-fill:#c2410c;--ok-fill:#15803d;--ac-tx:#b83b0b;--ok-tx:#15803d;--gutter:20px;--fs-xs:12px;--fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:28px;
 --fw-1:400;--fw-2:600;--fw-3:700;
 --r-xs:6px;--r-sm:12px;--r-md:16px;--r-lg:24px;--r-pill:99px;
 --h-sm:44px;--h-md:52px}
@@ -765,9 +765,9 @@ button.tg .up,.oc.open button.tg .dn{display:none}.oc.open button.tg .up{display
 button.moreAct{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--h-sm);margin:0 0 10px;padding:0 4px;border:0;background:none;color:var(--tx2);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}
 html.night .inf .w{color:#f5c26b}
 html.night .missTag .ic,html.night .inf .w .ic{color:#f5c26b!important}
-/* ===== ניגודיות: טקסט ואייקונים על כתום/ירוק המותג – כהה (#111), לא לבן ===== */
-button.act,button.act.grn,button.etaGo,button.waRep,.staleBox button,.saveBtn,#ceSave,#addSave,#loginBtn,.login button,#availOn.on,#urgOn.on,button.pwr.on,.bnav em,.tabs em,
-html.night button.act,html.night .etaGo,html.night button.waRep,html.night .bnav em{color:var(--on-fill)!important}
+/* ===== ניגודיות: כפתורים מלאים – רקע כהה (כתום #c2410c / ירוק #15803d) וטקסט לבן ===== */
+html button.act:not(.grn),html button.etaGo,html .staleBox button,html .saveBtn,html #ceSave,html #addSave,html #loginBtn,html .login button,html #urgOn.on,html .bnav em,html .tabs em{background:var(--ac-fill)!important;color:#fff!important}
+html button.act.grn,html button.waRep,html #availOn.on,html button.pwr.on{background:var(--ok-fill)!important;color:#fff!important}
 html.night{--ac-tx:#ff8a5c;--ok-tx:#4ade80}
 .ceSet summary small{color:var(--mu)}
 </style>
