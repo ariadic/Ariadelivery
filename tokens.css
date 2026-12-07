@@ -53,6 +53,7 @@
   --h-sm:44px; --h-md:52px;
   --gutter:20px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px;
+  --st-new:#b83b0b; --st-done:#15803d; --st-no:#be123c; /* צבע טקסט סטטוס הזמנה */
   --h-xl:72px; /* כפתור ראשי גדול (שלח הזמנה) */
 }
 /* הבדלים קטנים בין הדפים (נשמרו כמו שהיו) */
@@ -67,6 +68,7 @@ html.night{
   --bg:#000 !important; --card:#1c1c1e !important;
   --text:#f5f5f7 !important; --tx:#f5f5f7 !important; --tx2:#d4d4d8 !important;
   --muted:#9a9aa3 !important; --mu:#9a9aa3 !important;
+  --st-new:#ff9a70; --st-done:#4ade80; --st-no:#ff6b81;
   --fill:#2c2c2e !important; --ln:#38383a !important; --line:#38383a !important;
 }
 

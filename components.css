@@ -17,3 +17,6 @@
 .ui-card{background:var(--card);border-radius:var(--r-md);padding:var(--sp-4);box-shadow:0 0 0 1px var(--ln),var(--shadow)}
 .ui-oc{position:relative;padding-inline-start:26px}.ui-oc::before{content:"";position:absolute;inset-block:14px;inset-inline-start:8px;width:4px;border-radius:var(--r-xs);background:var(--ac)}
 .ui-oc.done::before{background:var(--ok)}
+/* סטטוס הזמנה (טקסט צבעוני בכרטיס) */
+.ui-status{flex:none;white-space:nowrap;padding:0;background:none;font-size:var(--fs-md);font-weight:var(--fw-2);color:var(--tx2)}
+.ui-status.new{color:var(--st-new)}.ui-status.done{color:var(--st-done)}.ui-status.no{color:var(--st-no)}
