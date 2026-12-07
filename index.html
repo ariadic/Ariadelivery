@@ -346,6 +346,7 @@ button.lnkc.cancel{color:#e11d48;margin-top:6px;font-size:var(--fs-sm);text-deco
 button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:4px 0 0;margin:0;color:#e11d48;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);text-decoration:underline;text-underline-offset:3px;box-shadow:none}
 .hseg{display:flex;background:var(--fill);border-radius:var(--r-sm);padding:3px;gap:3px;margin:0 0 12px}
 .hseg button{flex:1;width:auto;margin:0;border:0;background:none;color:#3a3a3c;border-radius:var(--r-sm);padding:8px 2px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-1);box-shadow:none}
+.pickSeg{margin:8px 0 0}.pickSeg button{display:flex;flex-direction:column;gap:2px;padding:10px 6px;min-height:56px}.pickSeg small{font-size:var(--fs-xs);color:var(--mu);font-weight:var(--fw-1)}
 .hseg button.on{background:#fff;color:var(--tx);font-weight:var(--fw-2);box-shadow:0 2px 8px #00000018}
 #historyStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #historyStats div{background:var(--fill);border-radius:var(--r-md);padding:9px 12px;text-align:right;font-size:var(--fs-xs);color:var(--mu)}
@@ -784,6 +785,10 @@ html body.typing{padding-bottom:24px}
   <form id="orderForm" novalidate>
     <div class="count" id="countBanner" style="display:none"></div>
     <div class="kept" id="keptBanner" style="display:none"></div>
+    <section class="card" id="pickSel" style="display:none">
+      <h2>איסוף מ</h2>
+      <div class="hseg pickSeg" id="pickSeg" role="group" aria-label="כתובת איסוף"></div>
+    </section>
     <section class="card" id="pickupFixed" style="display:none">
       <h2>מאיפה אוספים?</h2>
       <div id="pickupFixedText"></div>
@@ -1245,8 +1250,21 @@ const CUSTOMER = CUSTOMER_CODE && Object.prototype.hasOwnProperty.call(CONFIG.cu
 const AGREED = CUSTOMER && !CUSTOMER.prices;               // לקוח הסכם בלי מחירון = "לפי הסכם"
 
 // יעדים: [{label, city, price}]
-const DESTS = CUSTOMER && CUSTOMER.prices
-  ? CUSTOMER.prices
+// כמה כתובות איסוף (למשל "בית דפוס" / "חנות"): לכל יעד אפשר מחיר שונה לפי כתובת האיסוף (p.pk). שורה בלי pk = לכל הכתובות
+const PICKS = CUSTOMER && CUSTOMER.pickups && CUSTOMER.pickups.length > 1 ? CUSTOMER.pickups : null;
+let pickIdx = 0;
+const pricesFor = () => {
+  const all = CUSTOMER.prices, pk = PICKS ? PICKS[pickIdx].name : "", out = [];
+  all.forEach(p => {
+    if (p.pk && p.pk !== pk) return;
+    const i = out.findIndex(x => x.label === p.label);
+    if (i < 0) out.push(p); else if (p.pk) out[i] = p;      // מחיר ספציפי לכתובת גובר על הכללי
+  });
+  return out;
+};
+if (PICKS) { try { const k = PICKS.findIndex(x => x.name === localStorage.getItem("pk:" + CUSTOMER_CODE)); if (k > 0) pickIdx = k; } catch (e) {} }
+let DESTS = CUSTOMER && CUSTOMER.prices
+  ? (PICKS ? pricesFor() : CUSTOMER.prices)
   : CONFIG.defaultPrices || Object.entries(CONFIG.cities).map(([c, p]) => ({ label: c, city: c, price: p }));
 const URGENT_EXTRA = CUSTOMER ? (CUSTOMER.urgentExtra || 0) : CONFIG.urgentExtra;
 // אפשרות "דחוף": ארי יכול לכבות ללקוח מסוים (בדף הניהול), או לכולם זמנית ("מקבל דחופים")
@@ -1368,10 +1386,13 @@ if (LITE) {
 }
 
 const opt = t => { const o = document.createElement("option"); o.value = o.textContent = t; return o; };
-$("dCity").replaceChildren(Object.assign(opt("בחרו יעד…"), { value: "" }),
-  ...DESTS.map(d => opt(d.label)), opt(OTHER_CITY));
-// עיר האיסוף – השלמה אוטומטית מהערים שבמחירון
-$("cityList").replaceChildren(...[...new Set(DESTS.map(d => String(d.city || d.label).split(",").pop().trim()).filter(Boolean))].map(c => Object.assign(document.createElement("option"), { value: c })));
+function buildDestOptions() {
+  $("dCity").replaceChildren(Object.assign(opt("בחרו יעד…"), { value: "" }),
+    ...DESTS.map(d => opt(d.label)), opt(OTHER_CITY));
+  // עיר האיסוף – השלמה אוטומטית מהערים שבמחירון
+  $("cityList").replaceChildren(...[...new Set(DESTS.map(d => String(d.city || d.label).split(",").pop().trim()).filter(Boolean))].map(c => Object.assign(document.createElement("option"), { value: c })));
+}
+buildDestOptions();
 
 // כתובת בשדות נפרדים (רחוב · מספר · עיר) – נשמרת כמו קודם כטקסט אחד: "הרצל 12, קרית אתא"
 const numOf = n => String(n).trim();
@@ -1499,6 +1520,32 @@ if (CUSTOMER) {
     document.querySelector("header p").append(ch);
   }
   if (AGREED) $("priceBox").textContent = "מחיר לפי הסכם";
+}
+
+/* ---------- כמה כתובות איסוף: בחירה מחליפה את הכתובת ואת המחירון ---------- */
+if (PICKS) {
+  const seg = $("pickSeg");
+  const applyPick = (i, user) => {
+    pickIdx = i; const pk = PICKS[i];
+    try { localStorage.setItem("pk:" + CUSTOMER_CODE, pk.name); } catch (e) {}
+    [...seg.children].forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-pressed", j === i); });
+    setP(pk.addr);
+    const pt = document.querySelector("header p .pt"); if (pt) pt.textContent = "איסוף: " + pk.addr;
+    const cur = $("dCity").value;
+    DESTS = pricesFor(); buildDestOptions();
+    if (cur && destOf(cur)) $("dCity").value = cur; else if (cur && cur !== OTHER_CITY) $("dCity").value = "";
+    else if (cur === OTHER_CITY) $("dCity").value = OTHER_CITY;
+    showPrice(); buildDestList($("destSearch") ? $("destSearch").value : "");
+  };
+  PICKS.forEach((pk, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    const n = document.createElement("b"); n.textContent = pk.name;
+    const a = document.createElement("small"); a.textContent = pk.addr;
+    b.append(n, a); b.onclick = () => applyPick(i, true); seg.append(b);
+  });
+  $("pickSel").style.display = "";
+  const pe = $("pickEdit"); if (pe) pe.style.display = "none";      // הכתובת נבחרת למעלה, לא צריך "שינוי"
+  applyPick(pickIdx);
 }
 
 /* ---------- "אפליקציה" במסך הבית: אייקון ושם לפי הלקוח, נפתח במסך מלא ---------- */

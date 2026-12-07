@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-08a";
+const CODE_VERSION = "2026-12-09a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -477,8 +477,8 @@ const DEFAULT_ALIASES = ["מזדמנים", "כללי", "לקוחות מזדמנ�
 const DEFAULT_NAME = "לקוחות מזדמנים";
 const CUST_HEADERS = ["קוד", "שם העסק", "כתובת איסוף", "טלפון", "כותרת בדף", "איסוף קבוע", "אמצעי תשלום קבוע",
   "בלי \"מי משלם\"", "ברכה לכרטיס", "תוספת דחוף", "מה שולחים (מופרד בפסיקים)", "עודכן",
-  "שם מקבל לא חובה", "קומה ודירה", "בלי שעת מסירה", "בלי דחוף", "כמות פריטים", "הסבר מתחת ל\"היום\"", "לא פעיל", "דף מצומצם (גבייה במזומן)"];
-const PRICE_HEADERS = ["קוד לקוח", "לקוח", "יעד", "מחיר", "כתובת לווייז (לא חובה)", "רחובות ששייכים ליעד (מופרד בפסיקים)"];
+  "שם מקבל לא חובה", "קומה ודירה", "בלי שעת מסירה", "בלי דחוף", "כמות פריטים", "הסבר מתחת ל\"היום\"", "לא פעיל", "דף מצומצם (גבייה במזומן)", "כתובות איסוף (שורה לכל כתובת: שם | כתובת)"];
+const PRICE_HEADERS = ["קוד לקוח", "לקוח", "יעד", "מחיר", "כתובת לווייז (לא חובה)", "רחובות ששייכים ליעד (מופרד בפסיקים)", "רק לכתובת איסוף (שם, ריק = לכולן)"];
 
 function getTab(name, headers) {
   const ss = getSpreadsheet();
@@ -543,7 +543,7 @@ function readCustomers() {
       name: code === DEFAULT_CODE ? DEFAULT_NAME : r[1], addr: r[2], phone: r[3], title: r[4], fixedPickup: yes(r[5]),
       pay: r[6], hidePayer: yes(r[7]), greeting: yes(r[8]), urgentExtra: r[9],
       sizes: String(r[10] || "").split(",").map(s => s.trim()).filter(String), prices: [],
-      nameOptional: yes(r[12]), floorApt: yes(r[13]), hideDoneTime: yes(r[14]), noUrgent: yes(r[15]), qty: yes(r[16]), todayNote: r[17], inactive: yes(r[18]), lite: yes(r[19]),
+      nameOptional: yes(r[12]), floorApt: yes(r[13]), hideDoneTime: yes(r[14]), noUrgent: yes(r[15]), qty: yes(r[16]), todayNote: r[17], inactive: yes(r[18]), lite: yes(r[19]), pickups: parsePickups(r[20]),
     });
     map[code].code = code;
   });
@@ -554,10 +554,20 @@ function readCustomers() {
     if (!map[code] || map[code].prices.length >= 150) return;
     const p = { label: label, price: num(price, 10000), city: str(r[4], 80) || label };
     const st = streetsOf(r[5]); if (st.length) p.streets = st;
+    const pk = str(r[6], 40); if (pk) p.pk = pk;
     map[code].prices.push(p);
   });
   return Object.keys(map).map(k => map[k]);
 }
+
+// כתובות איסוף מרובות: בגיליון שורה לכל כתובת "שם | כתובת"; בדף נשלח [{name, addr}]
+function cleanPickups(a) {
+  return (Array.isArray(a) ? a : []).map(x => ({ name: str(x && x.name, 40), addr: str(x && x.addr, 150) })).filter(x => x.name && x.addr).slice(0, 6);
+}
+function parsePickups(v) {
+  return cleanPickups(String(v || "").split("\n").map(l => { const i = l.indexOf("|"); return i < 0 ? null : { name: l.slice(0, i), addr: l.slice(i + 1) }; }).filter(Boolean));
+}
+function pickupsText(a) { return (a || []).map(x => x.name + " | " + x.addr).join("\n"); }
 
 function str(v, max) { return v === undefined || v === null ? "" : String(v).trim().slice(0, max); }
 function num(v, max) { const n = Number(v); return isFinite(n) && n >= 0 ? Math.min(Math.round(n * 100) / 100, max) : 0; }
@@ -568,11 +578,11 @@ function sanitizeCustomer(c) {
     name: str(c.name, 80), addr: str(c.addr, 150), phone: str(c.phone, 20), title: str(c.title, 80),
     fixedPickup: !!c.fixedPickup, pay: str(c.pay, 30), hidePayer: !!c.hidePayer, greeting: !!c.greeting,
     urgentExtra: num(c.urgentExtra, 1000), nameOptional: !!c.nameOptional, floorApt: !!c.floorApt,
-    hideDoneTime: !!c.hideDoneTime, noUrgent: !!c.noUrgent, qty: !!c.qty, todayNote: str(c.todayNote, 60), inactive: !!c.inactive, lite: !!c.lite,
+    hideDoneTime: !!c.hideDoneTime, noUrgent: !!c.noUrgent, qty: !!c.qty, todayNote: str(c.todayNote, 60), inactive: !!c.inactive, lite: !!c.lite, pickups: cleanPickups(c.pickups),
     sizes: (Array.isArray(c.sizes) ? c.sizes : []).map(s => str(s, 30)).filter(String).slice(0, 10),
     prices: (Array.isArray(c.prices) ? c.prices : []).map(p => ({
       label: str(p.label, 60), city: str(p.city, 80) || str(p.label, 60), price: num(p.price, 10000),
-      streets: streetsOf(Array.isArray(p.streets) ? p.streets.join(",") : p.streets),
+      streets: streetsOf(Array.isArray(p.streets) ? p.streets.join(",") : p.streets), pk: str(p.pk, 40),
     })).filter(p => p.label).slice(0, 150),
   };
 }
@@ -581,7 +591,7 @@ function sanitizeCustomer(c) {
 function writePrices(code, name, prices) {
   const sh = getPriceSheet();
   const keep = body(sh, PRICE_HEADERS.length).filter(r => toCode(r[0]) && toCode(r[0]) !== code);
-  const add = (prices || []).map(p => [fromCode(code), name, p.label, p.price, p.city && p.city !== p.label ? p.city : "", (p.streets || []).join(", ")]);
+  const add = (prices || []).map(p => [fromCode(code), name, p.label, p.price, p.city && p.city !== p.label ? p.city : "", (p.streets || []).join(", "), p.pk || ""]);
   const all = keep.concat(add);
   const n = sh.getLastRow();
   if (n > 1) sh.getRange(2, 1, n - 1, PRICE_HEADERS.length).clearContent();
@@ -610,7 +620,7 @@ function saveCustomerData(code, c) {
   const name = isDef ? DEFAULT_NAME : d.name;
   const yn = b => b ? "כן" : "לא";
   const row = [fromCode(code), name, d.addr, "'" + d.phone, d.title, yn(d.fixedPickup), d.pay, yn(d.hidePayer),
-    yn(d.greeting), d.urgentExtra, d.sizes.join(", "), new Date(), yn(d.nameOptional), yn(d.floorApt), yn(d.hideDoneTime), yn(d.noUrgent), yn(d.qty), d.todayNote, d.inactive ? "כן" : "", yn(d.lite)];
+    yn(d.greeting), d.urgentExtra, d.sizes.join(", "), new Date(), yn(d.nameOptional), yn(d.floorApt), yn(d.hideDoneTime), yn(d.noUrgent), yn(d.qty), d.todayNote, d.inactive ? "כן" : "", yn(d.lite), pickupsText(d.pickups)];
   if (d.phone === "") row[3] = "";
   const sh = getTab(CUST_SHEET, CUST_HEADERS);
   const r = findCustRow(sh, code);
