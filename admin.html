@@ -836,7 +836,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 #addOpen{background:var(--tx)!important;color:var(--bg)!important;border-color:transparent!important}
 #hSearch.on{background:var(--tx)!important;color:var(--bg)!important}
 .srow{display:none!important}.srow.shown{display:flex!important}
-#stStrip + .tabs,#histLink + .tabs{display:none!important}
+#stStrip + .tabs,#histLink + .tabs,.srow + .tabs{display:none!important}
 #kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .stStrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .histLink{display:block;margin:-4px 0 10px;padding:6px 2px;border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--mu);cursor:pointer}
@@ -910,6 +910,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       <button type="button" id="availMsgBox" style="display:none"><svg class="ic s"><use href="#i-message-square-text"/></svg><span id="availPrev"></span><svg class="ic s chev"><use href="#i-chevron-left"/></svg></button>
     </section>
     <div class="srow"><div class="qbox"><svg class="ic s"><use href="#i-search"/></svg><input id="q" type="search" placeholder="חיפוש: שם, טלפון, כתובת, מס' הזמנה" autocomplete="off"><button type="button" id="qClear" aria-label="ניקוי">✕</button></div><button type="button" class="ib fbtn" id="filtBtn" aria-label="סינון"><svg class="ic s"><use href="#i-sliders"/></svg></button></div>
+    <button type="button" class="histLink" id="histLink"></button>
     <div class="filters" id="filters">
       <select id="custFilter" aria-label="סינון לפי לקוח"><option value="">לקוח</option></select>
       <select id="paidFilter" aria-label="תשלום">
@@ -921,7 +922,6 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       </select>
     </div>
     <div class="stStrip" id="stStrip"></div>
-    <button type="button" class="histLink" id="histLink"></button>
     <div class="tabs">
       <button type="button" id="tabOpen" class="on">פתוחות</button>
       <button type="button" id="tabDone">נסגרו</button>
@@ -1222,7 +1222,7 @@ function render() {
     hl.onclick = () => { if (tab !== "done") filtOpen = true; tab = "done"; stSel = ""; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); };
     $("stStrip").replaceChildren(...chips); }
   $("stStrip").style.display = $("q").value.trim() ? "none" : "";
-  $("histLink").style.display = $("q").value.trim() ? "none" : "";
+  histVis();
   const pf = $("paidFilter").value;
   // חיפוש: מחפש בכל ההזמנות (פתוחות וסגורות), בלי קשר ללשונית
   const q = $("q").value.trim(), qd = q.replace(/\D/g, "");
@@ -2054,7 +2054,8 @@ $("custFilter").onchange = render;
 $("rangeFilter").onchange = render;
 $("paidFilter").onchange = render;
 let srchOpen = false;
-function setSearch(on) { srchOpen = on; document.querySelector(".srow").classList.toggle("shown", on); $("hSearch").classList.toggle("on", on); $("hSearch").setAttribute("aria-expanded", on ? "true" : "false"); if (on) $("q").focus(); }
+function histVis() { $("histLink").style.display = !$("q").value.trim() && (srchOpen || tab === "done") ? "" : "none"; }
+function setSearch(on) { srchOpen = on; histVis(); document.querySelector(".srow").classList.toggle("shown", on); $("hSearch").classList.toggle("on", on); $("hSearch").setAttribute("aria-expanded", on ? "true" : "false"); if (on) $("q").focus(); }
 $("hSearch").onclick = () => { if (srchOpen && !$("q").value) setSearch(false); else if (srchOpen) $("q").focus(); else setSearch(true); };
 $("q").addEventListener("input", render);
 $("qClear").onclick = () => { $("q").value = ""; render(); setSearch(false); };
