@@ -1411,7 +1411,7 @@ function card(o) {
   if (!off) {
     if (P.colM) add(P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1], /לגבות/.test(P.colM[1]) ? "oDue" : "");
     else if (o.paid) { if (o.status === "נמסר") add("שולם"); }
-    else add(P.prepay ? "מראש" : (amt ? amt + " · " : "") + "לא שולם", P.prepay ? "" : "oUn");
+    else add(P.prepay ? "מראש" : (amt ? amt + " · " : "") + "לא שולם", P.delivUnpaid ? "oUn" : "");
   }
   const go = P.nx ? aria(el("button", { type: "button", className: "ordGo " + (P.nx[3] || ""), onclick: P.doAct }, ico(P.nx[1]), el("span", { textContent: P.nx[2] })), P.nx[2])
     : P.delivUnpaid ? aria(el("button", { type: "button", className: "ordGo pay", onclick: P.payClick }, ico("check"), el("span", { textContent: "שולם" })), "סמן כשולם") : null;
