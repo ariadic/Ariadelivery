@@ -755,6 +755,10 @@ button.tg.wide{flex:1;width:auto;display:flex;gap:6px;justify-content:center;fon
 button.tg .ic{width:22px;height:22px}button.tg.wide .ic{width:20px;height:20px}
 button.tg .up,.oc.open button.tg .dn{display:none}.oc.open button.tg .up{display:block}
 .cdet .ph{margin:2px 0 6px}
+.pyRow{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:var(--h-md)}
+.pyRow .pyi{flex:1;min-width:0;font-size:var(--fs-md);font-weight:var(--fw-2);color:var(--tx)}
+.pyRow .pyi b{color:var(--err-tx,#b42318);font-weight:var(--fw-2)}
+.pyRow .pyBtn{flex:none;min-height:var(--h-sm);padding:0 14px;border:0;border-radius:var(--r-sm);background:var(--ac-soft);color:var(--ac-tx);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);cursor:pointer}
 /* כרטיס פתוח: הפעולה הראשית (נמסר / קיבלתי) מיד אחרי הכתובת, ובשורת הטלפון – חיוג וווצאפ צמודים למספר */
 .oc.open{display:flex;flex-direction:column}
 .oc.open > *{order:3}
@@ -785,9 +789,11 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 .hbtns{display:flex;gap:6px}
 #hSearch.on{background:var(--tx)!important;color:var(--bg)!important}
 .srow{display:none!important}.srow.shown{display:flex!important}
-#stStrip + .tabs{display:none!important}
+#stStrip + .tabs,#histLink + .tabs{display:none!important}
 #kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.stStrip{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stStrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.histLink{display:block;margin:-4px 0 10px;padding:6px 2px;border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--mu);cursor:pointer}
+.histLink.on{color:var(--tx);font-weight:var(--fw-3)}
 .stStrip .stc{flex-direction:column;gap:0;min-height:56px;font-size:var(--fs-xs)}
 @keyframes rfspin{to{transform:rotate(-360deg)}}
 #refresh .rok{display:none}
@@ -869,6 +875,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       </select>
     </div>
     <div class="stStrip" id="stStrip"></div>
+    <button type="button" class="histLink" id="histLink"></button>
     <div class="tabs">
       <button type="button" id="tabOpen" class="on">פתוחות</button>
       <button type="button" id="tabDone">נסגרו</button>
@@ -1165,10 +1172,11 @@ function render() {
     const chips = SS.map(([t, st]) => { const n = openShown.filter(o => o.status === st).length, on = isOpen && stSel === st;
       return el("button", { type: "button", className: "stc" + (on ? " on" : "") + (!n && !on ? " z" : ""), "aria-pressed": on ? "true" : "false",
         onclick: () => { tab = "open"; $("tabOpen").classList.add("on"); $("tabDone").classList.remove("on"); stSel = on ? "" : st; render(); } }, el("b", { textContent: n }), t); });
-    chips.push(el("button", { type: "button", className: "stc" + (!isOpen ? " on" : ""), "aria-pressed": !isOpen ? "true" : "false",
-      onclick: () => { if (tab !== "done") filtOpen = true; tab = "done"; stSel = ""; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); } }, el("b", { textContent: closedN }), "נסגרו"));
+    const hl = $("histLink"); hl.textContent = `היסטוריה (${closedN}) ›`; hl.classList.toggle("on", !isOpen); hl.setAttribute("aria-pressed", !isOpen ? "true" : "false");
+    hl.onclick = () => { if (tab !== "done") filtOpen = true; tab = "done"; stSel = ""; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); };
     $("stStrip").replaceChildren(...chips); }
   $("stStrip").style.display = $("q").value.trim() ? "none" : "";
+  $("histLink").style.display = $("q").value.trim() ? "none" : "";
   const pf = $("paidFilter").value;
   // חיפוש: מחפש בכל ההזמנות (פתוחות וסגורות), בלי קשר ללשונית
   const q = $("q").value.trim(), qd = q.replace(/\D/g, "");
@@ -1244,6 +1252,11 @@ function card(o) {
         onclick: e => !o.paid && morning.keys ? openPaid(o) : setPaid(o, !o.paid, e.currentTarget) },
         el("span", { className: "pdot" }), payTxt + (o.paid ? " · שולם" : delivUnpaid ? " · סמנו כשולם" : prepay ? " · לבדוק" : " · לא שולם"),
         delivUnpaid ? el("span", { className: "pgo", textContent: "›" }) : null);
+  // לא שולם (בכרטיס פתוח): מידע + כפתור ברור "סמן כשולם", במקום שורה אפורה שנראית כמו מידע וגם כמו כפתור
+  const payClick = e => !o.paid && morning.keys ? openPaid(o) : setPaid(o, !o.paid, e.currentTarget);
+  const pyRow = !off && !o.paid && !prepay && !delivUnpaid ? el("div", { className: "pyRow" },
+    el("span", { className: "pyi" }, payTxt, el("b", { textContent: " · לא שולם" })),
+    el("button", { type: "button", className: "pyBtn", onclick: payClick, textContent: "סמן כשולם" })) : null;
   const nx = NEXT[o.status];
   const act = nx ? el("button", { type: "button", className: "act " + nx[3],
     onclick: e => nx[0] === "נאסף" ? openEta(o) : nx[0] === "אושרה" ? openPick(o) : update(o, nx[0], e.currentTarget) }, ico(nx[1], "s"), nx[2])
@@ -1317,7 +1330,7 @@ function card(o) {
       o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta" }, handoffOf(o)) : null,
       noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
       rcptRow(o),
-      pyAct ? null : py,
+      pyAct ? null : (pyRow || py),
       el("button", { type: "button", className: "moreAct", onclick: () => openOrder(o) }, el("span", { textContent: "עריכה ופעולות נוספות" }), ico("chevron-left", "s"))),
     el("div", { className: "r3" }, pyAct ? py : null, act, wa, tg));
   const isOn = sec.classList.contains("open");
