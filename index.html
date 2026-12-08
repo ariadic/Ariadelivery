@@ -377,6 +377,7 @@ button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:
 .hic{flex:none;width:38px;height:38px;border-radius:var(--r-sm);background:var(--fill);color:var(--mu);display:grid;place-items:center}
 .hic .ic{width:19px;height:19px}
 .htx{flex:1;min-width:0}
+.htx .hAd{display:block;font-size:var(--fs-sm);color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .htx b{display:block;font-size:var(--fs-md);font-weight:var(--fw-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hst{display:block;font-size:var(--fs-xs);color:var(--mu);margin-top:2px}
 .hst em{font-style:normal;font-weight:var(--fw-3)}
@@ -2396,10 +2397,12 @@ function drawHistory(list) {
     const li = document.createElement("li");
     li.className = "ho"; li.dataset.no = x.no;
     li.innerHTML = '<button type="button" class="hh" aria-expanded="false"><span class="hic"><svg class="ic"><use href="#i-send"/></svg></span>' +
-      '<span class="htx"><b></b><span class="hst"></span></span><span class="hch"><svg class="ic"><use href="#i-chevron-left"/></svg></span></button>' +
+      '<span class="htx"><b></b><small class="hAd"></small><span class="hst"></span></span><span class="hch"><svg class="ic"><use href="#i-chevron-left"/></svg></span></button>' +
       '<div class="hbar"><i></i><i></i><i></i><i></i></div><div class="hex"></div>';
     const city = shortAddr(x.address);
     li.querySelector(".htx b").textContent = x.recipient && x.recipient !== "—" ? `${x.recipient}${city ? " · " + city : ""}` : (x.address || "");
+    { const ad = li.querySelector(".hAd"), st = String(x.address || ""), i = st.lastIndexOf(", ");   // רחוב ומספר בית – כדי להבדיל בין כמה מקבלים באותו שם
+      ad.textContent = x.recipient && x.recipient !== "—" && i > 0 ? st.slice(0, i) : ""; ad.hidden = !ad.textContent; }
     li.querySelector(".hh").onclick = () => {
       const open = !li.classList.contains("open");
       histOpen[x.no] = open; li.classList.toggle("open", open);
