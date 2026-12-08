@@ -802,6 +802,9 @@ html .hseg button.on,html .wtMode button.on,html .wtDays button.on,html .bType b
 html .cashSeg input:checked + label[for=cashP1],html .cashSeg input:checked + label[for=cashP2]{background:var(--ac-sel)!important;color:var(--ac-tx)!important;box-shadow:none!important;font-weight:var(--fw-3)}
 html .bType button.on .ic{color:var(--ac-tx)}
 #pickSel > h2.sh,#pickupFixed > h2.sh{margin:0 0 var(--sp-3)!important;font-size:var(--fs-lg)}
+/* ===== כפתורים אחידים (כמו בדף הניהול): כל הפינות --r-md, "הוספת מוצר" משני בלי מסגרת מקווקווית ===== */
+html body button.ib,html body button.ib#hHist,html body button.cpb,html body .clrBtn,html body .pending button,html body .qty button,html body .moreF,html body button.rc{border-radius:var(--r-md)!important}
+html body .moreF{border:0!important;background:var(--fill)!important}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 </head>
