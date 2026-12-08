@@ -738,7 +738,33 @@ a.wa .ic{width:24px;height:24px}
 html.night a.wa{background:var(--fill)!important;color:#4ade80}
 html.night .missTag{background:none!important;color:#f5c26b!important}
 html.night .r2 .rn{color:var(--tx)!important}
-/* ===== כרטיס מתקפל ===== */
+/* ===== שורת הזמנה + מסך פרטים ===== */
+.ordList{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:12px}
+.ord{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:68px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ord:last-child{border-bottom:0}.ord:active{background:var(--fill)}.ord.fresh{background:var(--ac-soft)}.ord.dim1{opacity:.7}
+.ord .ot{flex:1;min-width:0}
+.ord .oa{font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.25;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord .oa .frTag{margin-inline-start:8px;vertical-align:middle}
+.ord .os{font-size:var(--fs-sm);color:var(--tx2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord .om{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:3px;font-size:var(--fs-sm);color:var(--mu)}
+.ord .om .oLate,.ord .om .oUn{color:var(--err-tx);font-weight:var(--fw-2)}.ord .om .oDue{color:var(--ac-tx);font-weight:var(--fw-2)}
+.ord .om .oSt{font-weight:var(--fw-2);color:var(--tx2)}.ord .om .oSt-done{color:var(--ok-tx)}.ord .om .oSt-no{color:var(--err-tx)}
+.ord .ch{flex:none;color:var(--mu)}
+.ordGo{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--ac-fill);color:var(--on-fill);cursor:pointer;padding:0}
+.ordGo.grn{background:var(--ok-fill)}.ordGo.pay{background:var(--ac-soft);color:var(--ac-tx)}.ordGo .ic{width:22px;height:22px}
+.dtl .dMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.dtl .dBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.dtl .dBtns:has(> :only-child){grid-template-columns:1fr}
+.dBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;border-radius:var(--r-md);background:var(--fill);color:var(--tx);text-decoration:none;font-size:var(--fs-sm);font-weight:var(--fw-2)}
+.dBtn .ic{width:22px;height:22px}
+.dCall{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;margin-bottom:10px;border-radius:var(--r-md);background:var(--fill);color:var(--tx);text-decoration:none;font-size:var(--fs-xl);font-weight:var(--fw-3)}
+.dCall .ic{width:22px;height:22px}
+.dCollect{padding:10px 12px;margin-bottom:10px;border-radius:var(--r-md);background:var(--ac-soft);color:var(--ac-tx);font-weight:var(--fw-3);text-align:center}
+.dtl button.act.dAct{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%!important;min-height:var(--h-xl)!important;margin:6px 0 10px!important;font-size:var(--fs-lg)!important}
+.dtl .dFoot{margin:6px 0 2px;font-size:var(--fs-sm);color:var(--mu)}
+.dtl .moreAct{margin-top:6px}
+
+/* ===== כרטיס מתקפל (ישן, לא בשימוש) ===== */
 .oc .cdet{display:none}
 .oc.open .cdet{display:block;animation:cdIn .18s ease-out}
 @keyframes cdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -1143,6 +1169,7 @@ function fillCustomers() {
 
 let filtOpen = false;
 function render() {
+  showSt = tab !== "open" || !!$("q").value.trim();
   // נמסר אבל לא שולמה – נשארת בפתוחות עד שמסמנים "שולם"
   const closed = o => CLOSED.indexOf(o.status) !== -1 && !(o.status === "נמסר" && !o.paid);
   const cust = $("custFilter").value;
@@ -1208,9 +1235,9 @@ function render() {
     $("list").replaceChildren(el("div", { className: "empty", textContent: q ? `לא נמצאו הזמנות עבור "${q}"` : tab === "open" ? "אין הזמנות פתוחות" : "אין הזמנות שנסגרו בטווח הזה" }));
     return;
   }
-  if (tab !== "open" || q) { $("list").replaceChildren(...shown.map(card)); return; }
+  if (tab !== "open" || q) { $("list").replaceChildren(ordList(shown)); return; }
   if (stSel && !shown.some(o => o.status === stSel)) stSel = "";
-  if (stSel) { $("list").replaceChildren(...shown.filter(o => o.status === stSel).sort((a, b) => (a.time || "").localeCompare(b.time || "")).map(card)); return; }
+  if (stSel) { $("list").replaceChildren(ordList(shown.filter(o => o.status === stSel).sort((a, b) => (a.time || "").localeCompare(b.time || "")))); return; }
   // פתוחות: קודם מה שצריך לטפל בו עכשיו (חדשות + שעה שעברה), אחר כך בדרך, ואז שאושרו
   const late = o => { const t = parseEta(o.eta).time, dl = deadlineOf(o); return (o.status === "אושרה" || o.status === "נאסף") && ((t && etaMin(t) <= 0) || (dl && dl.d < Date.now())); };
   const groups = [["צריך לטפל עכשיו", o => o.status === "חדשה" || late(o)], ["בדרך", o => o.status === "נאסף"], ["אושרו · לאיסוף", o => o.status === "אושרה"], ["", () => true]];   // "נמסר ולא שולם" מוצגים רק בלחיצה על "לתשלום"
@@ -1221,11 +1248,12 @@ function render() {
     if (!g.length) return;
     g.forEach(o => used.add(o));
     if (title) out.push(el("div", { className: "grpH", textContent: title }));
-    out.push(...g.map(card));
+    out.push(ordList(g));
   });
   $("list").replaceChildren(...out);
 }
 
+const renderList = render; render = function () { renderList(); refreshDetail(); };
 const NEXT = { "חדשה": ["אושרה", "thumbs-up", "קיבלתי", ""], "אושרה": ["נאסף", "truck", "נאסף", ""], "נאסף": ["נמסר", "package-check", "נמסר", "grn"] };
 const PREV = { "נמסר": "נאסף", "נאסף": "אושרה", "אושרה": "חדשה", "לא פנוי": "חדשה", "בוטלה": "חדשה" };
 const priceTxt = o => o.price === "" || o.price == null ? "" : isNaN(o.price) ? String(o.price) : "₪" + o.price;
@@ -1238,7 +1266,7 @@ let seenNos = null, stSel = "";   // stSel: סינון לפי סטטוס מהש�
    // כרטיסי הזמנה פתוחים (נשמר בין רענונים)
 const COLLECT_RE = /\s*·\s*(לגבות ₪[\d.]+|שולם ללקוח)\s*$/;
 const payBase = v => String(v || "").replace(/\s*\(מראש\)/, "").replace(COLLECT_RE, "");
-function card(o) {
+function orderParts(o) {
   const [bt, bc] = BADGES[o.status] || BADGES["חדשה"];
   const [area, street] = splitAddr(o.address);
   const d = orderTime(o), today = d && d.toDateString() === new Date().toDateString();
@@ -1259,9 +1287,8 @@ function card(o) {
     el("span", { className: "pyi" }, payTxt, el("b", { textContent: " · לא שולם" })),
     el("button", { type: "button", className: "pyBtn", onclick: payClick, textContent: "סמן כשולם" })) : null;
   const nx = NEXT[o.status];
-  const act = nx ? el("button", { type: "button", className: "act " + nx[3],
-    onclick: e => nx[0] === "נאסף" ? openEta(o) : nx[0] === "אושרה" ? openPick(o) : update(o, nx[0], e.currentTarget) }, ico(nx[1], "s"), nx[2])
-    : null;
+  const doAct = e => nx[0] === "נאסף" ? openEta(o) : nx[0] === "אושרה" ? openPick(o) : update(o, nx[0], e.currentTarget);
+  const act = nx ? el("button", { type: "button", className: "act " + nx[3], onclick: doAct }, ico(nx[1], "s"), nx[2]) : null;
   // בדרך: זמן הגעה משוער + "עוד 5 דק'"; כשהשעה מגיעה – עוד 5 / 10 / 15 / 20
   const et = parseEta(o.eta);
   const late = o.status === "נאסף" && et.time && etaMin(et.time) <= 0;
@@ -1284,60 +1311,83 @@ function card(o) {
       el("span", { textContent: et.time ? `מגיע ב-${et.time}` + etaLeft(et.time) : "בלי זמן הגעה · להוספה" })),
     et.near ? el("b", { className: "nearTag" }, ico("map-pin", "s"), "ממש קרוב") : nearBtn);
   if (o.status === "חדשה" && act) act.title = "הלקוח יראה שאישרת";
-  // בלי עיגולים ובלי ⋯: כתובת וטלפון הם קישורים (כתום), ולחיצה על שאר הכרטיס פותחת את הפרטים
-  const fmtPhone = p => { const d = String(p).replace(/\D/g, ""); return /^0\d{9}$/.test(d) ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : String(p); };
-  const lnk = (href, t, l) => aria(el("a", { className: "lk", href, target: href.startsWith("http") ? "_blank" : "", textContent: t }), l);
-  // כרטיס מתקפל: סגור = מינימום (שם, כתובת, תשלום/אזהרה, פעולה); פתוח = טלפון, הערות, תשלום, עוד פעולות.
-  // מה שפתוח נשמר ב-openCards כדי שהרענון כל 10 שניות לא יסגור כרטיס שקוראים.
-  const key = String(o.no), pyAct = !!delivUnpaid, mt = missText(o);
-  let sec;
-  const flip = () => {
-    const on = !sec.classList.contains("open");
-    freshNos.delete(key); sec.classList.remove("fresh"); const ft = sec.querySelector(".frTag"); if (ft) ft.remove();
-    sec.classList.toggle("open", on); on ? openCards.add(key) : openCards.delete(key);
-    tg.setAttribute("aria-expanded", on ? "true" : "false"); tg.setAttribute("aria-label", on ? "הסתרת פרטים" : "פרטים נוספים");
-    const w = tg.querySelector("span"); if (w) w.textContent = on ? "פחות" : "פרטים";
-  };
-  const tg = el("button", { type: "button", className: "tg" + (!act && !pyAct ? " wide" : ""), onclick: flip },
-    ico("chevron-down", "s dn"), ico("chevron-up", "s up"), !act && !pyAct ? el("span", { textContent: "פרטים" }) : null);
-  tg.setAttribute("aria-expanded", "false"); tg.setAttribute("aria-label", "פרטים נוספים"); tg.setAttribute("aria-controls", "cd-" + key);
-  const wa = waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null;
-  const amt = priceTxt(o);
-  const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pdi" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
-  const colTag = colM && !off ? el("span", { className: "colTag" + (/לגבות/.test(colM[1]) ? " colDue" : "") , textContent: colM[1] === "שולם ללקוח" ? "הלקוח שילם" : colM[1] }) : null;
-  const inf = payInf || mt || colTag ? el("div", { className: "inf" }, colTag, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
-  sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : "") + (freshNos.has(key) ? " fresh" : ""),
-    onclick: e => { if (!e.target.closest("a,button,input,select,textarea")) flip(); } },
-    el("div", { className: "r1" },
-      el("span", { className: "cust", textContent: o.customer || "לקוח" }),
-      el("span", { className: "ui-status " + bc, textContent: bt }),
-      freshNos.has(key) ? el("span", { className: "frTag", textContent: "חדש" }) : null,
-      dueStrip(o),
-      el("span", { className: "tm", textContent: today ? o.time : `${(o.date || "").slice(0, 5)} ${o.time || ""}` })),
-    el("div", { className: "r2" },
-      el("div", { className: "dst" },
-        o.recipient ? el("div", { className: "rn", textContent: o.recipient }) : null,
-        el("div", { className: "ad" }, el("span", { textContent: area || "—" }),
-          street ? [el("span", { className: "sep", textContent: "·" }), (() => { const a = lnk(waze(navAddr(o)), street, "ניווט בווייז"); a.append(ico("navigation", "xs")); return a; })()] : null),
-        inf)),
-    pickLine, etaLine,
-    el("div", { className: "cdet", id: "cd-" + key },
-      o.phone ? el("div", { className: "ph" }, lnk("tel:" + o.phone, fmtPhone(o.phone), "חיוג למקבל"),
-        el("span", { className: "phBtns" },
-          aria(el("a", { className: "call", href: "tel:" + o.phone }, ico("phone")), "חיוג למקבל"),
-          waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null)) : null,
-      mt ? missTag(o) : null,
-      colTag ? el("div", { className: "colRow" }, colTag.cloneNode(true)) : null,
-      o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta" }, handoffOf(o)) : null,
-      noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
-      rcptRow(o),
-      pyAct ? null : (pyRow || py),
-      el("button", { type: "button", className: "moreAct", onclick: () => openOrder(o) }, el("span", { textContent: "עריכה ופעולות נוספות" }), ico("chevron-left", "s"))),
-    el("div", { className: "r3" }, pyAct ? py : null, act, wa, tg));
-  const isOn = sec.classList.contains("open");
-  tg.setAttribute("aria-expanded", isOn ? "true" : "false"); tg.setAttribute("aria-label", isOn ? "הסתרת פרטים" : "פרטים נוספים");
-  const wl = tg.querySelector("span"); if (wl) wl.textContent = isOn ? "פחות" : "פרטים";
-  return sec;
+  return { bt, bc, area, street, d, today, prepay, off, colM, payTxt, delivUnpaid, py, payClick, pyRow, nx, doAct, act, et, late, pk, pickLine, etaLine };
+}
+
+const fmtPhone = p => { const d = String(p).replace(/\D/g, ""); return /^0\d{9}$/.test(d) ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : String(p); };
+let showSt = false;   // רשימה מעורבת (היסטוריה / חיפוש): בכל שורה גם הסטטוס
+const ordList = arr => el("div", { className: "ordList" }, ...arr.map(card));
+
+// שורת הזמנה: כתובת בגדול · שם ועיר · מועד/תשלום. לחיצה על השורה פותחת מסך פרטים; העיגול = הפעולה הבאה.
+function card(o) {
+  const P = orderParts(o), key = String(o.no), off = P.off;
+  const main = P.street || P.area || "—", sub = [o.recipient, P.street ? P.area : ""].filter(Boolean).join(" · ");
+  const amt = priceTxt(o), bits = [];
+  const add = (txt, cls) => { if (txt) bits.push(el("span", { className: cls || "", textContent: txt })); };
+  if (showSt) add(P.bt, "oSt oSt-" + P.bc);
+  if (o.status === "חדשה" || o.status === "אושרה") add(o.customer);
+  const ds = dueStrip(o); if (ds) bits.push(ds);
+  if (o.status === "נאסף" && P.et.time) { const l = etaMin(P.et.time) <= 0; add(`הגעה ${P.et.time}` + (l ? " · עבר" : ""), l ? "oLate" : ""); }
+  else if (o.status === "אושרה" && P.pk) { const l = etaMin(P.pk) <= 0; add(`איסוף ${P.pk}` + (l ? " · עבר" : ""), l ? "oLate" : ""); }
+  else if (o.status === "נמסר" || off) add(P.today ? o.time : `${(o.date || "").slice(0, 5)} ${o.time || ""}`.trim());
+  if (!off) {
+    if (P.colM) add(P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1], /לגבות/.test(P.colM[1]) ? "oDue" : "");
+    else if (o.paid) { if (o.status === "נמסר") add("שולם"); }
+    else add(P.prepay ? "מראש" : (amt ? amt + " · " : "") + "לא שולם", P.prepay ? "" : "oUn");
+  }
+  const go = P.nx ? aria(el("button", { type: "button", className: "ordGo " + (P.nx[3] || ""), onclick: P.doAct }, ico(P.nx[1])), P.nx[2])
+    : P.delivUnpaid ? aria(el("button", { type: "button", className: "ordGo pay", onclick: P.payClick }, ico("check")), "סמן כשולם") : null;
+  const row = el("div", { className: "ord s-" + P.bc + (freshNos.has(key) ? " fresh" : "") + (off ? " dim1" : ""), role: "button", tabIndex: 0,
+    onclick: e => { if (e.target.closest("button,a")) return; freshNos.delete(key); openDetail(o); },
+    onkeydown: e => { if (e.key === "Enter" && !e.target.closest("button,a")) { freshNos.delete(key); openDetail(o); } } },
+    go,
+    el("div", { className: "ot" },
+      el("div", { className: "oa" }, main, freshNos.has(key) ? el("span", { className: "frTag", textContent: "חדש" }) : null),
+      sub ? el("div", { className: "os", textContent: sub }) : null,
+      bits.length ? el("div", { className: "om" }, ...bits) : null),
+    ico("chevron-left", "s ch"));
+  row.setAttribute("aria-label", [main, sub].filter(Boolean).join(", "));
+  return row;
+}
+
+// מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
+function openDetail(o) {
+  const P = orderParts(o), off = P.off, mt = missText(o), amt = priceTxt(o);
+  const main = P.street || P.area || "—", sub = [o.recipient, P.street ? P.area : ""].filter(Boolean).join(" · ");
+  const ds = dueStrip(o), wa = waMob(o) && !off ? waMob(o) : "";
+  const btn = (href, icon, t) => el("a", { className: "dBtn", href, target: "_blank", rel: "noopener" }, ico(icon), el("span", { textContent: t }));
+  const nav = o.address ? btn(waze(navAddr(o)), "navigation", "ווייז") : null, wab = wa ? btn(wa, "whatsapp", "ווצאפ") : null;
+  const collect = P.colM && !off ? el("div", { className: "dCollect" }, P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1]) : null;
+  const root = el("div", { className: "dtl" },
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: sub }), el("h2", { textContent: main })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    ds || o.status ? el("div", { className: "dMeta" }, el("span", { className: "ui-status " + P.bc, textContent: P.bt }), ds) : null,
+    nav || wab ? el("div", { className: "dBtns" }, nav, wab) : null,
+    o.phone ? el("a", { className: "dCall", href: "tel:" + o.phone }, ico("phone"), el("span", { textContent: fmtPhone(o.phone) })) : null,
+    collect, mt ? missTag(o) : null,
+    noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
+    o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
+    P.act ? (P.act.classList.add("dAct"), P.act) : null,
+    P.pickLine, P.etaLine,
+    el("div", { className: "dFoot" },
+      el("span", { className: "dCust", textContent: [o.customer, o.pickup && /^(חדשה|אושרה)$/.test(o.status) ? "איסוף: " + noMiss(o.pickup) : ""].filter(Boolean).join(" · ") })),
+    off ? el("div", { className: "meta", textContent: P.payTxt }) : P.colM ? null : (P.delivUnpaid ? P.py : (P.pyRow || P.py)),
+    rcptRow(o),
+    el("button", { type: "button", className: "moreAct", onclick: () => openOrder(o) }, el("span", { textContent: "עוד – עריכה ופעולות" }), ico("chevron-left", "s")));
+  root.dataset.no = String(o.no);
+  root.dataset.sig = detailSig(o);
+  $("oBody").replaceChildren(root);
+  document.body.classList.add("sheetOpen");
+}
+const detailSig = o => JSON.stringify([o.status, o.eta, o.paid, o.notes, o.address, o.phone, o.pay, o.price, o.steps, o.recipient, o.pickup]);
+// הפרטים נשארים פתוחים בזמן שהרשימה מתרעננת: אם ההזמנה השתנתה – מציירים מחדש; אם נעלמה – סוגרים
+function refreshDetail() {
+  const d = $("oBody").querySelector(".dtl");
+  if (!d || !document.body.classList.contains("sheetOpen")) return;
+  const o = orders.find(x => String(x.no) === d.dataset.no);
+  if (!o) { closeOrder(); return; }
+  if (detailSig(o) === d.dataset.sig) return;
+  const top = $("oSheet").scrollTop; openDetail(o); $("oSheet").scrollTop = top;
 }
 
 /* ---------- סיכום היום (נפתח משורת המספרים) ---------- */
@@ -1974,7 +2024,7 @@ $("qClear").onclick = () => { $("q").value = ""; render(); setSearch(false); };
 $("tabOpen").onclick = () => { tab = "open"; $("tabOpen").classList.add("on"); $("tabDone").classList.remove("on"); render(); };
 $("tabDone").onclick = () => { if (tab !== "done") filtOpen = true; tab = "done"; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); };
 // רענון אוטומטי כל 10 שניות (רק כשהמסך פתוח ומוצג, ולא כשבקשה קודמת עוד לא חזרה)
-setInterval(() => { if (key && !document.hidden && view === "orders" && !document.body.classList.contains("sheetOpen") && Date.now() - lastLoad > 9000) load(); }, 10000);
+setInterval(() => { if (key && !document.hidden && view === "orders" && (!document.body.classList.contains("sheetOpen") || $("oBody").querySelector(".dtl")) && Date.now() - lastLoad > 9000) load(); }, 10000);
 // חוזרים לדף (מאפליקציה אחרת / מסך נעול) – מרעננים מיד
 const loadIfStale = () => { if (key && !document.hidden && view === "orders" && Date.now() - lastLoad > 5000) load(); };
 document.addEventListener("visibilitychange", loadIfStale);
