@@ -770,8 +770,8 @@ html.night .r2 .rn{color:var(--tx)!important}
 .ord .om .oLate,.ord .om .oUn{color:var(--err-tx);font-weight:var(--fw-2)}.ord .om .oDue{color:var(--ac-tx);font-weight:var(--fw-2)}
 .ord .om .oSt{font-weight:var(--fw-2);color:var(--tx2)}.ord .om .oSt-done{color:var(--ok-tx)}.ord .om .oSt-no{color:var(--err-tx)}
 .ord .ch{flex:none;color:var(--mu)}
-.ordGo{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--ac-fill);color:var(--on-fill);cursor:pointer;padding:0}
-.ordGo.grn{background:var(--ok-fill)}.ordGo.pay{background:var(--ac-soft);color:var(--ac-tx)}.ordGo .ic{width:22px;height:22px}
+.ordGo{flex:none;width:64px;height:58px;border-radius:50%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:var(--fs-xs);font-weight:var(--fw-3);line-height:1;background:var(--ac-fill);color:var(--on-fill);cursor:pointer;padding:0}
+.ordGo.grn{background:var(--ok-fill)}.ordGo.pay{background:var(--ac-soft);color:var(--ac-tx)}.ordGo .ic{width:22px;height:22px}.ordGo span{white-space:nowrap}
 .dtl .dMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .dtl .dBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .dtl .dBtns:has(> :only-child){grid-template-columns:1fr}
@@ -1413,8 +1413,8 @@ function card(o) {
     else if (o.paid) { if (o.status === "נמסר") add("שולם"); }
     else add(P.prepay ? "מראש" : (amt ? amt + " · " : "") + "לא שולם", P.prepay ? "" : "oUn");
   }
-  const go = P.nx ? aria(el("button", { type: "button", className: "ordGo " + (P.nx[3] || ""), onclick: P.doAct }, ico(P.nx[1])), P.nx[2])
-    : P.delivUnpaid ? aria(el("button", { type: "button", className: "ordGo pay", onclick: P.payClick }, ico("check")), "סמן כשולם") : null;
+  const go = P.nx ? aria(el("button", { type: "button", className: "ordGo " + (P.nx[3] || ""), onclick: P.doAct }, ico(P.nx[1]), el("span", { textContent: P.nx[2] })), P.nx[2])
+    : P.delivUnpaid ? aria(el("button", { type: "button", className: "ordGo pay", onclick: P.payClick }, ico("check"), el("span", { textContent: "שולם" })), "סמן כשולם") : null;
   const row = el("div", { className: "ord s-" + P.bc + (freshNos.has(key) ? " fresh" : "") + (off ? " dim1" : ""), role: "button", tabIndex: 0,
     onclick: e => { if (e.target.closest("button,a")) return; freshNos.delete(key); openDetail(o); },
     onkeydown: e => { if (e.key === "Enter" && !e.target.closest("button,a")) { freshNos.delete(key); openDetail(o); } } },
