@@ -1621,7 +1621,7 @@ if (PICKS) {
   $("appTitle").content = short;
   const abs = p => new URL(p, location.href).href;
   let i180 = abs("icon-180.png"), i192 = abs("icon-192.png"), i512 = abs("icon-512.png");
-  const em = CUSTOMER && /^(\p{Extended_Pictographic}\uFE0F?)/u.exec(CUSTOMER.title || "");
+  const em = CUSTOMER && /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}\uFE0F?)*)/u.exec(CUSTOMER.title || CUSTOMER.name || "");   // האימוג'י הראשון בכותרת (גם באמצע / אחרי רווח)
   if (em) {
     const draw = size => {
       const c = document.createElement("canvas"); c.width = c.height = size;
