@@ -1729,8 +1729,8 @@ function setPaid(o, paid, btn) {
     .catch(() => { undo(); alert("העדכון לא נשלח – בדוק חיבור ונסה שוב"); });
 }
 
-// "איך נמסר?" – נמסר ליד (ברירת מחדל, בלי הערה) / הושאר ליד הדלת / נמסר לשכן / הערה אחרת
-const HANDOFFS = [["נמסר ליד", ""], ["הושאר ליד הדלת", "הושאר ליד הדלת"], ["נמסר לשכן / אדם אחר", "נמסר לשכן / אדם אחר"]];
+// "איך נמסר?" – נמסר ביד ללקוח (ברירת מחדל, בלי הערה) / נמסר לשכן / הושאר ליד הדלת / טקסט חופשי
+const HANDOFFS = [["נמסר ביד ללקוח", ""], ["נמסר לשכן", "נמסר לשכן"], ["הושאר ליד הדלת", "הושאר ליד הדלת"]];
 const handoffOf = o => { const m = /(?:^|\|)מסירה ([^|]*)/.exec(o.steps || ""); return m ? m[1] : ""; };
 function openHandoff(o) {
   let pick = "", other = false;
@@ -1747,7 +1747,7 @@ function openHandoff(o) {
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `#${o.no}` }), el("h2", { textContent: "איך נמסר?" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ...HANDOFFS.map(([t, v]) => opt(v, t, () => { other = false; pick = v; box.hidden = true; mark(); })),
-    opt("other", "הערה אחרת…", () => { other = true; box.hidden = false; mark(); inp.focus(); }),
+    opt("other", "טקסט חופשי…", () => { other = true; box.hidden = false; mark(); inp.focus(); }),
     box, el("div", { style: "height:12px" }), go);
   mark();
   document.body.classList.add("sheetOpen");
