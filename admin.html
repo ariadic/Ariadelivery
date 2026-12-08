@@ -902,6 +902,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
     <div class="tabs" id="custTabs" style="display:none"><button type="button" data-v="active">פעילים</button><button type="button" data-v="inactive">לא פעילים</button><button type="button" data-v="all">הכול</button></div>
     <button type="button" class="addBtn" id="custNew"><svg class="ic s"><use href="#i-plus"/></svg><span>לקוח חדש</span></button>
     <a class="sheetLink" id="sheetLink" target="_blank" rel="noopener" style="display:none"><svg class="ic s"><use href="#i-file-text"/></svg><span>עריכת מחירים בטבלה בגוגל</span></a>
+    <div class="qbox" id="custQbox"><svg class="ic s"><use href="#i-search"/></svg><input id="cq" type="search" placeholder="חיפוש לקוח: שם, טלפון, קוד" autocomplete="off"><button type="button" id="cqClear" aria-label="ניקוי" hidden>✕</button></div>
     <div id="custList"></div>
     <section class="card" id="seedBox" style="display:none">
       <h2 style="margin-top:0">עוד אין לקוחות בטבלה</h2>
@@ -2006,13 +2007,20 @@ function renderCustomers() {
     if (b.dataset.v === "active") b.textContent = `פעילים (${all.length - nOff})`;
     if (b.dataset.v === "inactive") b.textContent = `לא פעילים (${nOff})`;
   });
-  const list = all.filter(c => custView === "all" || (custView === "inactive") === !!c.inactive).sort((a, b) => a.name.localeCompare(b.name, "he"));
+  const cq = ($("cq").value || "").trim().toLowerCase(), cqd = cq.replace(/\D/g, "");
+  $("cqClear").hidden = !cq;
+  const hit = c => !cq || [c.name, c.title, c.code].some(x => String(x || "").toLowerCase().includes(cq)) || (cqd.length >= 3 && String(c.phone || "").replace(/\D/g, "").includes(cqd));
+  const list = all.filter(c => hit(c) && (cq || custView === "all" || (custView === "inactive") === !!c.inactive)).sort((a, b) => a.name.localeCompare(b.name, "he"));
   const def = customers.find(c => c.code === DEFAULT_CODE);
   $("seedBox").style.display = customers.length ? "none" : "block";
   const cards = list.map(c => custCard(c));
-  cards.push(custCard(def || { code: DEFAULT_CODE, prices: [] }));
+  if (!cq) cards.push(custCard(def || { code: DEFAULT_CODE, prices: [] }));
+  if (!cards.length) cards.push(el("p", { className: "meta", style: "text-align:center;padding:18px 0", textContent: "לא נמצא לקוח כזה" }));
   $("custList").replaceChildren(...cards);
 }
+
+$("cq").addEventListener("input", renderCustomers);
+$("cqClear").onclick = () => { $("cq").value = ""; renderCustomers(); $("cq").focus(); };
 
 function custCard(c) {
   const isDef = c.code === DEFAULT_CODE;
