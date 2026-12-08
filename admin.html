@@ -804,7 +804,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 #availBox.off{margin:0 0 14px!important}
 .hbtns .hT.on{background:var(--ok-fill)!important;color:#fff!important;border-color:transparent!important}
 .colTag{display:inline-flex;align-items:center;border-radius:var(--r-pill);padding:2px 10px;font-size:var(--fs-sm);font-weight:var(--fw-3);background:var(--fill);color:var(--tx2)}
-.colTag.due{background:var(--ac-fill);color:#fff}
+.colTag.colDue{background:var(--ac-fill);color:#fff}
 .colRow{margin:6px 0}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
@@ -1282,7 +1282,7 @@ function card(o) {
   const wa = waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null;
   const amt = priceTxt(o);
   const payInf = off || pyAct || (!amt && o.paid) ? null : el("span", { className: "pdi" + (o.paid ? " ok" : "") }, el("i"), (amt ? amt + " · " : "") + (o.paid ? "שולם" : prepay ? "מראש" : "לא שולם"));
-  const colTag = colM && !off ? el("span", { className: "colTag" + (/לגבות/.test(colM[1]) ? " due" : "") , textContent: colM[1] === "שולם ללקוח" ? "הלקוח שילם" : colM[1] }) : null;
+  const colTag = colM && !off ? el("span", { className: "colTag" + (/לגבות/.test(colM[1]) ? " colDue" : "") , textContent: colM[1] === "שולם ללקוח" ? "הלקוח שילם" : colM[1] }) : null;
   const inf = payInf || mt || colTag ? el("div", { className: "inf" }, colTag, payInf, mt ? el("span", { className: "w" }, ico("alert", "xs"), mt) : null) : null;
   sec = el("section", { className: "card oc tapc s-" + bc + (off ? " dim1" : "") + (openCards.has(key) ? " open" : "") + (freshNos.has(key) ? " fresh" : ""),
     onclick: e => { if (!e.target.closest("a,button,input,select,textarea")) flip(); } },
