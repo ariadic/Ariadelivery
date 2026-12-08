@@ -261,7 +261,9 @@ button.more{width:40px;height:var(--h-sm);border-radius:var(--r-sm);background:v
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:88vh;overflow-y:auto;background:#fff;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:10px var(--gutter) calc(14px + env(safe-area-inset-bottom));z-index:51;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s;box-shadow:0 -10px 40px #0003}
 body.sheetOpen .dim{opacity:1;pointer-events:auto}
 body.sheetOpen .sheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
-body.sheetOpen{overflow:hidden}
+/* בלי overflow:hidden על הגוף: באייפון זה גורם לדף לקפוץ בפתיחה ובסגירה של החלונית. את הגלילה ברקע חוסמים בלי לשנות את הדף */
+.dim{touch-action:none}
+.sheet{overscroll-behavior:contain}
 .grab{width:40px;height:5px;border-radius:var(--r-sm);background:#d4d4d8;margin:0 auto 12px}
 .shh{display:flex;align-items:flex-start;gap:10px}
 .shh>div{flex:1;min-width:0}
@@ -2373,23 +2375,6 @@ load();
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(fix, 60));
 })();
 
-// חלונית מלמטה שנחתכת (iOS, בעיקר אחרי חזרה מווייז): אם תחתית החלונית יורדת מתחת לחלק הנראה במסך – מרימים אותה בדיוק בהפרש.
-(function () {
-  const sh = document.getElementById("oSheet"), vv = window.visualViewport;
-  if (!sh || !vv) return;
-  let lift = 0;
-  const place = () => {
-    if (!document.body.classList.contains("sheetOpen")) { lift = 0; sh.style.bottom = ""; return; }
-    const cur = parseFloat(sh.style.bottom) || 0;
-    const r = sh.getBoundingClientRect();
-    const diff = r.bottom - (vv.offsetTop + vv.height);   // כמה פיקסלים החלונית "בורחת" מתחת למסך
-    if (Math.abs(diff) > 1) { lift = Math.max(0, cur + diff); sh.style.bottom = lift + "px"; }
-  };
-  const soon = () => { place(); setTimeout(place, 380); setTimeout(place, 900); };
-  new MutationObserver(soon).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  vv.addEventListener("resize", () => setTimeout(place, 60));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) soon(); });
-})();
 </script>
 </body>
 </html>
