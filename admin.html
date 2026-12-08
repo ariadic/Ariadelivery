@@ -908,7 +908,6 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
       <input type="hidden" id="availMsg">
       <button type="button" id="availMsgBox" style="display:none"><svg class="ic s"><use href="#i-message-square-text"/></svg><span id="availPrev"></span><svg class="ic s chev"><use href="#i-chevron-left"/></svg></button>
     </section>
-    <div class="kpi" id="kpi" role="button" tabindex="0" aria-label="סיכום היום"></div>
     <div class="srow"><div class="qbox"><svg class="ic s"><use href="#i-search"/></svg><input id="q" type="search" placeholder="חיפוש: שם, טלפון, כתובת, מס' הזמנה" autocomplete="off"><button type="button" id="qClear" aria-label="ניקוי">✕</button></div><button type="button" class="ib fbtn" id="filtBtn" aria-label="סינון"><svg class="ic s"><use href="#i-sliders"/></svg></button></div>
     <div class="filters" id="filters">
       <select id="custFilter" aria-label="סינון לפי לקוח"><option value="">לקוח</option></select>
@@ -1212,13 +1211,6 @@ function render() {
   // הכפתור פותח וסוגר את שורת המסננים תמיד. שחור = יש מסנן פעיל (גם כשהשורה סגורה)
   $("filtBtn").setAttribute("aria-expanded", filtOpen ? "true" : "false");
   $("filters").style.display = filtOpen ? "" : "none";
-  // מספרים למעלה: פתוחות · לא שולם · היום (בלי "לא פנוי")
-  const sumP = a => a.reduce((t, o) => t + (isNaN(o.price) || o.price === "" ? 0 : Number(o.price)), 0);
-  const valid = mine.filter(o => !VOID(o.status));
-  const isToday = o => { const d = orderTime(o); return d && d.toDateString() === new Date().toDateString(); };
-  const tile = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
-  $("kpi").replaceChildren(tile("₪" + sumP(valid.filter(isToday)), "היום"),
-    tile("₪" + sumP(valid.filter(o => !o.paid)), "לא שולם", "or"));   // היום בימין, לא שולם בשמאל
   // טווח הזמן חל על הזמנות שנסגרו; פתוחות מוצגות תמיד
   $("rangeFilter").style.display = tab === "done" ? "" : "none";
   { const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"], ["לתשלום", "נמסר"]], isOpen = tab === "open";
@@ -1458,30 +1450,6 @@ function refreshDetail() {
   if (detailSig(o) === d.dataset.sig) return;
   const top = $("oSheet").scrollTop; openDetail(o); $("oSheet").scrollTop = top;
 }
-
-/* ---------- סיכום היום (נפתח משורת המספרים) ---------- */
-function openSummary() {
-  const now = new Date(), same = o => { const d = orderTime(o); return d && d.toDateString() === now.toDateString(); };
-  const today = orders.filter(same), ok = today.filter(o => !VOID(o.status));
-  const num = o => (isNaN(o.price) || o.price === "" ? 0 : Number(o.price));
-  const sum = a => a.reduce((t, o) => t + num(o), 0);
-  const group = (key) => { const m = {}; ok.forEach(o => { const k = key(o) || "אחר"; (m[k] = m[k] || []).push(o); }); return Object.entries(m).sort((a, b) => sum(b[1]) - sum(a[1])); };
-  const big = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
-  const row = (name, list) => el("div", { className: "sumR" }, el("span", {}, name + " ", el("small", { textContent: "· " + (list.length === 1 ? "משלוח 1" : list.length + " משלוחים") })), el("b", { textContent: "₪" + sum(list) }));
-  const off = today.length - ok.length, wait = ok.filter(o => o.status !== "נמסר").length;
-  $("oBody").replaceChildren(
-    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" }) }), el("h2", { textContent: "סיכום היום" })),
-      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    ...(ok.length ? [
-      el("div", { className: "sumBig" }, big(ok.filter(o => o.status === "נמסר").length, "נמסרו"), big("₪" + sum(ok), "הכנסות"), big("₪" + sum(ok.filter(o => !o.paid)), "לא שולם היום", "or")),
-      el("div", { className: "sumH", textContent: "לפי תשלום" }), ...group(o => payBase(o.pay).trim()).map(([k, l]) => row(k, l)),
-      el("div", { className: "sumH", textContent: "לפי לקוח" }), ...group(o => o.customer).map(([k, l]) => row(k, l))
-    ] : [el("p", { className: "sumNote", textContent: "עוד אין משלוחים היום" })]),
-    ...(wait || off ? [el("p", { className: "sumNote", textContent: [wait ? wait + " עדיין בדרך" : "", off ? off + " לא נמסרו (לא פנוי או בוטלה)" : ""].filter(Boolean).join(" · ") })] : []));
-  document.body.classList.add("sheetOpen");
-}
-$("kpi").addEventListener("click", openSummary);
-$("kpi").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSummary(); } });
 
 /* ---------- חלונית פעולות להזמנה (⋯) ---------- */
 function closeOrder() { document.body.classList.remove("sheetOpen"); }
