@@ -1,6 +1,6 @@
 {
-  "name": "ארי משלוחים – ניהול",
-  "short_name": "ניהול ארי",
+  "name": "Ari Delivery",
+  "short_name": "Ari Delivery",
   "start_url": "admin.html",
   "scope": "./",
   "display": "standalone",
