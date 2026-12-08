@@ -1190,8 +1190,8 @@ function render() {
   const valid = mine.filter(o => !VOID(o.status));
   const isToday = o => { const d = orderTime(o); return d && d.toDateString() === new Date().toDateString(); };
   const tile = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
-  $("kpi").replaceChildren(tile("₪" + sumP(valid.filter(o => !o.paid)), "לא שולם", "or"),
-    tile("₪" + sumP(valid.filter(isToday)), "היום"));
+  $("kpi").replaceChildren(tile("₪" + sumP(valid.filter(isToday)), "היום"),
+    tile("₪" + sumP(valid.filter(o => !o.paid)), "לא שולם", "or"));   // היום בימין, לא שולם בשמאל
   // טווח הזמן חל על הזמנות שנסגרו; פתוחות מוצגות תמיד
   $("rangeFilter").style.display = tab === "done" ? "" : "none";
   { const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"], ["לתשלום", "נמסר"]], isOpen = tab === "open";
