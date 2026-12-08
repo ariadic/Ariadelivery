@@ -738,6 +738,26 @@ a.wa .ic{width:24px;height:24px}
 html.night a.wa{background:var(--fill)!important;color:#4ade80}
 html.night .missTag{background:none!important;color:#f5c26b!important}
 html.night .r2 .rn{color:var(--tx)!important}
+/* ===== הכנסות ===== */
+.mSeg{display:flex;background:var(--fill);border-radius:var(--r-md);padding:3px;margin:0 0 12px}
+.mSeg button{flex:1;border:0;background:none;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);color:var(--mu);padding:8px 0;border-radius:var(--r-sm);cursor:pointer}
+.mSeg button.on{background:var(--card);color:var(--tx);font-weight:var(--fw-3)}
+.mHero{background:var(--fill);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+.mHero small{display:block;color:var(--mu);font-size:var(--fs-sm)}
+.mHero b{display:block;font-size:40px;font-weight:var(--fw-3);line-height:1.15;color:var(--tx);margin:2px 0}
+.mBar{height:10px;border-radius:var(--r-pill);background:var(--err);overflow:hidden;margin:12px 0 6px}.mBar i{display:block;height:100%;background:var(--ok)}
+.mSplit{display:flex;justify-content:space-between;font-size:var(--fs-sm);font-weight:var(--fw-2)}.mSplit .ok{color:var(--ok-tx)}.mSplit .un{color:var(--err-tx)}
+.mCard{background:var(--fill);border-radius:var(--r-lg);padding:14px;margin-bottom:10px}
+.mCard h3{margin:0 0 10px;font-size:var(--fs-sm);font-weight:var(--fw-3);color:var(--mu)}
+.mRow{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 11px;padding:0;border:0;background:none;font:inherit;color:var(--tx);text-align:right}
+.mRow:last-child{margin-bottom:0}button.mRow{cursor:pointer}
+.mRow .nm{flex:1;min-width:0}.mRow .nm span{font-size:var(--fs-md);font-weight:var(--fw-2)}.mRow .nm small{display:block;color:var(--mu);font-size:var(--fs-xs)}
+.mRow .tr{height:6px;border-radius:var(--r-pill);background:var(--card);margin-top:5px;overflow:hidden}.mRow .tr i{display:block;height:100%;background:var(--ac-fill)}
+.mRow b{font-weight:var(--fw-3);white-space:nowrap}
+.mDays{display:flex;align-items:flex-end;gap:4px;height:84px}.mDays div{flex:1;background:var(--ac-fill);border-radius:5px 5px 2px 2px}.mDays div.z{height:3px;background:var(--card)}
+.mLbl{display:flex;gap:4px;margin-top:5px}.mLbl span{flex:1;text-align:center;font-size:10px;color:var(--mu);overflow:visible;white-space:nowrap}
+.mNote{font-size:var(--fs-xs);color:var(--mu);margin:8px 2px 0}
+
 /* ===== שורת הזמנה + מסך פרטים ===== */
 .ordList{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:12px}
 .ord{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:68px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -937,6 +957,12 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
     <button type="button" class="saveBtn" id="addSave"><svg class="ic s"><use href="#i-check"/></svg><span>שמירה בטבלה</span></button>
     <button type="button" class="secondary" id="addCancel">ביטול</button>
   </section>
+  <!-- ===== הכנסות ===== -->
+  <section id="moneyView" style="display:none">
+    <div class="mSeg" id="mSeg" role="group" aria-label="תקופה"><button type="button" data-p="day">היום</button><button type="button" data-p="week">שבוע</button><button type="button" data-p="month">חודש</button><button type="button" data-p="half">חצי שנה</button></div>
+    <div id="mBody"></div>
+    <p class="mNote">הכנסות = מחירי המשלוחים שנמסרו (בלי לא פנוי ובוטלו). אין כאן הוצאות, ולכן זה לא רווח נקי.</p>
+  </section>
   <!-- ===== לקוחות ומחירונים ===== -->
   <section id="custView" style="display:none">
     <div class="note" id="custNote"></div>
@@ -1017,6 +1043,7 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 <nav class="bnav" id="bnav" style="display:none">
   <button type="button" id="navOrders" class="on"><svg class="ic"><use href="#i-inbox"/></svg><span>הזמנות</span><em id="navCount"></em></button>
   <button type="button" class="fab" id="addOpen" aria-label="הוספת הזמנה ידנית"><svg class="ic"><use href="#i-plus"/></svg></button>
+  <button type="button" id="navMoney"><svg class="ic"><use href="#i-banknote"/></svg><span>הכנסות</span></button>
   <button type="button" id="navCust"><svg class="ic"><use href="#i-users"/></svg><span>לקוחות</span></button>
 </nav>
 <div class="dim" id="oDim"></div>
@@ -1041,13 +1068,13 @@ const getKey = () => { try { return localStorage.getItem(KEY_STORE) || ""; } cat
 const setKey = k => { try { k ? localStorage.setItem(KEY_STORE, k) : localStorage.removeItem(KEY_STORE); } catch (e) {} };
 
 let orders = [], tab = "open", key = getKey(), view = "orders";
-const VIEWS = { orders: "app", add: "addBox", customers: "custView", edit: "custEdit" };
+const VIEWS = { orders: "app", add: "addBox", money: "moneyView", customers: "custView", edit: "custEdit" };
 function showView(v) {
   view = v;
   Object.entries(VIEWS).forEach(([k, id]) => { $(id).style.display = k === v ? "block" : "none"; });
   const cv = v === "customers" || v === "edit";
-  $("navCust").classList.toggle("on", cv); $("navOrders").classList.toggle("on", !cv);
-  $("viewTitle").textContent = { orders: "הזמנות", add: "הזמנה ידנית", customers: "לקוחות", edit: "עריכת לקוח" }[v];
+  $("navCust").classList.toggle("on", cv); $("navMoney").classList.toggle("on", v === "money"); $("navOrders").classList.toggle("on", !cv && v !== "money");
+  $("viewTitle").textContent = { orders: "הזמנות", add: "הזמנה ידנית", money: "הכנסות", customers: "לקוחות", edit: "עריכת לקוח" }[v];
   $("hSearch").style.display = v === "orders" ? "" : "none";
   closeOrder();
   window.scrollTo(0, 0);
@@ -1190,8 +1217,8 @@ function render() {
   const valid = mine.filter(o => !VOID(o.status));
   const isToday = o => { const d = orderTime(o); return d && d.toDateString() === new Date().toDateString(); };
   const tile = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
-  $("kpi").replaceChildren(tile("₪" + sumP(valid.filter(o => !o.paid)), "לא שולם", "or"),
-    tile("₪" + sumP(valid.filter(isToday)), "היום"));
+  $("kpi").replaceChildren(tile("₪" + sumP(valid.filter(isToday)), "היום"),
+    tile("₪" + sumP(valid.filter(o => !o.paid)), "לא שולם", "or"));   // היום בימין, לא שולם בשמאל
   // טווח הזמן חל על הזמנות שנסגרו; פתוחות מוצגות תמיד
   $("rangeFilter").style.display = tab === "done" ? "" : "none";
   { const SS = [["חדשות", "חדשה"], ["בדרך", "נאסף"], ["אושרו", "אושרה"], ["לתשלום", "נמסר"]], isOpen = tab === "open";
@@ -1253,7 +1280,49 @@ function render() {
   $("list").replaceChildren(...out);
 }
 
-const renderList = render; render = function () { renderList(); refreshDetail(); };
+const renderList = render; render = function () { renderList(); refreshDetail(); if (view === "money") renderMoney(); };
+/* ---------- הכנסות ---------- */
+let moneyP = "month";
+function moneyRange(p) {
+  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (p === "day") return { from: d0, label: "היום" };
+  if (p === "week") { const f = new Date(d0); f.setDate(f.getDate() - f.getDay()); return { from: f, label: "השבוע" }; }
+  if (p === "half") { const f = new Date(now.getFullYear(), now.getMonth() - 5, 1); return { from: f, label: "חצי שנה אחרונה" }; }
+  return { from: new Date(now.getFullYear(), now.getMonth(), 1), label: MONTHS[now.getMonth()] + " " + now.getFullYear() };
+}
+function renderMoney() {
+  const p = moneyP, R = moneyRange(p), shekel = n => "₪" + Math.round(n).toLocaleString("en-US");
+  $("mSeg").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.p === p); b.setAttribute("aria-pressed", b.dataset.p === p ? "true" : "false"); });
+  const list = orders.filter(o => o.status === "נמסר" && (d => d && d >= R.from)(orderTime(o)));
+  const total = list.reduce((t, o) => t + priceNum(o), 0), due = list.filter(o => !o.paid).reduce((t, o) => t + priceNum(o), 0), paid = total - due;
+  if (!list.length) { $("mBody").replaceChildren(el("div", { className: "empty", textContent: "אין משלוחים שנמסרו בתקופה הזאת" })); return; }
+  const hero = el("div", { className: "mHero" },
+    el("small", { textContent: `${R.label} · ${list.length === 1 ? "נמסר משלוח 1" : "נמסרו " + list.length + " משלוחים"}` }),
+    el("b", { textContent: shekel(total) }),
+    el("small", { textContent: `ממוצע ${shekel(total / list.length)} למשלוח` }),
+    el("div", { className: "mBar", role: "img", "aria-label": `שולם ${shekel(paid)}, לא שולם ${shekel(due)}` }, el("i", { style: `width:${total ? Math.round(paid / total * 100) : 0}%` })),
+    el("div", { className: "mSplit" }, el("span", { className: "ok", textContent: `${shekel(paid)} שולם` }), el("span", { className: "un", textContent: due ? `${shekel(due)} לא שולם` : "הכול שולם" })));
+  const by = {}; list.forEach(o => { const k = o.customer || "אחר"; (by[k] = by[k] || []).push(o); });
+  const cust = Object.entries(by).map(([k, l]) => [k, l.length, l.reduce((t, o) => t + priceNum(o), 0)]).sort((a, b) => b[2] - a[2]);
+  const top = cust[0] ? cust[0][2] || 1 : 1;
+  const custCardEl = el("section", { className: "mCard" }, el("h3", { textContent: "לפי לקוח" }), ...cust.map(([k, n, v]) => {
+    const c = (typeof customers !== "undefined" ? customers : []).find(x => x.name === k);
+    return el(c ? "button" : "div", Object.assign({ className: "mRow" }, c ? { type: "button", onclick: () => openReport(c) } : {}),
+      el("div", { className: "nm" }, el("span", { textContent: k }), el("small", { textContent: n === 1 ? "משלוח 1" : n + " משלוחים" }), el("div", { className: "tr" }, el("i", { style: `width:${Math.max(3, Math.round(v / top * 100))}%` }))),
+      el("b", { textContent: shekel(v) }));
+  }));
+  // לפי יום (שבוע / חודש) או לפי חודש (חצי שנה)
+  let bars = [];
+  if (p === "week") { const lab = ["א", "ב", "ג", "ד", "ה", "ו", "ש"]; bars = lab.map((l, i) => { const d = new Date(R.from); d.setDate(d.getDate() + i); return [l, list.filter(o => orderTime(o).toDateString() === d.toDateString()).reduce((t, o) => t + priceNum(o), 0)]; }); }
+  else if (p === "month") { const n = new Date(R.from.getFullYear(), R.from.getMonth() + 1, 0).getDate(); bars = Array.from({ length: n }, (_, i) => [(i + 1) % 5 === 0 || i === 0 ? String(i + 1) : "", list.filter(o => orderTime(o).getDate() === i + 1).reduce((t, o) => t + priceNum(o), 0)]); }
+  else if (p === "half") bars = Array.from({ length: 6 }, (_, i) => { const m = new Date(R.from.getFullYear(), R.from.getMonth() + i, 1); return [MONTHS[m.getMonth()].slice(0, 3), list.filter(o => { const d = orderTime(o); return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth(); }).reduce((t, o) => t + priceNum(o), 0)]; });
+  const mx = Math.max(1, ...bars.map(b => b[1]));
+  const chart = bars.length ? el("section", { className: "mCard" }, el("h3", { textContent: p === "half" ? "לפי חודש" : "לפי יום" }),
+    el("div", { className: "mDays", role: "img", "aria-label": "גרף הכנסות" }, ...bars.map(b => el("div", { className: b[1] ? "" : "z", style: b[1] ? `height:${Math.max(6, Math.round(b[1] / mx * 100))}%` : "", title: shekel(b[1]) }))),
+    el("div", { className: "mLbl" }, ...bars.map(b => el("span", { textContent: b[0] })))) : null;
+  $("mBody").replaceChildren(hero, custCardEl, chart);
+}
+
 const NEXT = { "חדשה": ["אושרה", "thumbs-up", "קיבלתי", ""], "אושרה": ["נאסף", "truck", "נאסף", ""], "נאסף": ["נמסר", "package-check", "נמסר", "grn"] };
 const PREV = { "נמסר": "נאסף", "נאסף": "אושרה", "אושרה": "חדשה", "לא פנוי": "חדשה", "בוטלה": "חדשה" };
 const priceTxt = o => o.price === "" || o.price == null ? "" : isNaN(o.price) ? String(o.price) : "₪" + o.price;
@@ -2423,6 +2492,9 @@ $("seedBtn").onclick = () => {
     .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
 };
 $("navCust").onclick = () => { showView("customers"); loadCustomers(); };
+const renderCustBase = renderCustomers; renderCustomers = function () { renderCustBase(); if (view === "money") renderMoney(); };
+$("navMoney").onclick = () => { showView("money"); renderMoney(); load(); if (!customers.length) loadCustomers(); };
+$("mSeg").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) { moneyP = b.dataset.p; renderMoney(); } };
 $("navOrders").onclick = () => { showView("orders"); load(); };
 
 load();
