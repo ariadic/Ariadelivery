@@ -264,6 +264,9 @@ body.sheetOpen .sheet{transform:none;visibility:visible;transition:transform .32
 /* בלי overflow:hidden על הגוף: באייפון זה גורם לדף לקפוץ בפתיחה ובסגירה של החלונית. את הגלילה ברקע חוסמים בלי לשנות את הדף */
 .dim{touch-action:none}
 .sheet{overscroll-behavior:contain}
+/* החלונית מופיעה ונעלמת בדהייה במקום בהחלקה: באייפון ההחלקה "טסה" למעלה ולמטה כשגובה המסך משתנה */
+.sheet{transform:none!important;opacity:0;transition:opacity .16s ease,visibility 0s .16s!important}
+body.sheetOpen .sheet{opacity:1;transition:opacity .16s ease!important}
 .grab{width:40px;height:5px;border-radius:var(--r-sm);background:#d4d4d8;margin:0 auto 12px}
 .shh{display:flex;align-items:flex-start;gap:10px}
 .shh>div{flex:1;min-width:0}
@@ -1945,7 +1948,7 @@ $("qClear").onclick = () => { $("q").value = ""; render(); setSearch(false); };
 $("tabOpen").onclick = () => { tab = "open"; $("tabOpen").classList.add("on"); $("tabDone").classList.remove("on"); render(); };
 $("tabDone").onclick = () => { if (tab !== "done") filtOpen = true; tab = "done"; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); };
 // רענון אוטומטי כל 10 שניות (רק כשהמסך פתוח ומוצג, ולא כשבקשה קודמת עוד לא חזרה)
-setInterval(() => { if (key && !document.hidden && view === "orders" && Date.now() - lastLoad > 9000) load(); }, 10000);
+setInterval(() => { if (key && !document.hidden && view === "orders" && !document.body.classList.contains("sheetOpen") && Date.now() - lastLoad > 9000) load(); }, 10000);
 // חוזרים לדף (מאפליקציה אחרת / מסך נעול) – מרעננים מיד
 const loadIfStale = () => { if (key && !document.hidden && view === "orders" && Date.now() - lastLoad > 5000) load(); };
 document.addEventListener("visibilitychange", loadIfStale);
