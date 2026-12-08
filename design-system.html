@@ -16,7 +16,7 @@ p{color:var(--mu);margin:0 0 var(--sp-3)} code{background:var(--fill);padding:1p
 .rd i{display:block;width:72px;height:72px;background:var(--fill);box-shadow:0 0 0 1px var(--ln)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
-<link rel="stylesheet" href="components.css?v=4">
+<link rel="stylesheet" href="components.css?v=5">
 <style>.tgl{margin-bottom:var(--sp-4)}</style>
 </head>
 <body>
@@ -44,7 +44,8 @@ p{color:var(--mu);margin:0 0 var(--sp-3)} code{background:var(--fill);padding:1p
 
 <h2>רכיבים</h2>
 <h3>כפתורים</h3>
-<div class="row"><button class="ui-btn pri">קיבלתי</button><button class="ui-btn ok">נמסר</button><button class="ui-btn">משני</button><button class="ui-btn ghost">מסגרת</button><button class="ui-btn sm">קטן</button></div>
+<p>ארבעה תפקידים בלבד, וכולם באותו רדיוס (<code>--r-md</code>): ראשי (כתום) · משני (אפור) · אישור (ירוק – רק ל"שולם" / "נמסר") · מחיקה (אדום עדין). כפתור אייקון הוא ריבוע מעוגל, לא עיגול.</p>
+<div class="row"><button class="ui-btn pri">קיבלתי</button><button class="ui-btn sec">משני</button><button class="ui-btn ok">נמסר</button><button class="ui-btn dan">מחיקה</button><button class="ui-btn sm">קטן</button><button class="ui-ib" aria-label="תפריט"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button class="ui-ib pri" aria-label="הוספה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg></button></div>
 <div style="margin-top:12px"><button class="ui-btn ok xl">שלח הזמנה</button></div>
 <h3>שדה קלט</h3>
 <input class="ui-inp" placeholder="שם מקבל">
