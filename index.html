@@ -469,7 +469,7 @@ label.lab,#orderForm .card > h2,#orderForm > section > h2{margin-right:0;margin-
 #whenChips.whenSeg label .ic{width:22px;height:22px;color:var(--mu)}
 #whenChips.whenSeg label small{font-size:var(--fs-xs);font-weight:var(--fw-2);direction:rtl;unicode-bidi:isolate;line-height:1}
 #whenChips.whenSeg label em{font-size:var(--fs-xs);line-height:1}
-#whenChips.whenSeg input:checked + label{background:var(--ac-soft);box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac-tx);font-weight:var(--fw-3)}
+#whenChips.whenSeg input:checked + label{background:var(--ac-sel);color:var(--ac-tx);font-weight:var(--fw-3)}
 #whenChips.whenSeg input:checked + label .ic{color:var(--ac-tx)}
 #whenChips.whenSeg label.dis{opacity:.45;pointer-events:none}
 .whenHint{display:flex;gap:8px;align-items:center;margin-top:8px;padding:12px 14px;border-radius:var(--r-md);background:var(--fill);font-size:var(--fs-sm);color:var(--tx2);line-height:1.3}
@@ -500,7 +500,7 @@ label.lab,#orderForm .card > h2,#orderForm > section > h2{margin-right:0;margin-
 .pb.cc{direction:rtl;color:var(--tx);font-size:var(--fs-md)}.pb.cc .bl{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8}
 #payErr{margin-top:10px}
 #payChips.payOnline{display:block}
-#payChips.payOnline label{display:flex;flex-direction:column;align-items:stretch;text-align:right;gap:0;padding:14px;min-height:0;border-radius:var(--r-md);background:var(--ac-soft);box-shadow:inset 0 0 0 2px var(--ac)}
+#payChips.payOnline label{display:flex;flex-direction:column;align-items:stretch;text-align:right;gap:0;padding:14px;min-height:0;border-radius:var(--r-md);background:var(--ac-sel)}
 #payChips.payOnline label .rad{display:none}#payChips.payOnline label .wt{width:100%}#payChips.payOnline label .wt b{color:var(--tx);font-size:var(--fs-md)}
 #orderForm > button.payBtn[type=submit]{background:var(--ac);box-shadow:0 8px 22px #ff5a1f55}
 #orderForm > button.payBtn[type=submit] .ic{width:22px;height:22px;fill:none!important;stroke:currentColor}
@@ -516,7 +516,7 @@ a.bitGo:active{transform:scale(.98)}
 #payChips.payGrid{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px;background:none;padding:0}
 #payChips.payGrid label{flex-direction:column;gap:5px;min-height:72px;padding:8px 4px;border-radius:var(--r-md);background:var(--fill);box-shadow:none;font-size:var(--fs-sm);font-weight:var(--fw-1);color:var(--tx2)}
 #payChips.payGrid label .ic{width:22px;height:22px;color:var(--mu)}
-#payChips.payGrid input:checked + label{background:var(--ac-soft);box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac-tx);font-weight:var(--fw-3)}
+#payChips.payGrid input:checked + label{background:var(--ac-sel);color:var(--ac-tx);font-weight:var(--fw-3)}
 #payChips.payGrid input:checked + label .ic{color:var(--ac-tx)}
 .pbit{direction:ltr;font-size:var(--fs-lg);font-weight:var(--fw-3);letter-spacing:-.5px;color:var(--bit-tx);background:var(--bit);border-radius:var(--r-xs);padding:0 5px;line-height:22px}
 .ppb{width:22px;height:22px;border-radius:var(--r-xs);background:#1f8bff;color:var(--on-fill);display:grid;place-items:center;font-size:var(--fs-sm);font-weight:var(--fw-3);line-height:1}
@@ -559,7 +559,7 @@ header .lg,header .ht{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .houseBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:84px;margin:0 0 10px;border:0;border-radius:var(--r-md);background:var(--fill);color:var(--tx2);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);padding:6px 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .houseBtn .hi{font-size:var(--fs-lg);line-height:1}
 .fl3.priv{grid-template-columns:1fr}.fl3.priv .f{display:none}
-.fl3.priv .houseBtn{flex-direction:row;gap:8px;min-height:var(--h-md);background:var(--ac-soft);color:var(--ac-tx);box-shadow:inset 0 0 0 2px var(--ac)}
+.fl3.priv .houseBtn{flex-direction:row;gap:8px;min-height:var(--h-md);background:var(--ac-sel);color:var(--ac-tx)}
 /* שדות עם אייקון – קליל ואחיד */
 .f.wi{position:relative;padding-right:44px}
 .f.wi > .fi{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--mu);pointer-events:none}
@@ -798,7 +798,7 @@ h2.stH .clrBtn{margin-inline-start:auto!important}
 
 /* ===== "נבחר": מראה אחד לכל הבוררים (כמו צ'יפים של "מה שולחים") ===== */
 html .hseg button.on,html .wtMode button.on,html .wtDays button.on,html .bType button.on,
-html .cashSeg input:checked + label[for=cashP1],html .cashSeg input:checked + label[for=cashP2]{background:var(--ac-soft)!important;color:var(--ac-tx)!important;box-shadow:inset 0 0 0 2px var(--ac)!important;font-weight:var(--fw-3)}
+html .cashSeg input:checked + label[for=cashP1],html .cashSeg input:checked + label[for=cashP2]{background:var(--ac-sel)!important;color:var(--ac-tx)!important;box-shadow:none!important;font-weight:var(--fw-3)}
 html .bType button.on .ic{color:var(--ac-tx)}
 #pickSel > h2.sh,#pickupFixed > h2.sh{margin:0 0 var(--sp-3)!important;font-size:var(--fs-lg)}
 </style>
