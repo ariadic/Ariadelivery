@@ -773,7 +773,7 @@ html.night .r2 .rn{color:var(--tx)!important}
 .ordGo{flex:none;width:62px;height:62px;border-radius:50%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:var(--fs-xs);font-weight:var(--fw-3);line-height:1;background:var(--ac-fill);color:var(--on-fill);cursor:pointer;padding:0}
 .ordGo.grn{background:var(--ok-fill)}.ordGo.pay{background:var(--ac-soft);color:var(--ac-tx)}.ordGo .ic{width:22px;height:22px}.ordGo span{white-space:nowrap}
 .dtl .dMeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.dtl .dBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.dtl .dBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.dtl .dBtns:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.dApt{font-weight:var(--fw-2);color:var(--tx2)}
 .dtl .dBtns:has(> :only-child){grid-template-columns:1fr}
 .dBtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;border-radius:var(--r-md);background:var(--fill);color:var(--tx);text-decoration:none;font-size:var(--fs-sm);font-weight:var(--fw-2)}
 .dBtn .ic{width:22px;height:22px}
@@ -1432,23 +1432,23 @@ function card(o) {
 function openDetail(o) {
   const P = orderParts(o), off = P.off, mt = missText(o), amt = priceTxt(o);
   const main = P.street || P.area || "—", sub = [o.recipient, P.street ? P.area : ""].filter(Boolean).join(" · ");
-  const ds = dueStrip(o), wa = waMob(o) && !off ? waMob(o) : "";
+  const ds = dueStrip(o, "מבוקש "), wa = waMob(o) && !off ? waMob(o) : "";
+  const nt = noMiss(o.notes), ntHead = nt && nt.length <= 24 && /דירה|קומה|כניסה|קוד|בית/.test(nt);   // פרט כתובת קצר – בכותרת ולא כהערה צהובה
   const btn = (href, icon, t) => el("a", { className: "dBtn", href, target: "_blank", rel: "noopener" }, ico(icon), el("span", { textContent: t }));
-  const nav = o.address ? btn(waze(navAddr(o)), "navigation", "ווייז") : null, wab = wa ? btn(wa, "whatsapp", "ווצאפ") : null;
+  const nav = o.address ? btn(waze(navAddr(o)), "navigation", "ווייז") : null, wab = wa ? btn(wa, "whatsapp", "ווצאפ") : null, call = o.phone && !off ? btn("tel:" + o.phone, "phone", "חיוג") : null;
   const collect = P.colM && !off ? el("div", { className: "dCollect" }, P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1]) : null;
   const root = el("div", { className: "dtl" },
-    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: sub }), el("h2", { textContent: main })),
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: sub }), el("h2", {}, main, ntHead ? el("span", { className: "dApt", textContent: " · " + nt }) : null)),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ds || o.status ? el("div", { className: "dMeta" }, el("span", { className: "ui-status " + P.bc, textContent: P.bt }), ds) : null,
-    nav || wab ? el("div", { className: "dBtns" }, nav, wab) : null,
-    o.phone ? el("a", { className: "dCall", href: "tel:" + o.phone }, ico("phone"), el("span", { textContent: fmtPhone(o.phone) })) : null,
+    call || wab || nav ? el("div", { className: "dBtns" }, call, wab, nav) : null,
     collect, mt ? missTag(o) : null,
-    noMiss(o.notes) ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: noMiss(o.notes) })) : null,
+    nt && !ntHead ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: nt })) : null,
     o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
-    P.act ? (P.act.classList.add("dAct"), P.act) : null,
     P.pickLine, P.etaLine,
+    P.act ? (P.act.classList.add("dAct"), P.act) : null,
     el("div", { className: "dFoot" },
-      el("span", { className: "dCust", textContent: [o.customer, o.pickup && /^(חדשה|אושרה)$/.test(o.status) ? "איסוף: " + noMiss(o.pickup) : ""].filter(Boolean).join(" · ") })),
+      el("span", { className: "dCust", textContent: o.customer || "" })),
     off ? el("div", { className: "meta", textContent: P.payTxt }) : P.colM ? null : (P.delivUnpaid ? P.py : (P.pyRow || P.py)),
     rcptRow(o),
     el("button", { type: "button", className: "moreAct", onclick: () => openOrder(o) }, el("span", { textContent: "עוד – עריכה ופעולות" }), ico("chevron-left", "s")));
@@ -1702,7 +1702,7 @@ function deadlineOf(o) {            // "מתוזמן – 19/11 14:00" / (ישן)
 function approvedAt(o) { const m = /(?:^|\|)אושרה (\d{1,2}):(\d{2})/.exec(o.steps || ""); if (!m) return null; const d = orderTime(o) || new Date(); d.setHours(+m[1], +m[2], 0, 0); return d; }
 function pickedAt(o) { const m = /(?:^|\|)נאסף (\d{1,2}):(\d{2})/.exec(o.steps || ""); if (!m) return null; const d = orderTime(o) || new Date(); d.setHours(+m[1], +m[2], 0, 0); return d; }
 const leftTxt = ms => { const m = Math.round(ms / 60000); return m < 0 ? "באיחור" : m < 60 ? `עוד ${m} דק׳` : m < 360 ? `עוד ${Math.floor(m / 60)}:${pad(m % 60)} שעות` : ""; };
-function dueStrip(o) {            // "מתי" כתגית קטנה ליד הסטטוס: ⚡ דחוף / ⚡ עד 13:05 / 🗓 16:00–18:00 (אדום = באיחור)
+function dueStrip(o, pre) {            // "מתי" כתגית קטנה ליד הסטטוס: ⚡ דחוף / ⚡ עד 13:05 / 🗓 16:00–18:00 (אדום = באיחור)
   if (CLOSED.indexOf(o.status) !== -1) return null;
   const tag = (cls, icon, txt, late, title) => el("span", { className: "dtag " + cls + (late ? " late" : ""), title: title || "" }, ico(icon, "xs"), el("span", { textContent: txt }));
   if (isUrgent(o)) {
@@ -1714,7 +1714,7 @@ function dueStrip(o) {            // "מתי" כתגית קטנה ליד הסט�
   const dl = deadlineOf(o);
   if (!dl) return null;
   const late = dl.d < Date.now();
-  return tag("s", "calendar-clock", (late ? "באיחור · " : dl.sched ? "" : "עד ") + dl.label, late, (dl.sched ? "מתוזמן ל-" : "צריך להגיע עד ") + dl.label);
+  return tag("s", "calendar-clock", (late ? "באיחור · " : dl.sched ? (pre || "") : "עד ") + dl.label, late, (dl.sched ? "מתוזמן ל-" : "צריך להגיע עד ") + dl.label);
 }
 function suggestEta() { const d = new Date(Date.now() + 30 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function openEta(o) {
