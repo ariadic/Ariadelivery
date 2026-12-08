@@ -755,6 +755,14 @@ button.tg.wide{flex:1;width:auto;display:flex;gap:6px;justify-content:center;fon
 button.tg .ic{width:22px;height:22px}button.tg.wide .ic{width:20px;height:20px}
 button.tg .up,.oc.open button.tg .dn{display:none}.oc.open button.tg .up{display:block}
 .cdet .ph{margin:2px 0 6px}
+/* כרטיס פתוח: הפעולה הראשית (נמסר / קיבלתי) מיד אחרי הכתובת, ובשורת הטלפון – חיוג וווצאפ צמודים למספר */
+.oc.open{display:flex;flex-direction:column}
+.oc.open > *{order:3}
+.oc.open > .r1{order:1}.oc.open > .r2{order:2}.oc.open > .r3{order:2;margin:2px 0 8px}
+.oc.open .r3 a.wa{display:none}
+.phBtns{display:flex;gap:8px;flex:none}
+.ph a.call,.ph .phBtns a.wa{flex:none;width:var(--h-md);height:var(--h-md);border-radius:var(--r-sm);background:var(--fill);display:grid;place-items:center}
+.ph a.call{color:var(--tx2)}.ph a.call .ic{width:22px;height:22px}
 .cdet .py{display:flex!important;width:100%;min-height:var(--h-md);margin:8px 0;justify-content:flex-start}
 button.moreAct{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--h-sm);margin:0 0 10px;padding:0 4px;border:0;background:none;color:var(--tx2);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}
 html.night .inf .w{color:#f5c26b}
@@ -1300,7 +1308,10 @@ function card(o) {
         inf)),
     pickLine, etaLine,
     el("div", { className: "cdet", id: "cd-" + key },
-      o.phone ? el("div", { className: "ph" }, lnk("tel:" + o.phone, fmtPhone(o.phone), "חיוג למקבל")) : null,
+      o.phone ? el("div", { className: "ph" }, lnk("tel:" + o.phone, fmtPhone(o.phone), "חיוג למקבל"),
+        el("span", { className: "phBtns" },
+          aria(el("a", { className: "call", href: "tel:" + o.phone }, ico("phone")), "חיוג למקבל"),
+          waMob(o) && !off ? aria(el("a", { className: "wa", href: waMob(o), target: "_blank" }, ico("whatsapp")), "שליחת הודעה מוכנה למקבל בווצאפ") : null)) : null,
       mt ? missTag(o) : null,
       colTag ? el("div", { className: "colRow" }, colTag.cloneNode(true)) : null,
       o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta" }, handoffOf(o)) : null,
