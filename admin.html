@@ -21,8 +21,8 @@
 (function(){try{var k=localStorage.getItem("ariDelivery.adminKey");if(k){window.__listP={t:Date.now(),p:fetch("https://script.google.com/macros/s/AKfycbyeVkFBCgZJMi6gE5yBoK-ydIinjDWaGL2zSAlOhnRfsai7hz45T8abdZ7cyP23ckowTQ/exec?action=list&key="+encodeURIComponent(k)).then(function(r){return r.json()}).catch(function(){return null})}}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap"></noscript>
 
 <style>
 /* ===== מערכת עיצוב אחת (גדלים, משקלים, פינות, גבהים) – כל הערכים בשני הדפים לוקחים מכאן ===== */
@@ -170,8 +170,8 @@ header .ht{display:flex;flex-direction:column;gap:4px;min-width:0}
 .waitPay{background:#fff7ed;border:1.5px solid #fdba74;color:#c2410c;border-radius:var(--r-sm);padding:8px 10px;font-weight:var(--fw-3);font-size:var(--fs-sm);margin-top:10px}
 /* ===== עיצוב 2026: נקי בסגנון אפליקציית משלוחים ===== */
 :root{--ac:#ff5a1f;--ac-soft:#fff1eb;--okc:#22c55e;--fill:#f4f4f5;--ln:#ececef;--tx:#111;--mu:#6b6b73;--brand:#ff5a1f;--brand-soft:#fff1eb;--bg:#fff;--text:#111;--muted:#6b6b73;--ring:#ff5a1f2e}
-body{font-family:Rubik,Heebo,system-ui,sans-serif;background:#fff;color:var(--tx);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-button,input,select,textarea{font-family:Rubik,Heebo,sans-serif}
+body{font-family:"Google Sans",Rubik,Heebo,system-ui,sans-serif;background:#fff;color:var(--tx);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font-family:"Google Sans",Rubik,Heebo,sans-serif}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ic.s{width:17px;height:17px}.ic.xs{width:13px;height:13px}
 button{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background .15s,box-shadow .15s}
@@ -550,7 +550,7 @@ button.pwr.on{background:var(--okc);color:#fff;box-shadow:none}
 button.pwr.u.on{background:var(--ac);box-shadow:none}
 .stRow:active button.pwr{transform:scale(.92)}
 /* פונט אחד בכל המסכים */
-button,input,select,textarea,.led{font-family:Rubik,Heebo,system-ui,sans-serif!important}
+button,input,select,textarea,.led{font-family:"Google Sans",Rubik,Heebo,system-ui,sans-serif!important}
 button.lnkSkip{display:block;margin:10px auto 0;background:none;border:0;color:var(--mu);font:inherit;font-size:var(--fs-sm);text-decoration:underline;padding:10px;min-height:var(--h-sm);cursor:pointer}
 .cashPill{display:inline-flex;align-items:center;gap:4px;margin-top:6px;min-height:32px;padding:0 11px;border-radius:var(--r-pill);border:0;background:var(--fill);color:var(--mu);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);cursor:pointer}
 .cashPill.on{background:#e8f8ee;color:#15803d}.cashPill .ic{width:15px;height:15px}
@@ -1872,8 +1872,59 @@ function dueGroups(list) {
     return [head, ordList(l)];
   });
 }
-function payAll(l, name) {
-  if (!confirm(`לסמן ${l.length} משלוחים של ${name} (₪${l.reduce((t, o) => t + priceNum(o), 0)}) כשולמו?\nלא תופק קבלה.`)) return;
+function payAll(l, name) { if (morning.keys) openGroupPaid(l, name); else markAll(l, name); }
+// קבלה אחת לכל המשלוחים של הלקוח: חלון בחירת אמצעי תשלום / שם / מייל, ובמורנינג יוצאת קבלה אחת עם שורה לכל משלוח
+function openGroupPaid(l, name) {
+  const live = morning.live, total = l.reduce((t, o) => t + priceNum(o), 0), cust = l[0].customer;
+  const methods = ["מזומן", "ביט", "פייבוקס"]; let method = "מזומן";
+  const chips = methods.map(m => el("button", { type: "button", className: "pkChip" + (m === method ? " on" : ""), onclick: () => {
+    method = m; chips.forEach(c => c.classList.toggle("on", c.textContent === m)); } }, el("b", { textContent: m })));
+  let saved = ""; try { saved = (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[cust] || l.map(o => o.email).find(Boolean) || ""; } catch (e) {}
+  const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
+  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[cust] || {}; } catch (e) {}
+  const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(cust || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
+  rName.style.direction = "rtl"; rName.style.textAlign = "right";
+  const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
+  const msg = el("div", { className: "pdMsg" });
+  const lbl = (live ? "שולם ₪" : "שולם (בדיקה) ₪") + total;
+  const go = el("button", { type: "button", className: "etaGo", textContent: lbl });
+  const skip = el("button", { type: "button", className: "lnkSkip", textContent: "הקבלה כבר יצאה במקום אחר – לסמן שולם בלי להפיק", onclick: () => { closeOrder(); markAll(l, name, true); } });
+  const done = { recipient: name, no: `${l.length} משלוחים`, phone: "" };
+  go.onclick = () => {
+    if (l.some(o => !priceNum(o))) { msg.textContent = "יש משלוח בלי מחיר – צריך מחיר בכל המשלוחים כדי להפיק קבלה"; return; }
+    const tax = rTax.value.replace(/\D/g, "");
+    if (tax && tax.length !== 9) { msg.textContent = "ח.פ / ע.מ צריך להיות 9 ספרות"; return; }
+    try { const all = JSON.parse(localStorage.getItem("ari.rcpt") || "{}"); all[cust] = { name: rName.value.trim(), tax }; localStorage.setItem("ari.rcpt", JSON.stringify(all)); } catch (e) {}
+    try { const all = JSON.parse(localStorage.getItem("ari.emails") || "{}"); if (email.value.trim()) all[cust] = email.value.trim(); localStorage.setItem("ari.emails", JSON.stringify(all)); } catch (e) {}
+    go.disabled = true; go.textContent = "שומר…"; msg.textContent = "";
+    fetch(SHEET_URL, { method: "POST", body: JSON.stringify({ action: "groupReceipt", key, nos: l.map(o => o.no), method, email: email.value.trim(), name: rName.value.trim(), taxId: tax }) })
+      .then(r => r.json())
+      .then(d => {
+        if (!d || !d.ok) throw new Error((d && d.error) || "לא התקבלה תשובה");
+        if (d.preview) {
+          l.forEach(o => setPaid(o, true));
+          const bin = atob(d.file || ""), arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          showRcptDone(done, "הקבלה לבדיקה מוכנה", `זו רק תצוגה מקדימה – בלי מספר, בלי דיווח ובלי שליחה ללקוח. ${l.length} המשלוחים סומנו כשולמו.`, URL.createObjectURL(new Blob([arr], { type: "application/pdf" })), "");
+        } else {
+          l.forEach(o => { o.paid = true; o.receipt = `${d.number}|${d.url || ""}`; }); render(); setTimeout(load, 1500);
+          showRcptDone(done, `קבלה ${d.number} יצאה`, d.emailed ? "נשלחה ללקוח במייל" : "לא נשלח מייל – אפשר לפתוח ולשתף", d.url, "");
+        }
+      })
+      .catch(err => { go.disabled = false; go.textContent = lbl; msg.textContent = err.message; });
+  };
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${l.length} משלוחים · ₪${total}` }), el("h2", { textContent: name })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    live ? "" : el("p", { className: "pdTest", textContent: "מצב בדיקה: תוצג קבלה לדוגמה בלבד. לא יוצאת קבלה אמיתית." }),
+    el("p", { className: "etaHint", textContent: "קבלה אחת לכל המשלוחים, עם שורה לכל משלוח." }),
+    el("p", { className: "etaHint", textContent: "איך שילמו?" }), el("div", { className: "pkChips" }, ...chips),
+    el("p", { className: "etaHint", textContent: "הקבלה על שם" }), rName, rTax,
+    el("p", { className: "etaHint", textContent: "לשלוח את הקבלה ל־" }), email, msg, go, skip);
+  document.body.classList.add("sheetOpen");
+}
+function markAll(l, name, noAsk) {
+  if (!noAsk && !confirm(`לסמן ${l.length} משלוחים של ${name} (₪${l.reduce((t, o) => t + priceNum(o), 0)}) כשולמו?\nלא תופק קבלה.`)) return;
   let bad = 0;
   Promise.all(l.map(o => { const undo = optApply(o, { paid: true });
     return fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setPaid", key, no: o.no, paid: true }) })
