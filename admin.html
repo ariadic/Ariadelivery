@@ -1872,8 +1872,59 @@ function dueGroups(list) {
     return [head, ordList(l)];
   });
 }
-function payAll(l, name) {
-  if (!confirm(`לסמן ${l.length} משלוחים של ${name} (₪${l.reduce((t, o) => t + priceNum(o), 0)}) כשולמו?\nלא תופק קבלה.`)) return;
+function payAll(l, name) { if (morning.keys) openGroupPaid(l, name); else markAll(l, name); }
+// קבלה אחת לכל המשלוחים של הלקוח: חלון בחירת אמצעי תשלום / שם / מייל, ובמורנינג יוצאת קבלה אחת עם שורה לכל משלוח
+function openGroupPaid(l, name) {
+  const live = morning.live, total = l.reduce((t, o) => t + priceNum(o), 0), cust = l[0].customer;
+  const methods = ["מזומן", "ביט", "פייבוקס"]; let method = "מזומן";
+  const chips = methods.map(m => el("button", { type: "button", className: "pkChip" + (m === method ? " on" : ""), onclick: () => {
+    method = m; chips.forEach(c => c.classList.toggle("on", c.textContent === m)); } }, el("b", { textContent: m })));
+  let saved = ""; try { saved = (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[cust] || l.map(o => o.email).find(Boolean) || ""; } catch (e) {}
+  const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
+  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[cust] || {}; } catch (e) {}
+  const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(cust || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
+  rName.style.direction = "rtl"; rName.style.textAlign = "right";
+  const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
+  const msg = el("div", { className: "pdMsg" });
+  const lbl = (live ? "שולם ₪" : "שולם (בדיקה) ₪") + total;
+  const go = el("button", { type: "button", className: "etaGo", textContent: lbl });
+  const skip = el("button", { type: "button", className: "lnkSkip", textContent: "הקבלה כבר יצאה במקום אחר – לסמן שולם בלי להפיק", onclick: () => { closeOrder(); markAll(l, name, true); } });
+  const done = { recipient: name, no: `${l.length} משלוחים`, phone: "" };
+  go.onclick = () => {
+    if (l.some(o => !priceNum(o))) { msg.textContent = "יש משלוח בלי מחיר – צריך מחיר בכל המשלוחים כדי להפיק קבלה"; return; }
+    const tax = rTax.value.replace(/\D/g, "");
+    if (tax && tax.length !== 9) { msg.textContent = "ח.פ / ע.מ צריך להיות 9 ספרות"; return; }
+    try { const all = JSON.parse(localStorage.getItem("ari.rcpt") || "{}"); all[cust] = { name: rName.value.trim(), tax }; localStorage.setItem("ari.rcpt", JSON.stringify(all)); } catch (e) {}
+    try { const all = JSON.parse(localStorage.getItem("ari.emails") || "{}"); if (email.value.trim()) all[cust] = email.value.trim(); localStorage.setItem("ari.emails", JSON.stringify(all)); } catch (e) {}
+    go.disabled = true; go.textContent = "שומר…"; msg.textContent = "";
+    fetch(SHEET_URL, { method: "POST", body: JSON.stringify({ action: "groupReceipt", key, nos: l.map(o => o.no), method, email: email.value.trim(), name: rName.value.trim(), taxId: tax }) })
+      .then(r => r.json())
+      .then(d => {
+        if (!d || !d.ok) throw new Error((d && d.error) || "לא התקבלה תשובה");
+        if (d.preview) {
+          l.forEach(o => setPaid(o, true));
+          const bin = atob(d.file || ""), arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          showRcptDone(done, "הקבלה לבדיקה מוכנה", `זו רק תצוגה מקדימה – בלי מספר, בלי דיווח ובלי שליחה ללקוח. ${l.length} המשלוחים סומנו כשולמו.`, URL.createObjectURL(new Blob([arr], { type: "application/pdf" })), "");
+        } else {
+          l.forEach(o => { o.paid = true; o.receipt = `${d.number}|${d.url || ""}`; }); render(); setTimeout(load, 1500);
+          showRcptDone(done, `קבלה ${d.number} יצאה`, d.emailed ? "נשלחה ללקוח במייל" : "לא נשלח מייל – אפשר לפתוח ולשתף", d.url, "");
+        }
+      })
+      .catch(err => { go.disabled = false; go.textContent = lbl; msg.textContent = err.message; });
+  };
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${l.length} משלוחים · ₪${total}` }), el("h2", { textContent: name })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    live ? "" : el("p", { className: "pdTest", textContent: "מצב בדיקה: תוצג קבלה לדוגמה בלבד. לא יוצאת קבלה אמיתית." }),
+    el("p", { className: "etaHint", textContent: "קבלה אחת לכל המשלוחים, עם שורה לכל משלוח." }),
+    el("p", { className: "etaHint", textContent: "איך שילמו?" }), el("div", { className: "pkChips" }, ...chips),
+    el("p", { className: "etaHint", textContent: "הקבלה על שם" }), rName, rTax,
+    el("p", { className: "etaHint", textContent: "לשלוח את הקבלה ל־" }), email, msg, go, skip);
+  document.body.classList.add("sheetOpen");
+}
+function markAll(l, name, noAsk) {
+  if (!noAsk && !confirm(`לסמן ${l.length} משלוחים של ${name} (₪${l.reduce((t, o) => t + priceNum(o), 0)}) כשולמו?\nלא תופק קבלה.`)) return;
   let bad = 0;
   Promise.all(l.map(o => { const undo = optApply(o, { paid: true });
     return fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setPaid", key, no: o.no, paid: true }) })

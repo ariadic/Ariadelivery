@@ -64,6 +64,7 @@ function doPost(e) {
     if (o && o.action === "setPaid") return setPaid(o);
     if (o && o.action === "editOrder") return editOrder(o);
     if (o && o.action === "receipt") return makeReceipt(o);
+    if (o && o.action === "groupReceipt") return makeGroupReceipt(o);
     if (o && o.action === "deleteOrder") return deleteOrder(o);
     if (o && o.action === "saveCustomer") return saveCustomer(o);
     if (o && o.action === "deleteCustomer") return deleteCustomer(o);
@@ -395,6 +396,50 @@ function makeReceipt(o) {
     sheet.getRange(row, COL.receipt).setValue((d.number || "") + "|" + url);
     sheet.getRange(row, COL.paid).setValue("כן");
     return json({ ok: true, number: d.number, url: url, emailed: !!email });
+  } catch (e) {
+    return json({ ok: false, error: e.message });
+  }
+}
+
+// קבלה אחת לכמה משלוחים של אותו לקוח (מדף הניהול: "לתשלום" ← "שולם הכול"). בשורה לכל משלוח; כל ההזמנות מסומנות שולם ומקבלות את אותו מספר קבלה.
+// מצב בדיקה: תצוגה מקדימה בלבד (בלי מספר ובלי שינוי בטבלה). קבלה אמיתית – אחרי morningGoLive.
+function makeGroupReceipt(o) {
+  if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
+  const ms = morningStatus();
+  if (!ms.keys) return json({ ok: false, error: "מורנינג לא מחובר – חסרים MORNING_ID / MORNING_SECRET במאפייני הסקריפט" });
+  const nos = (Array.isArray(o.nos) ? o.nos : []).map(String).filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 100);
+  if (!nos.length) return json({ ok: false, error: "לא נבחרו משלוחים" });
+  const sheet = getSheet();
+  const items = [];
+  for (let i = 0; i < nos.length; i++) {
+    const row = findRow(sheet, nos[i]);
+    if (!row) return json({ ok: false, error: "הזמנה לא נמצאה: #" + nos[i] });
+    const g = c => sheet.getRange(row, c).getDisplayValue();
+    if (ms.live && g(COL.receipt)) return json({ ok: false, error: "כבר יצאה קבלה להזמנה #" + nos[i] + ": " + g(COL.receipt).split("|")[0] });
+    const price = Number(String(g(COL.price)).replace(/[^\d.]/g, ""));
+    if (!price) return json({ ok: false, error: "אין מחיר בהזמנה #" + nos[i] + " – אי אפשר להוציא קבלה" });
+    items.push({ no: nos[i], row: row, price: price, dest: g(COL.dest), recipient: g(COL.recipient), customer: g(COL.customer), email: g(COL.email) });
+  }
+  const total = items.reduce((t, x) => t + x.price, 0);
+  const pm = PAY_TYPES[o.method] || PAY_TYPES["מזומן"];
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const email = okEmail(o.email) || okEmail(items[0].email);
+  const doc = {
+    description: "משלוחים (" + items.length + ")", type: 400, date: today, lang: "he", currency: "ILS", vatType: 0,
+    client: Object.assign({ name: String(o.name || "").trim().slice(0, 80) || items[0].customer.replace(/^לקוח מזדמן – /, "") || "לקוח" },
+      email ? { emails: [email] } : {}, /^\d{9}$/.test(String(o.taxId || "")) ? { taxId: String(o.taxId) } : {}),
+    income: items.map(x => ({ description: "משלוח " + x.dest + " · " + x.recipient + " · #" + x.no, quantity: 1, price: x.price, currency: "ILS", vatType: 0 })),
+    payment: [Object.assign({ date: today, price: total, currency: "ILS" }, pm)],
+  };
+  try {
+    if (!ms.live) {
+      const pv = morningCall("/documents/preview", doc);
+      return json({ ok: true, preview: true, file: pv.file || "", count: items.length, total: total });
+    }
+    const d = morningCall("/documents", doc);
+    const url = (d.url && (d.url.he || d.url.origin)) || "";
+    items.forEach(x => { sheet.getRange(x.row, COL.receipt).setValue((d.number || "") + "|" + url); sheet.getRange(x.row, COL.paid).setValue("כן"); });
+    return json({ ok: true, number: d.number, url: url, emailed: !!email, count: items.length, total: total });
   } catch (e) {
     return json({ ok: false, error: e.message });
   }
