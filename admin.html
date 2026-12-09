@@ -875,6 +875,9 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 .hbtns .hT.on{background:var(--ok-fill)!important;color:#fff!important;border-color:transparent!important}
 .colTag{display:inline-flex;align-items:center;border-radius:var(--r-pill);padding:2px 10px;font-size:var(--fs-sm);font-weight:var(--fw-3);background:var(--fill);color:var(--tx2)}
 .colTag.colDue{background:var(--ac-fill);color:#fff}
+.payGrp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 2px 8px}.payGrp:first-child{margin-top:4px}
+.payGrp .pgT b{display:block;font-size:var(--fs-lg);font-weight:var(--fw-3)}.payGrp .pgT small{color:var(--mu);font-size:var(--fs-sm)}
+.payGrp .pgAll{flex:none;min-height:var(--h-sm);padding:0 14px;border:0;border-radius:var(--r-md);background:var(--ac-soft);color:var(--ac-tx);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);cursor:pointer}
 .colRow{margin:6px 0}
 /* ===== כפתורים אחידים: 4 תפקידים (ראשי כתום · משני אפור · אישור ירוק · מחיקה אדומה עדינה) · כל הפינות --r-md ===== */
 html body .ib,html body button.ib,html body button.pwr,html body .ordGo,html body button.more,html body .ib.fbtn,html body button.act,html body button.py,html body .lnkBtn,html body .cashPill,
@@ -1273,6 +1276,7 @@ function render() {
   }
   if (tab !== "open" || q) { $("list").replaceChildren(ordList(shown)); return; }
   if (stSel && !shown.some(o => o.status === stSel)) stSel = "";
+  if (stSel === "נמסר") { $("list").replaceChildren(...dueGroups(shown.filter(o => o.status === "נמסר"))); return; }   // לתשלום: לפי לקוח
   if (stSel) { $("list").replaceChildren(ordList(shown.filter(o => o.status === stSel).sort((a, b) => (a.time || "").localeCompare(b.time || "")))); return; }
   // פתוחות: קודם מה שצריך לטפל בו עכשיו (חדשות + שעה שעברה), אחר כך בדרך, ואז שאושרו
   const late = o => { const t = parseEta(o.eta).time, dl = deadlineOf(o); return (o.status === "אושרה" || o.status === "נאסף") && ((t && etaMin(t) <= 0) || (dl && dl.d < Date.now())); };
@@ -1855,6 +1859,28 @@ function showRcptDone(o, title, sub, href, shareUrl) {
     el("p", { className: "etaHint", textContent: sub }),
     href ? el("a", { className: "etaGo pdOpen", href, target: "_blank", rel: "noopener", textContent: "פתיחת הקבלה" }) : null, wa);
 }
+// "לתשלום": מחולק לפי לקוח (החוב הגדול ראשון), בתוך כל לקוח מהישן לחדש. "שולם הכול" מסמן את כל הקבוצה (בלי להפיק קבלה)
+function dueGroups(list) {
+  const by = new Map();
+  list.forEach(o => { const k = (o.customer || "").trim() || "אחר"; if (!by.has(k)) by.set(k, []); by.get(k).push(o); });
+  const sum = l => l.reduce((t, o) => t + priceNum(o), 0);
+  return [...by.entries()].sort((x, y) => sum(y[1]) - sum(x[1])).flatMap(([name, l]) => {
+    l.sort((a, b) => (orderTime(a) || 0) - (orderTime(b) || 0));
+    const head = el("div", { className: "payGrp" },
+      el("div", { className: "pgT" }, el("b", { textContent: name }), el("small", { textContent: `${l.length === 1 ? "משלוח 1" : l.length + " משלוחים"} · ₪${sum(l)}` })),
+      el("button", { type: "button", className: "pgAll", onclick: () => payAll(l, name) }, "שולם הכול"));
+    return [head, ordList(l)];
+  });
+}
+function payAll(l, name) {
+  if (!confirm(`לסמן ${l.length} משלוחים של ${name} (₪${l.reduce((t, o) => t + priceNum(o), 0)}) כשולמו?\nלא תופק קבלה.`)) return;
+  let bad = 0;
+  Promise.all(l.map(o => { const undo = optApply(o, { paid: true });
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setPaid", key, no: o.no, paid: true }) })
+      .then(() => undo.posted()).catch(() => { bad++; undo(); }); }))
+    .then(() => { if (bad) alert(`${bad} מתוך ${l.length} לא נשלחו – בדוק חיבור ונסה שוב`); setTimeout(load, 1200); });
+}
+
 function setPaid(o, paid, btn) {
   const undo = optApply(o, { paid });
   fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setPaid", key, no: o.no, paid }) })
