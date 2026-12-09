@@ -28,7 +28,7 @@
 
 :root{
   /* פונט */
-  --font: Rubik, Heebo, system-ui, sans-serif;
+  --font: "Google Sans", Rubik, Heebo, system-ui, sans-serif;
 
   /* צבעי מותג */
   --ac:#ff5a1f; --ac-fill:#ea580c; --ac-tx:#b83b0b; --ac-soft:#fff1eb;
