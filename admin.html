@@ -834,8 +834,9 @@ section.oc.fresh{box-shadow:0 0 0 2px var(--ac)}
 /* ===== כותרת: חיפוש + רענון; זמינות בשורה אחת; שורת סטטוס אחת במקום לשוניות ===== */
 .hbtns{display:flex;gap:6px}
 #addOpen{background:var(--tx)!important;color:var(--bg)!important;border-color:transparent!important}
-.hbtns>.ib:not(#hMenu){display:none!important}
+.hbtns>.ib:not(#hMenu):not(#refresh){display:none!important}
 #hMenu{position:relative}
+#refresh{order:-1}
 #hMenu .mdot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--ok-fill);box-shadow:0 0 0 2px var(--bg)}
 #hMenu .mdot.off{background:var(--err)}
 .hMenuPop{position:fixed;z-index:60;min-width:230px;background:var(--card);border-radius:var(--r-lg,16px);box-shadow:0 8px 30px #0006,0 0 0 1px var(--line);padding:4px 0;display:none}
@@ -2037,7 +2038,6 @@ $("hNotice").onclick = () => $("noticeRow").onclick();
       ["store", "זמינות להזמנות", avail.available ? "פתוח" : "סגור", "hAvail"],
       ["message-square-text", "הודעה ללקוחות", notice.on ? "מוצגת" : "כבויה", "hNotice"]];
     if (view === "orders") items.push(["search", "חיפוש והיסטוריה", "", "hSearch"]);
-    items.push(["refresh-cw", "רענון", "", "refresh"]);
     pop.replaceChildren(...items.map(([ic, t, st, id]) => el("button", { type: "button", role: "menuitem", onclick: () => { close(); $(id).click(); } },
       ico(ic, "s"), t, st ? el("small", { textContent: st }) : null)));
     const r = $("hMenu").getBoundingClientRect(); pop.style.top = (r.bottom + 8) + "px"; pop.style.left = Math.max(12, r.left) + "px";
