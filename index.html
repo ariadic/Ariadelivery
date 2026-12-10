@@ -489,7 +489,7 @@ label.lab,#orderForm .card > h2,#orderForm > section > h2{margin-right:0;margin-
 .etaBig.due .eIc{background:var(--tx);color:var(--on-fill)}
 .qty{display:flex;align-items:center;gap:14px;background:var(--fill);border-radius:var(--r-md);padding:6px;width:max-content}
 .qty button{width:48px;height:var(--h-md);margin:0;border:0;border-radius:var(--r-sm);background:var(--card);color:var(--tx);font:600 var(--fs-xl)/1 inherit;box-shadow:0 1px 3px #0001;cursor:pointer;padding:0}
-.qty button:disabled{opacity:.35}.qty b{min-width:28px;text-align:center;font-size:var(--fs-lg)}.qty span{color:var(--mu);font-size:var(--fs-sm);padding-left:10px}
+.qty.bad{outline:2px solid var(--err)}.qty button:disabled{opacity:.35}.qty b{min-width:28px;text-align:center;font-size:var(--fs-lg)}.qty span{color:var(--mu);font-size:var(--fs-sm);padding-left:10px}
 /* תשלום באתר + לוגואים */
 #payChips.payOnline label{min-height:64px}
 .pbd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;width:100%}
@@ -1330,9 +1330,10 @@ const URGENT_EXTRA = CUSTOMER ? (CUSTOMER.urgentExtra || 0) : CONFIG.urgentExtra
 const NO_URGENT = true;   // "דחוף" הוסר מהאתר (אף אחד לא השתמש). הקוד נשאר אם ירצו להחזיר
 // כמות פריטים במקום "מה שולחים" (מוגדר בדף הניהול, למשל לחוות החיות)
 const QTY = !!(CUSTOMER && CUSTOMER.qty);
-let qtyN = 1;
+let qtyN = 1;   // בדף מצומצם (LITE) מתחיל מ-0: הלקוח חייב לבחור כמות בעצמו
 // "דף מצומצם" (מוגדר בדף הניהול, למשל לחוות החיות ארז): גודל משלוח + כמות פריטים, בית פרטי / בניין, היום / מחר, שולם / לא שולם + סכום לגבייה במזומן
 const LITE = !!(CUSTOMER && CUSTOMER.lite);
+if (LITE) qtyN = 0;
 const qtyTxt = () => qtyN === 1 ? "פריט 1" : `${qtyN} פריטים`;
 const itemVal = () => QTY ? qtyTxt() : LITE ? `${val("size")} · ${qtyTxt()}` : val("size");
 if (QTY || LITE) {
@@ -1340,9 +1341,9 @@ if (QTY || LITE) {
   $("qtyBox").classList.add("wide");                      // מונה כמות: לאורך כל השורה בכל הדפים
   if (LITE && !QTY) $("qtyBox").querySelector("span").textContent = "כמות פריטים";
   if (QTY) { $("sizeChips").style.display = "none"; $("sizeLabel").textContent = "כמה פריטים?"; }
-  const paint = () => { $("qtyN").textContent = qtyN; $("qtyMinus").disabled = qtyN <= 1; };
-  $("qtyMinus").onclick = () => { if (qtyN > 1) qtyN--; paint(); };
-  $("qtyPlus").onclick = () => { if (qtyN < 99) qtyN++; paint(); };
+  const paint = () => { $("qtyN").textContent = qtyN || "—"; $("qtyMinus").disabled = qtyN <= 1; };
+  $("qtyMinus").onclick = () => { if (qtyN > 1) qtyN--; paint(); $("qtyBox").classList.remove("bad"); paintMiss(); };
+  $("qtyPlus").onclick = () => { if (qtyN < 99) qtyN++; paint(); $("qtyBox").classList.remove("bad"); paintMiss(); };
   paint();
 }
 const destOf = label => DESTS.find(d => d.label === label) || null;
@@ -1861,6 +1862,7 @@ function validate() {
   // פרטי האיסוף מוסתרים (שורה למעלה) אבל משהו בהם חסר – פותחים אותם
   if (!fixedPick && $("pickupCard").style.display === "none" && ["pName", "pStreet", "pNum", "pCity", "pPhone"].some(id => $(id).classList.contains("bad"))) showPickup();
   if (LITE) {
+    ok = check("qtyBox", qtyN >= 1) && ok;
     ok = check("cashSeg", !!cashVal()) && ok;
     if (cashVal() === "unpaid") ok = check("cashAmt", cashAmt() > 0) && ok;
   }
@@ -1873,14 +1875,14 @@ function validate() {
 document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", () => el.classList.remove("bad")));
 
 /* ---------- "מה חסר": שורה מעל כפתור השליחה, אחרי ניסיון שליחה שנכשל ---------- */
-const MISS_LABELS = { pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
+const MISS_LABELS = { qtyBox: "כמות פריטים", pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
   dCity: "יעד", dStreet: "רחוב המסירה", dNum: "מספר בניין במסירה", dName: "שם המקבל", dPhone: "טלפון המקבל", termsOk: "אישור התקנון", cashSeg: "שולם או לא שולם", cashAmt: "הסכום לגבייה" };
 function missing() {
   const fixedPick = CUSTOMER && CUSTOMER.fixedPickup, nameOpt = CUSTOMER && CUSTOMER.nameOptional;
   const ids = (fixedPick ? [] : ["pCity", "pStreet", "pNum", "pName", "pPhone"]).concat(["dCity", "dStreet", "dNum", "dName", "dPhone"])
     .filter(id => !(nameOpt && id === "dName"));
   const out = ids.filter(id => (id === "pPhone" || id === "dPhone") ? !phoneOk($(id).value) : $(id).value.trim() === "");
-  if (LITE) { if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
+  if (LITE) { if (qtyN < 1) out.push("qtyBox"); if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
   if (!$("termsOk").checked) out.push("termsOk");
   return out;
 }
