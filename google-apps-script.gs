@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-10a";
+const CODE_VERSION = "2026-12-10b";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -482,6 +482,7 @@ function setRecipientFields(sheet, row, o) {
   if (o.recipient !== undefined) sheet.getRange(row, COL.recipient).setValue(clean(o.recipient));
   if (o.phone !== undefined) sheet.getRange(row, COL.phone).setValue("'" + clean(o.phone));
   if (o.notes !== undefined) sheet.getRange(row, COL.notes).setValue(clean(o.notes));
+  if (o.item !== undefined) sheet.getRange(row, COL.item).setValue(clean(o.item));
   if (o.pickup !== undefined) sheet.getRange(row, COL.pickup).setValue(clean(o.pickup));
   if (o.pickupPhone !== undefined) sheet.getRange(row, COL.pickupPhone).setValue("'" + clean(o.pickupPhone));
 }
