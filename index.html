@@ -1863,6 +1863,8 @@ function validate() {
   if (!fixedPick && $("pickupCard").style.display === "none" && ["pName", "pStreet", "pNum", "pCity", "pPhone"].some(id => $(id).classList.contains("bad"))) showPickup();
   if (LITE) {
     ok = check("qtyBox", qtyN >= 1) && ok;
+    const bld = $("dType").value === "building";
+    ok = check("dFloor", !bld || $("dFloor").value.trim() !== "") && ok; ok = check("dApt", !bld || $("dApt").value.trim() !== "") && ok;   // בניין: קומה ודירה חובה
     ok = check("cashSeg", !!cashVal()) && ok;
     if (cashVal() === "unpaid") ok = check("cashAmt", cashAmt() > 0) && ok;
   }
@@ -1875,14 +1877,14 @@ function validate() {
 document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", () => el.classList.remove("bad")));
 
 /* ---------- "מה חסר": שורה מעל כפתור השליחה, אחרי ניסיון שליחה שנכשל ---------- */
-const MISS_LABELS = { qtyBox: "כמות פריטים", pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
+const MISS_LABELS = { dFloor: "קומה", dApt: "דירה", qtyBox: "כמות פריטים", pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
   dCity: "יעד", dStreet: "רחוב המסירה", dNum: "מספר בניין במסירה", dName: "שם המקבל", dPhone: "טלפון המקבל", termsOk: "אישור התקנון", cashSeg: "שולם או לא שולם", cashAmt: "הסכום לגבייה" };
 function missing() {
   const fixedPick = CUSTOMER && CUSTOMER.fixedPickup, nameOpt = CUSTOMER && CUSTOMER.nameOptional;
   const ids = (fixedPick ? [] : ["pCity", "pStreet", "pNum", "pName", "pPhone"]).concat(["dCity", "dStreet", "dNum", "dName", "dPhone"])
     .filter(id => !(nameOpt && id === "dName"));
   const out = ids.filter(id => (id === "pPhone" || id === "dPhone") ? !phoneOk($(id).value) : $(id).value.trim() === "");
-  if (LITE) { if (qtyN < 1) out.push("qtyBox"); if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
+  if (LITE) { if (qtyN < 1) out.push("qtyBox"); if ($("dType").value === "building") { if (!$("dFloor").value.trim()) out.push("dFloor"); if (!$("dApt").value.trim()) out.push("dApt"); } if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
   if (!$("termsOk").checked) out.push("termsOk");
   return out;
 }
