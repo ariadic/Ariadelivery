@@ -888,6 +888,14 @@ html body button.nearBtn,html body button.lateChip{border:0!important;background
 html body button.lateChip small{color:var(--mu)!important}
 html.night body .addBtn,html.night body button.nearBtn,html.night body button.lateChip{background:var(--fill)!important;color:var(--tx)!important;box-shadow:none!important}
 html.night body button.lateChip small{color:var(--mu)!important}
+/* קוביות סטטוס: אותו רוחב, גבוהות (לא מעוכות), פס לחיצה בתחתית; הנבחרת עם מסגרת שחורה */
+html body .stStrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html body .stStrip .stc{position:relative;flex-direction:column;gap:2px;min-height:76px;padding:8px 4px 14px;background:var(--fill);border:1.5px solid transparent;color:var(--tx2);font-size:var(--fs-sm)}
+html body .stStrip .stc b{font-size:var(--fs-xl,22px)}
+html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;margin-left:-8px;width:16px;height:3px;border-radius:2px;background:var(--ln,#cfcfd4)}
+html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
+html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
+html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 <link rel="stylesheet" href="components.css?v=5">
