@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-09e";
+const CODE_VERSION = "2026-12-10a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -112,9 +112,11 @@ function doPost(e) {
       }
     }
     addStatusDropdown(sheet, sheet.getLastRow());
+    SpreadsheetApp.flush();
+    lock.releaseLock();          // ההזמנה שמורה – משחררים את הנעילה לפני ההתראות כדי שלא יחסמו הזמנות ופעולות אחרות
 
-    // התראה לאייפון (ntfy) – תקלה בהתראה לא מבטלת את ההזמנה
-    notifyPhone(o);
+    // התראה לאייפון – תקלה בהתראה לא מבטלת את ההזמנה
+    try { notifyPhone(o); } catch (nErr) {}
 
     // ההזמנה כבר שמורה בטבלה – תקלה במייל לא מבטלת אותה
     try {
@@ -839,8 +841,13 @@ function doGetInner(e) {
   if (p.action === "availability") return json(Object.assign({ ok: true }, getAvailability()));
   const needRows = p.action === "history" || p.action === "status" || p.action === "list";
   const sheet = needRows ? getSheet() : null;
-  const rows = sheet && sheet.getLastRow() > 1
-    ? sheet.getRange(2, 1, sheet.getLastRow() - 1, HEADERS.length).getDisplayValues() : [];
+  // מהירות: ללקוח (סטטוס/היסטוריה, נשאל כל 15 שניות) קוראים רק את 800 השורות האחרונות – הזמנות ישנות יותר כבר סגורות.
+  // למנהל ("list") קוראים הכול.
+  const rowCap = p.action === "list" ? 0 : 800;
+  const lastRow = sheet ? sheet.getLastRow() : 0;
+  const firstRow = rowCap && lastRow - rowCap + 1 > 2 ? lastRow - rowCap + 1 : 2;
+  const rows = sheet && lastRow > 1
+    ? sheet.getRange(firstRow, 1, lastRow - firstRow + 1, HEADERS.length).getDisplayValues() : [];
 
   // לדף מצומצם (למשל ארז): המקבלים שהלקוח שלח אליהם בעבר – להשלמה אוטומטית. רק ללקוח שהוגדר "דף מצומצם", לפי הקוד האישי שלו
   if (p.action === "recipients") {
