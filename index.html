@@ -1843,8 +1843,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 /* ---------- בדיקות ---------- */
 const phoneOk = s => /^0\d{8,9}$/.test(s.replace(/\D/g, "").replace(/^972/, "0"));
 function check(id, ok) { $(id).classList.toggle("bad", !ok); return ok; }
-// קומה ודירה (במלון: מספר חדר) – חובה לכל הלקוחות כשהמסירה בבניין או במלון
-const floorReq = () => ({ building: ["dFloor", "dApt"], hotel: ["dApt"] })[$("dType").value] || [];
+// קומה ודירה (במלון: מספר חדר) – חובה לכל הלקוחות כשהמסירה בבניין או במלון, חוץ מלקוח שסומן בניהול "קומה ודירה לא חובה"
+const floorReq = () => (CUSTOMER && CUSTOMER.floorApt) ? [] : ({ building: ["dFloor", "dApt"], hotel: ["dApt"] })[$("dType").value] || [];
 function validate() {
   let ok = true;
   if (isOnline() && $("dCity").value === OTHER_CITY) { payProblem("ליעד שלא ברשימה המחיר נקבע בשיחה, ולכן אי אפשר לשלם באתר"); return false; }
