@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* הגדלה יחסית של כל הדף (טקסט, כפתורים, אייקונים ומרווחים ביחד) לקריאה בנהיגה: בטלפון אנכי הדף "רחב" 340 במקום 390 */
+(function(){var mt=document.querySelector('meta[name=viewport]'),orig=mt.content;
+function f(){try{var phone=Math.min(screen.width,screen.height)<=500,portrait=window.matchMedia("(orientation:portrait)").matches;
+mt.content=phone&&portrait?"width=340, user-scalable=no, viewport-fit=cover":orig}catch(e){}}
+f();window.addEventListener("orientationchange",function(){setTimeout(f,200)});window.addEventListener("resize",f)})();
+</script>
 <meta name="robots" content="noindex">
 <title>Ari Delivery – ניהול הזמנות</title>
 <meta name="theme-color" content="#ffffff">
@@ -896,9 +903,6 @@ html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;
 html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
 html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
 html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
-/* טקסט גדול וברור (קריאה תוך כדי נסיעה): כל גדלי הטקסט בדף הניהול גדלים ב-2px */
-html body{--fs-xs:14px;--fs-sm:16px;--fs-md:18px;--fs-lg:22px;--fs-xl:30px}
-html body .stStrip .stc{font-size:var(--fs-sm)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 <link rel="stylesheet" href="components.css?v=5">
