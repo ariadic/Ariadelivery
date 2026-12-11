@@ -896,6 +896,9 @@ html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;
 html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
 html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
 html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
+/* טקסט גדול וברור (קריאה תוך כדי נסיעה): כל גדלי הטקסט בדף הניהול גדלים ב-2px */
+html body{--fs-xs:14px;--fs-sm:16px;--fs-md:18px;--fs-lg:22px;--fs-xl:30px}
+html body .stStrip .stc{font-size:var(--fs-sm)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 <link rel="stylesheet" href="components.css?v=5">
