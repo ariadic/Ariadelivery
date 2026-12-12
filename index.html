@@ -1062,15 +1062,6 @@ html body .moreF{border:0!important;background:var(--fill)!important}
 
   <section class="card" id="historyCard" style="display:none">
     <div class="hhead"><h2>ההזמנות שלי</h2><button type="button" class="ib" id="histBack" aria-label="חזרה להזמנה"><svg class="ic s"><use href="#i-x"/></svg></button></div>
-    <h3 class="hsec" id="histNowH">עכשיו</h3>
-    <ul class="hist" id="histNow"></ul>
-    <h3 class="hsec" id="histPastH">קודמות</h3>
-    <ul class="hist" id="historyToday"></ul>
-    <div id="historyOlderBox" style="display:none">
-      <h3 class="sub">ימים קודמים שעוד לא נמסרו</h3>
-      <ul class="hist" id="historyOlder"></ul>
-    </div>
-    <div class="statusNote" id="statusNote"></div>
     <div id="histSum">
       <h3 class="hsec" id="histSumH">סיכום</h3>
       <div class="hseg" id="histPeriod">
@@ -1087,6 +1078,15 @@ html body .moreF{border:0!important;background:var(--fill)!important}
         <button type="button" id="histPrint"><svg class="ic s"><use href="#i-printer"/></svg><span>הדפסה / PDF</span></button>
       </div>
     </div>
+    <h3 class="hsec" id="histNowH">עכשיו</h3>
+    <ul class="hist" id="histNow"></ul>
+    <h3 class="hsec" id="histPastH">קודמות</h3>
+    <ul class="hist" id="historyToday"></ul>
+    <div id="historyOlderBox" style="display:none">
+      <h3 class="sub">ימים קודמים שעוד לא נמסרו</h3>
+      <ul class="hist" id="historyOlder"></ul>
+    </div>
+    <div class="statusNote" id="statusNote"></div>
     <button type="button" class="secondary" id="historyRefresh" style="display:none"></button>
     <button type="button" class="secondary" id="historyClose" style="display:none">חזרה להזמנה</button>
   </section>
