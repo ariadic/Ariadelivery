@@ -2329,7 +2329,7 @@ function openReport(c, ym) {
   const tile = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
   const short = a => String(a || "").split(", ").pop().split(" – ").pop();
   const text = () => {
-    const lines = list.map(o => `${(o.date || "").slice(0, 5)} · ${o.recipient} – ${String(o.address || "").split(", ")[0]} · ₪${priceNum(o)}${o.paid ? " ✓" : ""}`);
+    const lines = list.map(o => `${(o.date || "").slice(0, 5)} · ${o.recipient} – ${o.address || ""} · ₪${priceNum(o)}${o.paid ? " ✓" : ""}`);
     return `שלום ${c.name} 👋\nסיכום משלוחים – ${ymName(ym)}\n\n📦 ${list.length} משלוחים · סה״כ ₪${total}\n✅ שולם: ₪${total - due}\n⏳ נשאר לתשלום: ₪${due}\n\n*פירוט:*\n` +
       lines.join("\n") + "\n\n(✓ = שולם)\nתודה! Ari Delivery 🚙";
   };
@@ -2353,7 +2353,7 @@ function openReport(c, ym) {
       if (enc.length > 6000) {        // דוח ארוך מאוד: קישור ווצאפ ארוך מדי עלול להיחתך, לכן מעתיקים ללוח ופותחים את הצ'אט – רק להדביק
         try { navigator.clipboard.writeText(t); } catch (e) {}
         window.open(waTo(c.phone).replace(/\?text=$/, ""), "_blank");
-        alert("הדוח ארוך (" + list.length + " משלוחים), לכן הועתק. הדבק אותו בצ'אט.");
+        alert("הדוח ארוך (" + list.length + " משלוחים) ולכן הועתק במלואו. הדבק אותו בצ'אט ושלח.");
         return;
       }
       window.open(waTo(c.phone) + enc, "_blank");
