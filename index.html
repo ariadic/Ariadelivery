@@ -1062,19 +1062,10 @@ html body .moreF{border:0!important;background:var(--fill)!important}
 
   <section class="card" id="historyCard" style="display:none">
     <div class="hhead"><h2>ההזמנות שלי</h2><button type="button" class="ib" id="histBack" aria-label="חזרה להזמנה"><svg class="ic s"><use href="#i-x"/></svg></button></div>
-    <h3 class="hsec" id="histNowH">עכשיו</h3>
-    <ul class="hist" id="histNow"></ul>
-    <h3 class="hsec" id="histPastH">קודמות</h3>
-    <ul class="hist" id="historyToday"></ul>
-    <div id="historyOlderBox" style="display:none">
-      <h3 class="sub">ימים קודמים שעוד לא נמסרו</h3>
-      <ul class="hist" id="historyOlder"></ul>
-    </div>
-    <div class="statusNote" id="statusNote"></div>
     <div id="histSum">
       <h3 class="hsec" id="histSumH">סיכום</h3>
       <div class="hseg" id="histPeriod">
-        <button type="button" data-p="today">היום</button><button type="button" data-p="month" class="on">החודש</button><button type="button" data-p="last">חודש קודם</button><button type="button" data-p="range">טווח</button>
+        <button type="button" data-p="today">היום</button><button type="button" data-p="month" class="on">החודש</button><button type="button" data-p="week">השבוע</button><button type="button" data-p="range">טווח</button>
       </div>
       <div class="hrange" id="histRange" style="display:none">
         <label><span>מתאריך</span><input type="date" id="histFrom"></label>
@@ -1087,6 +1078,15 @@ html body .moreF{border:0!important;background:var(--fill)!important}
         <button type="button" id="histPrint"><svg class="ic s"><use href="#i-printer"/></svg><span>הדפסה / PDF</span></button>
       </div>
     </div>
+    <h3 class="hsec" id="histNowH">עכשיו</h3>
+    <ul class="hist" id="histNow"></ul>
+    <h3 class="hsec" id="histPastH">קודמות</h3>
+    <ul class="hist" id="historyToday"></ul>
+    <div id="historyOlderBox" style="display:none">
+      <h3 class="sub">ימים קודמים שעוד לא נמסרו</h3>
+      <ul class="hist" id="historyOlder"></ul>
+    </div>
+    <div class="statusNote" id="statusNote"></div>
     <button type="button" class="secondary" id="historyRefresh" style="display:none"></button>
     <button type="button" class="secondary" id="historyClose" style="display:none">חזרה להזמנה</button>
   </section>
@@ -2381,9 +2381,9 @@ const VOIDST = st => st === "לא פנוי" || st === "בוטלה";
 function periodInfo() {
   const n = new Date();
   if (histPeriod === "today") return { label: `היום ${pad(n.getDate())}/${pad(n.getMonth() + 1)}`, ok: d => d.toDateString() === n.toDateString() };
-  if (histPeriod === "last") {
-    const lm = new Date(n.getFullYear(), n.getMonth() - 1, 1);
-    return { label: `${HMONTHS[lm.getMonth()]} ${lm.getFullYear()}`, ok: d => d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear() };
+  if (histPeriod === "week") {                       // השבוע: מיום ראשון האחרון (תחילת שבוע) ועד עכשיו
+    const s = new Date(n.getFullYear(), n.getMonth(), n.getDate() - n.getDay()), dm = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    return { label: `השבוע ${dm(s)}–${dm(n)}`, ok: d => d >= s && d <= n };
   }
   if (histPeriod === "range") {
     const f = $("histFrom").value, t = $("histTo").value;
@@ -2478,9 +2478,17 @@ function histText(maxLines) {
     (total - paid ? `\n⏳ לא שולם ₪${total - paid}` : "") + "\n\n" + lines.join("\n") +
     (rows.length > maxLines ? `\n…ועוד ${rows.length - maxLines}` : "") + "\n\n(✓ = שולם)";
 }
-$("histWa").addEventListener("click", () => { window.location.href = "https://wa.me/?text=" + encodeURIComponent(histText(60)); });
+// הסיכום תמיד מלא (כל המשלוחים). קישור ארוך מדי עלול להיחתך, ולכן דוח ארוך מועתק ללוח והלקוח מדביק אותו בעצמו
+function sendLong(base, enc, text) {
+  if (enc.length <= 6000) { window.location.href = base + enc; return; }
+  try { navigator.clipboard.writeText(text); } catch (e) {}
+  alert("הסיכום ארוך ולכן הועתק במלואו. הדביקו אותו בהודעה ושלחו.");
+  window.location.href = base.replace(/[?&](text|body)=$/, "");
+}
+$("histWa").addEventListener("click", () => { const t = histText(Infinity); sendLong("https://wa.me/?text=", encodeURIComponent(t), t); });
 $("histMail").addEventListener("click", () => {
-  window.location.href = "mailto:?subject=" + encodeURIComponent(`משלוחים – ${periodInfo().label}`) + "&body=" + encodeURIComponent(histText(50));
+  const t = histText(Infinity), sub = encodeURIComponent(`משלוחים – ${periodInfo().label}`);
+  sendLong("mailto:?subject=" + sub + "&body=", encodeURIComponent(t), t);
 });
 // הדפסה / שמירה כ-PDF: טבלה מסודרת על דף A4
 $("histPrint").addEventListener("click", () => {
