@@ -2329,9 +2329,9 @@ function openReport(c, ym) {
   const tile = (n, t, cls) => el("div", {}, el("b", { className: cls || "", textContent: n }), el("small", { textContent: t }));
   const short = a => String(a || "").split(", ").pop().split(" – ").pop();
   const text = () => {
-    const lines = list.slice(0, 40).map(o => `${(o.date || "").slice(0, 5)} · ${o.recipient} – ${o.address || ""} · ₪${priceNum(o)}${o.paid ? " ✓" : ""}`);
+    const lines = list.map(o => `${(o.date || "").slice(0, 5)} · ${o.recipient} – ${String(o.address || "").split(", ")[0]} · ₪${priceNum(o)}${o.paid ? " ✓" : ""}`);
     return `שלום ${c.name} 👋\nסיכום משלוחים – ${ymName(ym)}\n\n📦 ${list.length} משלוחים · סה״כ ₪${total}\n✅ שולם: ₪${total - due}\n⏳ נשאר לתשלום: ₪${due}\n\n*פירוט:*\n` +
-      lines.join("\n") + (list.length > 40 ? `\n…ועוד ${list.length - 40}` : "") + "\n\n(✓ = שולם)\nתודה! Ari Delivery 🚙";
+      lines.join("\n") + "\n\n(✓ = שולם)\nתודה! Ari Delivery 🚙";
   };
   const rows = list.length ? list.map(o => el("div", { className: "rl" },
       el("span", { className: "d", textContent: (o.date || "").slice(0, 5) }),
@@ -2348,7 +2348,16 @@ function openReport(c, ym) {
     el("div", { className: "kpi" }, tile(list.length, "משלוחים"), tile("₪" + total, "סה״כ"), tile("₪" + due, "נשאר לתשלום", "or")),
     el("div", { className: "rls" }, ...rows),
     el("p", { className: "note", textContent: "מתוך ההזמנות של חצי השנה האחרונה · בלי הזמנות שבוטלו / \"לא פנוי\"" }),
-    el("button", { type: "button", className: "waRep", disabled: !list.length, onclick: () => window.open(waTo(c.phone) + encodeURIComponent(text()), "_blank") },
+    el("button", { type: "button", className: "waRep", disabled: !list.length, onclick: () => {
+      const t = text(), enc = encodeURIComponent(t);
+      if (enc.length > 6000) {        // דוח ארוך מאוד: קישור ווצאפ ארוך מדי עלול להיחתך, לכן מעתיקים ללוח ופותחים את הצ'אט – רק להדביק
+        try { navigator.clipboard.writeText(t); } catch (e) {}
+        window.open(waTo(c.phone).replace(/\?text=$/, ""), "_blank");
+        alert("הדוח ארוך (" + list.length + " משלוחים), לכן הועתק. הדבק אותו בצ'אט.");
+        return;
+      }
+      window.open(waTo(c.phone) + enc, "_blank");
+    } },
       el("span", { textContent: `שליחת הדוח ל${c.name} בווצאפ` })),
     copyBtn);
   document.body.classList.add("sheetOpen");
