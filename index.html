@@ -1065,7 +1065,7 @@ html body .moreF{border:0!important;background:var(--fill)!important}
     <div id="histSum">
       <h3 class="hsec" id="histSumH">סיכום</h3>
       <div class="hseg" id="histPeriod">
-        <button type="button" data-p="today">היום</button><button type="button" data-p="month" class="on">החודש</button><button type="button" data-p="last">חודש קודם</button><button type="button" data-p="range">טווח</button>
+        <button type="button" data-p="today">היום</button><button type="button" data-p="month" class="on">החודש</button><button type="button" data-p="week">השבוע</button><button type="button" data-p="range">טווח</button>
       </div>
       <div class="hrange" id="histRange" style="display:none">
         <label><span>מתאריך</span><input type="date" id="histFrom"></label>
@@ -2381,9 +2381,9 @@ const VOIDST = st => st === "לא פנוי" || st === "בוטלה";
 function periodInfo() {
   const n = new Date();
   if (histPeriod === "today") return { label: `היום ${pad(n.getDate())}/${pad(n.getMonth() + 1)}`, ok: d => d.toDateString() === n.toDateString() };
-  if (histPeriod === "last") {
-    const lm = new Date(n.getFullYear(), n.getMonth() - 1, 1);
-    return { label: `${HMONTHS[lm.getMonth()]} ${lm.getFullYear()}`, ok: d => d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear() };
+  if (histPeriod === "week") {                       // השבוע: מיום ראשון האחרון (תחילת שבוע) ועד עכשיו
+    const s = new Date(n.getFullYear(), n.getMonth(), n.getDate() - n.getDay()), dm = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+    return { label: `השבוע ${dm(s)}–${dm(n)}`, ok: d => d >= s && d <= n };
   }
   if (histPeriod === "range") {
     const f = $("histFrom").value, t = $("histTo").value;
