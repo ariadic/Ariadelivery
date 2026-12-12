@@ -2478,9 +2478,17 @@ function histText(maxLines) {
     (total - paid ? `\n⏳ לא שולם ₪${total - paid}` : "") + "\n\n" + lines.join("\n") +
     (rows.length > maxLines ? `\n…ועוד ${rows.length - maxLines}` : "") + "\n\n(✓ = שולם)";
 }
-$("histWa").addEventListener("click", () => { window.location.href = "https://wa.me/?text=" + encodeURIComponent(histText(60)); });
+// הסיכום תמיד מלא (כל המשלוחים). קישור ארוך מדי עלול להיחתך, ולכן דוח ארוך מועתק ללוח והלקוח מדביק אותו בעצמו
+function sendLong(base, enc, text) {
+  if (enc.length <= 6000) { window.location.href = base + enc; return; }
+  try { navigator.clipboard.writeText(text); } catch (e) {}
+  alert("הסיכום ארוך ולכן הועתק במלואו. הדביקו אותו בהודעה ושלחו.");
+  window.location.href = base.replace(/[?&](text|body)=$/, "");
+}
+$("histWa").addEventListener("click", () => { const t = histText(Infinity); sendLong("https://wa.me/?text=", encodeURIComponent(t), t); });
 $("histMail").addEventListener("click", () => {
-  window.location.href = "mailto:?subject=" + encodeURIComponent(`משלוחים – ${periodInfo().label}`) + "&body=" + encodeURIComponent(histText(50));
+  const t = histText(Infinity), sub = encodeURIComponent(`משלוחים – ${periodInfo().label}`);
+  sendLong("mailto:?subject=" + sub + "&body=", encodeURIComponent(t), t);
 });
 // הדפסה / שמירה כ-PDF: טבלה מסודרת על דף A4
 $("histPrint").addEventListener("click", () => {
