@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-10b";
+const CODE_VERSION = "2026-12-15a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -58,6 +58,7 @@ function doPost(e) {
     if (o && o.action === "cancelOrder") return cancelOrder(o);
     if (o && o.action === "customerEdit") return customerEdit(o);
     if (o && o.action === "setNear") return setNear(o);
+    if (o && o.action === "setMsg") return setMsg(o);
     if (o && o.action === "setDoneTime") return setDoneTime(o);
     if (o && o.action === "setAvailability") return setAvailability(o);
     if (o && o.action === "setNotice") return setNotice(o);
@@ -211,6 +212,20 @@ function stampStep(sheet, row, status) {
     if (i !== -1) keep.push(status + " " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "HH:mm"));
     sheet.getRange(row, COL.steps).setValue(keep.join("|"));
   } catch (e) {}
+}
+
+// הודעה מארי ללקוח על הזמנה אחת ("ניסיתי למסור ואין כניסה…") – נשמרת בזמני הסטטוס כ"הודעה …" והלקוח רואה אותה בהזמנה.
+// ריקה = מחיקה. כל שינוי סטטוס ("נמסר" וכו') מוחק אותה אוטומטית, כדי שלא תישאר הודעה ישנה.
+function setMsg(o) {
+  if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
+  const sheet = getSheet();
+  const row = findRow(sheet, o.no);
+  if (!row) return json({ ok: false, error: "הזמנה לא נמצאה" });
+  const msg = str(o.msg, 200).replace(/[|\r\n]+/g, " ").trim();
+  const keep = String(sheet.getRange(row, COL.steps).getDisplayValue() || "").split("|").filter(p => p && p.split(" ")[0] !== "הודעה");
+  if (msg) keep.push("הודעה " + msg);
+  sheet.getRange(row, COL.steps).setValue(keep.join("|"));
+  return json({ ok: true });
 }
 
 // שעת המסירה – ארי מתקן ידנית: "16:55" = להציג את השעה הזו, "-" = רק "נמסרה" בלי שעה.
