@@ -819,6 +819,7 @@ html body .moreF{border:0!important;background:var(--fill)!important}
 <main>
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
+  <div class="notice" id="ariNote" style="white-space:pre-line"></div>
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div id="pendingBox"></div>
@@ -1814,7 +1815,13 @@ function checkAvailability() {
 }
 // הודעה קופצת מארי (מזג אוויר, חג…): מוצגת עד שהלקוח לוחץ "הבנתי" – ובפתיחה הבאה של הדף שוב, כל עוד ארי לא כיבה אותה
 let popShown = "";
+// הודעה מארי נשארת גם כפס קבוע בראש הדף (גם אחרי "הבנתי"), כל עוד ארי לא כיבה אותה. אותו דבר "הערה להיום" של הלקוח
+function paintAriNote(text) {
+  const parts = [text, TODAY_NOTE && "היום: " + TODAY_NOTE].filter(Boolean), n = $("ariNote");
+  n.textContent = parts.length ? "הודעה מארי\n" + parts.join("\n") : ""; n.style.display = parts.length ? "block" : "none";
+}
 function showPopup(text) {
+  paintAriNote(text);
   const ov = $("popOv");
   if (!text) { ov.hidden = true; popShown = ""; return; }
   if (popShown === text) return;
