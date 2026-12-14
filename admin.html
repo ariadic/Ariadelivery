@@ -903,6 +903,7 @@ html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;
 html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
 html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
 html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
+.dtl .dMsg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;text-align:start}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 <link rel="stylesheet" href="components.css?v=5">
@@ -1448,6 +1449,30 @@ function card(o) {
   return row;
 }
 
+const ariMsgOf = o => { const m = /(?:^|\|)הודעה ([^|]*)/.exec(o.steps || ""); return m ? m[1] : ""; };
+// הודעה מארי ללקוח על ההזמנה הזו – הלקוח רואה אותה בהזמנה (גם אם לא קרא שום דבר אחר)
+function openMsg(o) {
+  const cur = ariMsgOf(o);
+  const ta = el("textarea", { rows: 4, maxLength: 200, className: "fxIn", placeholder: "למשל: ניסיתי למסור ואין כניסה", value: cur, style: "width:100%;box-sizing:border-box" });
+  const quick = ["ניסיתי להתקשר ואין מענה", "ניסיתי למסור, אין כניסה לבניין", "הכתובת לא ברורה – נא להתקשר אליי", "לא נוכל להגיע היום"];
+  const chips = el("div", { className: "pkChips", style: "flex-wrap:wrap" }, ...quick.map(t => el("button", { type: "button", className: "pkChip", onclick: () => { ta.value = t; } }, el("b", { textContent: t }))));
+  const save = txt => {
+    closeOrder();
+    const steps = String(o.steps || "").split("|").filter(p => p && p.split(" ")[0] !== "הודעה").concat(txt ? ["הודעה " + txt.replace(/[|\r\n]+/g, " ")] : []).join("|");
+    const undo = optApply(o, { steps });
+    fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setMsg", key, no: o.no, msg: txt }) })
+      .then(() => { undo.posted(); setTimeout(load, 1200); })
+      .catch(() => { undo(); alert("ההודעה לא נשלחה – בדוק חיבור ונסה שוב"); });
+  };
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: [o.recipient, splitAddr(o.address)[0]].filter(Boolean).join(" · ") }), el("h2", { textContent: "הודעה ללקוח" })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    el("p", { className: "etaHint", textContent: "הלקוח יראה את ההודעה בהזמנה הזו, בראש הדף. היא נמחקת כשמשנים סטטוס." }),
+    ta, el("div", { style: "height:10px" }), chips, el("div", { style: "height:10px" }),
+    el("button", { type: "button", className: "etaGo", textContent: "שליחה ללקוח", onclick: () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } save(t); } }),
+    cur ? el("button", { type: "button", className: "lnkSkip", textContent: "מחיקת ההודעה", onclick: () => save("") }) : null);
+  document.body.classList.add("sheetOpen");
+}
 // מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
 function openDetail(o) {
   const P = orderParts(o), off = P.off, mt = missText(o), amt = priceTxt(o);
@@ -1465,6 +1490,8 @@ function openDetail(o) {
     collect, mt ? missTag(o) : null,
     nt && !ntHead ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: nt })) : null,
     o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
+    !off && o.status !== "נמסר" ? el("button", { type: "button", className: "secondary dMsg", onclick: () => openMsg(o) }, ico("message-square-text", "s"),
+      el("span", { textContent: ariMsgOf(o) ? "הודעה ללקוח: " + ariMsgOf(o) : "הודעה ללקוח" })) : null,
     P.pickLine, P.etaLine,
     P.act ? (P.act.classList.add("dAct"), P.act) : null,
     el("div", { className: "dFoot" },
@@ -1478,6 +1505,7 @@ function openDetail(o) {
   document.body.classList.add("sheetOpen");
 }
 const detailSig = o => JSON.stringify([o.status, o.eta, o.paid, o.notes, o.address, o.phone, o.pay, o.price, o.steps, o.recipient, o.pickup]);
+
 // הפרטים נשארים פתוחים בזמן שהרשימה מתרעננת: אם ההזמנה השתנתה – מציירים מחדש; אם נעלמה – סוגרים
 function refreshDetail() {
   const d = $("oBody").querySelector(".dtl");

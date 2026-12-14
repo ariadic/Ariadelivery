@@ -805,6 +805,7 @@ html .bType button.on .ic{color:var(--ac-tx)}
 /* ===== כפתורים אחידים (כמו בדף הניהול): כל הפינות --r-md, "הוספת מוצר" משני בלי מסגרת מקווקווית ===== */
 html body button.ib,html body button.ib#hHist,html body button.cpb,html body .clrBtn,html body .pending button,html body .qty button,html body .moreF,html body button.rc{border-radius:var(--r-md)!important}
 html body .moreF{border:0!important;background:var(--fill)!important}
+li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var(--r-md);background:var(--warn-soft);color:var(--warn-tx);font-size:var(--fs-sm);line-height:1.5}li.ho .hmsg b{display:block;font-weight:var(--fw-3)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 </head>
@@ -819,6 +820,7 @@ html body .moreF{border:0!important;background:var(--fill)!important}
 <main>
   <div class="notice" id="closedNotice"></div>
   <div class="notice off" id="availNotice"></div>
+  <div class="notice" id="ariNote" style="white-space:pre-line"></div>
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div id="pendingBox"></div>
@@ -1016,6 +1018,7 @@ html body .moreF{border:0!important;background:var(--fill)!important}
       <div class="etaBig" id="etaBig" style="display:none"><span class="eIc"><svg class="ic"><use id="etaIc" href="#i-clock"/></svg></span><div><small id="etaLbl">זמן הגעה משוער</small><b id="etaTime"></b></div><span class="eLeft" id="etaLeft"></span></div>
       <div class="etaUpd" id="etaUpd" style="display:none"><svg class="ic"><use href="#i-refresh-cw"/></svg><span id="etaUpdT">זמן ההגעה עודכן</span></div>
       <div class="nearBox" id="nearBox" style="display:none"><svg class="ic"><use href="#i-map-pin"/></svg><b>ארי ממש קרוב – עוד כ-5 דקות</b></div>
+      <div class="notice" id="ariOrdMsg" style="display:none;margin:10px 0"></div>
       <div class="trkNo" id="handoffNote" style="display:none;color:var(--text);background:var(--bg)"></div>
       <div class="trkNo" id="trkNo" style="display:none">ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר</div>
       <button type="button" class="primary" id="doneSame" hidden><svg class="ic"><use href="#i-history"/></svg><span>עוד הזמנה לאותו מקבל</span></button>
@@ -1814,7 +1817,13 @@ function checkAvailability() {
 }
 // הודעה קופצת מארי (מזג אוויר, חג…): מוצגת עד שהלקוח לוחץ "הבנתי" – ובפתיחה הבאה של הדף שוב, כל עוד ארי לא כיבה אותה
 let popShown = "";
+// הודעה מארי נשארת גם כפס קבוע בראש הדף (גם אחרי "הבנתי"), כל עוד ארי לא כיבה אותה. אותו דבר "הערה להיום" של הלקוח
+function paintAriNote(text) {
+  const parts = [text, TODAY_NOTE && "היום: " + TODAY_NOTE].filter(Boolean), n = $("ariNote");
+  n.textContent = parts.length ? "הודעה מארי\n" + parts.join("\n") : ""; n.style.display = parts.length ? "block" : "none";
+}
 function showPopup(text) {
+  paintAriNote(text);
   const ov = $("popOv");
   if (!text) { ov.hidden = true; popShown = ""; return; }
   if (popShown === text) return;
@@ -2104,6 +2113,7 @@ function paintTrack(st, eta, steps) {
   if (du) { $("dueTime").textContent = (du.day ? du.day + " " : "היום ") + du.time; $("dueBox").querySelector("small").textContent = du.sched ? "מתוזמן ל" : "צריך להגיע עד"; }
   $("doneH").textContent = DONE_H[st] || DONE_H["חדשה"];
   const hm = st === "נמסר" ? /(?:^|\|)מסירה ([^|]*)/.exec(steps || "") : null;
+  { const am = st === "נמסר" ? "" : ariMsgOf(steps), mb = $("ariOrdMsg"); mb.textContent = am ? "הודעה מארי: " + am : ""; mb.style.display = am ? "" : "none"; }
   $("handoffNote").textContent = hm ? hm[1] : ""; $("handoffNote").style.display = hm ? "" : "none";
   const bad = st === "לא פנוי" || st === "בוטלה";
   document.querySelector("#doneBox .done").classList.toggle("void", bad);
@@ -2612,6 +2622,7 @@ const HST = {
   "בוטלה":   { t: "בוטלה", c: "r", i: "circle-x", n: 0 },
 };
 let histEtas = {}, histSteps = {}, histOpen = {};
+const ariMsgOf = s => { const m = /(?:^|\|)הודעה ([^|]*)/.exec(s || ""); return m ? m[1] : ""; };   // הודעה מארי על ההזמנה
 const parseSteps = s => { const o = {}; String(s || "").split("|").forEach(p => { const [k, v] = p.split(" "); if (k && v) o[k] = v; }); return o; };
 const hhmm = t => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
 function svgUse(id, cls) { return `<svg class="ic${cls ? " " + cls : ""}"><use href="#i-${id}"/></svg>`; }
@@ -2677,6 +2688,9 @@ function paintRow(li, x) {
   const ec = etaCard(st, histEtas[x.no]); if (ec) ex.append(ec);
   if (st === "נאסף" && e.near) { const nb = document.createElement("div"); nb.className = "nearBox"; nb.innerHTML = svgUse("map-pin") + "<b>ארי ממש קרוב – עוד כ-5 דקות</b>"; ex.append(nb); }
   if (st === "לא פנוי") { const w = document.createElement("div"); w.className = "warn"; w.textContent = "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר"; ex.append(w); }
+  li.querySelectorAll(":scope > .hmsg").forEach(n => n.remove());
+  const am = ariMsgOf(histSteps[x.no]);                 // הודעה מארי: תמיד גלויה, גם כשההזמנה סגורה
+  if (am) { const m = document.createElement("div"); m.className = "hmsg"; const b = document.createElement("b"); b.textContent = "הודעה מארי"; m.append(b, document.createTextNode(am)); li.insertBefore(m, li.querySelector(".hbar")); }
   const det = document.createElement("div"); det.className = "hdet";
   const paidTxt = typeof x.paid === "boolean" && st !== "בוטלה" && st !== "לא פנוי" ? (x.paid ? "שולם" : "לא שולם") : "";
   det.textContent = [x.item, money, x.pay].filter(Boolean).join(" · ");
