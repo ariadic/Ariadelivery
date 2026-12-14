@@ -1886,9 +1886,51 @@ function dueGroups(list) {
     l.sort((a, b) => (orderTime(a) || 0) - (orderTime(b) || 0));
     const head = el("div", { className: "payGrp" },
       el("div", { className: "pgT" }, el("b", { textContent: name }), el("small", { textContent: `${l.length === 1 ? "משלוח 1" : l.length + " משלוחים"} · ₪${sum(l)}` })),
-      el("button", { type: "button", className: "pgAll", onclick: () => payAll(l, name) }, "שולם הכול"));
+      el("button", { type: "button", className: "pgAll", onclick: () => openPayRange(l, name) }, "שולם הכול"));
     return [head, ordList(l)];
   });
+}
+// "שולם הכול" לפי תקופה: הכול / שבוע שעבר / השבוע / תאריכים – רק המשלוחים בתקופה מסומנים שולם ויוצאת עליהם קבלה אחת
+function openPayRange(l, name) {
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, dm = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const weekStart = new Date(today); weekStart.setDate(today.getDate() - today.getDay());      // תחילת שבוע = יום ראשון
+  const lastStart = new Date(weekStart), lastEnd = new Date(weekStart);
+  lastStart.setDate(weekStart.getDate() - 7); lastEnd.setDate(weekStart.getDate() - 1);
+  const dayOf = o => { const t = orderTime(o); if (!t) return null; const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
+  const days = l.map(dayOf).filter(Boolean).sort((a, b) => a - b);
+  let mode = "all", from = days[0] || today, to = days[days.length - 1] || today;
+  const off = new Set();                                   // משלוחים שהוצאו ידנית מהתקופה
+  const fIn = el("input", { type: "date", className: "pdEmail", value: ymd(from) }), tIn = el("input", { type: "date", className: "pdEmail", value: ymd(to) });
+  const modes = [["all", "הכול"], ["last", "שבוע שעבר"], ["week", "השבוע"], ["range", "תאריכים"]];
+  const segs = modes.map(([m, t]) => el("button", { type: "button", className: "pkChip", onclick: () => { mode = m; if (m === "last") { from = lastStart; to = lastEnd; } else if (m === "week") { from = weekStart; to = today; } else if (m === "all") { from = days[0] || today; to = days[days.length - 1] || today; } off.clear(); paint(); } }, el("b", { textContent: t })));
+  const rangeBox = el("div", { style: "display:flex;gap:8px;margin:8px 0" }, el("label", { style: "flex:1" }, el("small", { textContent: "מתאריך" }), fIn), el("label", { style: "flex:1" }, el("small", { textContent: "עד תאריך" }), tIn));
+  const list = el("div", {}), sumEl = el("div", { className: "etaHint", style: "font-weight:700;margin:10px 0" });
+  const go = el("button", { type: "button", className: "etaGo" });
+  const inRange = o => { if (mode === "all") return true; const d = dayOf(o); return !!d && d >= from && d <= to; };
+  const picked = () => l.filter(o => inRange(o) && !off.has(o.no));
+  const syncRange = () => { if (fIn.value) from = new Date(fIn.value + "T00:00:00"); if (tIn.value) to = new Date(tIn.value + "T00:00:00"); off.clear(); paint(); };
+  [fIn, tIn].forEach(i => i.addEventListener("change", () => { mode = "range"; syncRange(); }));
+  function paint() {
+    segs.forEach((b, i) => b.classList.toggle("on", modes[i][0] === mode));
+    rangeBox.style.display = mode === "all" ? "none" : "";
+    if (mode !== "range") { fIn.value = ymd(from); tIn.value = ymd(to); }
+    const inR = l.filter(inRange), sel = picked(), sum = sel.reduce((t, o) => t + priceNum(o), 0);
+    list.replaceChildren(...inR.map(o => { const cb = el("input", { type: "checkbox", checked: !off.has(o.no), onchange: () => { cb.checked ? off.delete(o.no) : off.add(o.no); paint(); } });
+      return el("label", { className: "rl", style: "cursor:pointer" }, cb, el("span", { className: "d", textContent: (dayOf(o) ? dm(dayOf(o)) : "") }),
+        el("span", { className: "w", textContent: `${o.recipient || ""} · ${o.address || ""}` }), el("b", { textContent: "₪" + priceNum(o) })); }));
+    if (!inR.length) list.replaceChildren(el("p", { className: "etaHint", textContent: "אין משלוחים בתקופה הזו" }));
+    sumEl.textContent = `${sel.length} משלוחים · ₪${sum}`;
+    go.disabled = !sel.length; go.textContent = sel.length ? `המשך · ${sel.length} משלוחים · ₪${sum}` : "אין משלוחים לסמן";
+  }
+  go.onclick = () => { const sel = picked(); if (sel.length) { closeOrder(); payAll(sel, name); } };
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${l.length} משלוחים · ₪${l.reduce((t, o) => t + priceNum(o), 0)}` }), el("h2", { textContent: name })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    el("p", { className: "etaHint", textContent: "על איזו תקופה לסמן שולם ולהפיק קבלה אחת?" }),
+    el("div", { className: "pkChips" }, ...segs), rangeBox, list, sumEl, go);
+  paint();
+  document.body.classList.add("sheetOpen");
 }
 function payAll(l, name) { if (morning.keys) openGroupPaid(l, name); else markAll(l, name); }
 // קבלה אחת לכל המשלוחים של הלקוח: חלון בחירת אמצעי תשלום / שם / מייל, ובמורנינג יוצאת קבלה אחת עם שורה לכל משלוח
