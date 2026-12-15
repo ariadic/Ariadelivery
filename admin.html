@@ -1453,7 +1453,7 @@ const ariMsgOf = o => { const m = /(?:^|\|)הודעה ([^|]*)/.exec(o.steps || "
 // הודעה מארי ללקוח על ההזמנה הזו – הלקוח רואה אותה בהזמנה (גם אם לא קרא שום דבר אחר)
 function openMsg(o) {
   const cur = ariMsgOf(o);
-  const ta = el("textarea", { rows: 4, maxLength: 200, className: "fxIn", placeholder: "למשל: ניסיתי למסור ואין כניסה", value: cur, style: "width:100%;box-sizing:border-box" });
+  const ta = el("textarea", { rows: 4, maxLength: 200, placeholder: "למשל: ניסיתי למסור ואין כניסה", value: cur, style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--tx);border-radius:var(--r-md);padding:12px;font:inherit;font-size:var(--fs-md);resize:none" });
   const quick = ["ניסיתי להתקשר ואין מענה", "ניסיתי למסור, אין כניסה לבניין", "הכתובת לא ברורה – נא להתקשר אליי", "לא נוכל להגיע היום"];
   const chips = el("div", { className: "pkChips", style: "flex-wrap:wrap" }, ...quick.map(t => el("button", { type: "button", className: "pkChip", onclick: () => { ta.value = t; } }, el("b", { textContent: t }))));
   const save = txt => {
@@ -1469,8 +1469,15 @@ function openMsg(o) {
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     el("p", { className: "etaHint", textContent: "הלקוח יראה את ההודעה בהזמנה הזו, בראש הדף. היא נמחקת כשמשנים סטטוס." }),
     ta, el("div", { style: "height:10px" }), chips, el("div", { style: "height:10px" }),
-    el("button", { type: "button", className: "etaGo", textContent: "שליחה ללקוח", onclick: () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } save(t); } }),
-    cur ? el("button", { type: "button", className: "lnkSkip", textContent: "מחיקת ההודעה", onclick: () => save("") }) : null);
+    el("button", { type: "button", className: "etaGo", textContent: "שליחה ללקוח + ווצאפ", onclick: () => {
+      const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+      const ph = String(o.phone || "").replace(/\D/g, "").replace(/^972/, "0"), nm = String(o.recipient || "").trim(), st = (() => { const P = orderParts(o); return P.street || P.area || ""; })();
+      const txt = `היי${nm ? " " + nm : ""}, זה ארי מ-Ari Delivery 🚙\nלגבי המשלוח${st ? " ל" + st : ""}:\n${t}`;
+      window.open("https://wa.me/" + (/^05\d{8}$/.test(ph) ? "972" + ph.slice(1) : "") + "?text=" + encodeURIComponent(txt), "_blank");   // נפתח מיד בלחיצה (אחרת הדפדפן חוסם)
+      save(t);
+    } }),
+    el("button", { type: "button", className: "secondary", style: "margin-top:8px", textContent: "שמירה באפליקציה בלבד", onclick: () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } save(t); } }),
+    ...(cur ? [el("button", { type: "button", className: "lnkSkip", textContent: "מחיקת ההודעה", onclick: () => save("") })] : []));
   document.body.classList.add("sheetOpen");
 }
 // מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
