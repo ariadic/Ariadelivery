@@ -806,6 +806,8 @@ html .bType button.on .ic{color:var(--ac-tx)}
 html body button.ib,html body button.ib#hHist,html body button.cpb,html body .clrBtn,html body .pending button,html body .qty button,html body .moreF,html body button.rc{border-radius:var(--r-md)!important}
 html body .moreF{border:0!important;background:var(--fill)!important}
 li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var(--r-md);background:var(--warn-soft);color:var(--warn-tx);font-size:var(--fs-sm);line-height:1.5}li.ho .hmsg b{display:block;font-weight:var(--fw-3)}
+#rngPre.rngSeg{display:grid!important;grid-template-columns:repeat(3,1fr)}#rngPre.rngTwo{grid-template-columns:1fr 1fr}#rngPre.rngTwo button:last-child{grid-column:auto;min-height:60px}#rngPre button:disabled{opacity:.4}
+#rngPre button:last-child{grid-column:1/-1;min-height:48px}#rngPre button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}#rngPre button small{font-size:var(--fs-xs);color:var(--mu)}#rngPre.bad{outline:2px solid var(--err);border-radius:var(--r-md)}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 </head>
@@ -950,6 +952,9 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
+        <div class="wtDays" id="rngPre" style="display:none"><button type="button" data-r="2">עד שעתיים<small>מההזמנה</small></button><button type="button" data-r="3">עד 3 שעות<small>מההזמנה</small></button><button type="button" data-r="4">עד 4 שעות<small>מההזמנה</small></button><button type="button" data-r="x">טווח שעות מסוים</button></div>
+        <div class="whenHint" id="rngInfo" style="display:none"></div>
+        <div id="wtCustom">
         <div class="wtMode" id="wtMode"><button type="button" data-m="1" class="on">שעה מסוימת</button><button type="button" data-m="2">טווח שעות</button></div>
         <div class="wtDays" id="wtDays"><button type="button" data-d="0" class="on">היום</button><button type="button" data-d="1">מחר</button><button type="button" data-d="x">תאריך אחר</button></div>
         <div class="f" id="wtDateBox" style="display:none"><label for="wtDate">תאריך</label><input id="wtDate" type="date"></div>
@@ -958,6 +963,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
         <div class="f wtTimeF" id="wtToBox" style="display:none"><label for="wtTo">עד שעה</label><input id="wtTo" type="time" step="300">
         <div class="errmsg">צריך להיות אחרי "משעה"</div></div></div>
         <input type="hidden" id="whenTime"><input type="hidden" id="whenTo">
+        </div>
       </div>
     </section>
     <section class="card stp" id="st5">
@@ -1731,6 +1737,48 @@ function setWtRange(on) {                 // "שעה מסוימת" / "טווח �
   syncWhen();
 }
 $("wtMode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setWtRange(b.dataset.m === "2"); });
+// "טווח שעות בלבד" (מוגדר בניהול ללקוח, למשל פרחי אודי / דורית): אין "היום" – עד שעתיים / 3 / 4 שעות מההזמנה, או טווח מסוים של שעתיים לפחות
+const EOD = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || "") ? CUSTOMER.eodTime.padStart(5, "0") : "";   // "עד סוף יום העסקים" – רק היום, בלי משלוחים עתידיים
+const RANGE_ONLY = !!(CUSTOMER && CUSTOMER.rangeOnly) || !!EOD;
+const eodMin = () => +EOD.slice(0, 2) * 60 + +EOD.slice(3), nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+let rngPick = "";
+const EOD_CUT = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodCut || "") ? +CUSTOMER.eodCut.split(":")[0] * 60 + +CUSTOMER.eodCut.split(":")[1] : 900;   // אחרי השעה הזו (ברירת מחדל 15:00) המשלוח עובר למחר
+const LATE = () => !!EOD && nowMin() >= EOD_CUT;
+const tmr = () => { const d = new Date(Date.now() + 864e5); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); };
+const p2 = n => String(n).padStart(2, "0");
+const EODCUT_TXT = () => p2(Math.floor(EOD_CUT / 60)) + ":" + p2(EOD_CUT % 60);
+const rngDeadline = h => { if (h === "e") return LATE() ? { text: `עד ${tmr()} ${EOD}`, label: `מחר ${EOD}` } : { text: "עד " + EOD, label: EOD };
+  const d = new Date(Date.now() + h * 3600000), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`, same = d.toDateString() === new Date().toDateString();
+  return { text: `עד ${same ? "" : pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " "}${t}`, label: same ? t : `מחר ${t}` }; };
+function setRng(v) {
+  rngPick = v;
+  $("rngPre").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === v));
+  $("wtCustom").style.display = v === "x" ? "" : "none";
+  const info = $("rngInfo"); info.style.display = v && v !== "x" ? "" : "none";
+  if (v && v !== "x") info.innerHTML = ICO("clock") + "<span>יגיע <b>" + rngDeadline(v === "e" ? "e" : +v).label + "</b> לכל היותר</span>";
+  $("rngPre").classList.remove("bad");
+  if (v === "e" && LATE()) alert("אחרי " + EODCUT_TXT() + " לא ניתן לשלוח משלוח להיום – המשלוח עובר למחר עד " + EOD);
+  if (v === "x") { setWtRange(true); $("wtMode").style.display = "none"; }
+}
+if (RANGE_ONLY) {
+  const r = document.querySelector(`input[name=when][value="${WHEN[2]}"]`); if (r) r.checked = true;
+  $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block";
+  $("rngPre").style.display = ""; $("rngPre").classList.add("rngSeg"); setRng("");
+  $("rngPre").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { setRng(b.dataset.r); paintMiss(); } });
+  if (EOD) {
+    const p = $("rngPre"); p.replaceChildren();
+    [["e", "עד סוף יום העסקים", "עד " + EOD], ["x", "טווח שעות מסוים", "היום, לפחות שעתיים"]].forEach(([r, t, sm]) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.r = r; b.append(t); const m = document.createElement("small"); m.textContent = sm; b.append(m); p.append(b); });
+    p.classList.add("rngTwo"); $("wtDays").style.display = "none"; $("wtDateBox").style.display = "none";
+    if (LATE()) {
+      p.querySelector('[data-r="e"] small').textContent = "מחר עד " + EOD; p.querySelector('[data-r="e"]').firstChild.textContent = "מחר – סוף יום העסקים";
+      const x = p.querySelector('[data-r="x"]'); x.disabled = true; $("rngInfo").style.display = ""; $("rngInfo").textContent = "אחרי " + EODCUT_TXT() + " המשלוח עובר למחר";
+    }
+    const left = LATE() ? 0 : eodMin() - nowMin();
+    if (left < 120) p.querySelector('[data-r="x"]').disabled = true;
+    if (!LATE() && left <= 0) { p.querySelector('[data-r="e"]').disabled = true; const i = $("rngInfo"); i.style.display = ""; i.textContent = "יום העסקים הסתיים להיום – אי אפשר להזמין משלוח כעת"; }
+  }
+}
 $("wtDate").addEventListener("focus", () => { $("wtDate").min = ymd(new Date()); });
 
 function showPickup() {
@@ -1878,7 +1926,16 @@ function validate() {
     ok = check("cashSeg", !!cashVal()) && ok;
     if (cashVal() === "unpaid") ok = check("cashAmt", cashAmt() > 0) && ok;
   }
-  if (val("when") === WHEN[2]) {
+  if (RANGE_ONLY) {
+    ok = check("rngPre", rngPick !== "") && ok;
+    if (rngPick === "x") {
+      syncWhen(); ok = check("wtTime", $("whenTime").value !== "" && new Date($("whenTime").value).getTime() > Date.now() - 5 * 60000) && ok;
+      const [h1, m1] = $("wtTime").value.split(":").map(Number), [h2, m2] = ($("wtTo").value || "0:0").split(":").map(Number);
+      $("wtToBox").querySelector(".errmsg").textContent = "הטווח צריך להיות לפחות שעתיים";
+      ok = check("wtTo", $("wtTo").value !== "" && (h2 * 60 + m2) - (h1 * 60 + m1) >= 120 && (!EOD || h2 * 60 + m2 <= eodMin())) && ok;
+      if (EOD) $("wtToBox").querySelector(".errmsg").textContent = (h2 * 60 + m2) > eodMin() ? "אפשר עד " + EOD + " בלבד" : "הטווח צריך להיות לפחות שעתיים";
+    }
+  } else if (val("when") === WHEN[2]) {
     syncWhen(); ok = check("wtTime", $("whenTime").value !== "" && new Date($("whenTime").value).getTime() > Date.now() - 5 * 60000) && ok;
     if (wtRange) ok = check("wtTo", $("wtTo").value !== "" && $("wtTo").value > $("wtTime").value) && ok;
   }
@@ -1887,7 +1944,7 @@ function validate() {
 document.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", () => el.classList.remove("bad")));
 
 /* ---------- "מה חסר": שורה מעל כפתור השליחה, אחרי ניסיון שליחה שנכשל ---------- */
-const MISS_LABELS = { dFloor: "קומה", get dApt() { return $("dType").value === "hotel" ? "מספר חדר" : "דירה"; }, qtyBox: "כמות פריטים", pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
+const MISS_LABELS = { rngPre: "מתי להגיע", dFloor: "קומה", get dApt() { return $("dType").value === "hotel" ? "מספר חדר" : "דירה"; }, qtyBox: "כמות פריטים", pCity: "עיר האיסוף", pStreet: "רחוב האיסוף", pNum: "מספר בניין באיסוף", pName: "שם השולח", pPhone: "טלפון השולח",
   dCity: "יעד", dStreet: "רחוב המסירה", dNum: "מספר בניין במסירה", dName: "שם המקבל", dPhone: "טלפון המקבל", termsOk: "אישור התקנון", cashSeg: "שולם או לא שולם", cashAmt: "הסכום לגבייה" };
 function missing() {
   const fixedPick = CUSTOMER && CUSTOMER.fixedPickup, nameOpt = CUSTOMER && CUSTOMER.nameOptional;
@@ -1896,6 +1953,7 @@ function missing() {
   const out = ids.filter(id => (id === "pPhone" || id === "dPhone") ? !phoneOk($(id).value) : $(id).value.trim() === "");
   if (LITE) { if (qtyN < 1) out.push("qtyBox");  if (!cashVal()) out.push("cashSeg"); else if (cashVal() === "unpaid" && cashAmt() <= 0) out.push("cashAmt"); }
   floorReq().forEach(id => { if (!$(id).value.trim()) out.push(id); });
+  if (RANGE_ONLY && rngPick === "") out.push("rngPre");
   if (!$("termsOk").checked) out.push("termsOk");
   return out;
 }
@@ -1939,7 +1997,8 @@ $("orderForm").addEventListener("submit", e => {
   const price = calcPrice();
   let when = val("when");
   if (when === WHEN[0] && TODAY_NOTE) when = "היום – " + TODAY_NOTE;
-  if (when === WHEN[2]) {
+  if (RANGE_ONLY && rngPick !== "x") when = rngDeadline(rngPick === "e" ? "e" : +rngPick).text;
+  else if (when === WHEN[2]) {
     const t = new Date($("whenTime").value), isToday = t.toDateString() === now.toDateString();
     when = `מתוזמן – ${pad(t.getDate())}/${pad(t.getMonth() + 1)} ${pad(t.getHours())}:${pad(t.getMinutes())}${$("whenTo").value ? "–" + $("whenTo").value : ""}`;
   }
@@ -2301,7 +2360,7 @@ window.addEventListener("pageshow", () => { if ($("fallbackBox").style.display =
 // "➕ עוד משלוח": טופס חדש, "מה שולחים" ו"מתי" נשארים כמו בהזמנה הקודמת
 $("doneMore").addEventListener("click", () => {
   if (lastKept) {
-    if (!WHEN.includes(lastKept.when) || lastKept.when === WHEN[2]) lastKept.when = WHEN[0];
+    if (!WHEN.includes(lastKept.when) || lastKept.when === WHEN[2]) lastKept.when = RANGE_ONLY ? WHEN[2] : WHEN[0];
     [["size", lastKept.size], ["when", lastKept.when]].forEach(([n, v]) => {
       const r = document.querySelector(`input[name=${n}][value="${v}"]`); if (r) r.checked = true;
     });
@@ -2870,6 +2929,7 @@ function resetForm() {
   autoPhone = "";
   $("dType").value = "building";
   ["dName", "dAddr", "dStreet", "dNum", "dPhone", "dPlace", "dFloor", "dApt", "dEnt", "dCode", "dNote", "notes", "greeting", "whenTime", "wtTime", "wtTo", "whenTo"].forEach(id => $(id).value = "");
+  if (RANGE_ONLY) setRng("");
   syncHouse();
   $("dCity").value = ""; showPrice(); if ($("whenSched")) $("whenSched").textContent = ""; setWtRange(false);
   $("notesBox").style.display = "none"; $("notesLink").style.display = "";

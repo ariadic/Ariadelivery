@@ -1039,6 +1039,9 @@ html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{b
       <label class="chk"><input type="checkbox" id="ce_hideDone"> בלי שעת מסירה (הלקוח רואה רק "נמסר")</label>
       <label class="chk"><input type="checkbox" id="ce_urgOn"> אפשרות "דחוף" (תוך שעה מאישור ההזמנה)</label>
       <label class="chk"><input type="checkbox" id="ce_qty"> כמות פריטים במקום "מה שולחים"</label>
+      <div class="f"><label for="ce_eod">סגירת יום עסקים (למשל 20:00)</label><input id="ce_eod" type="time"></div>
+      <div class="f"><label for="ce_eodCut">אחרי איזו שעה המשלוח עובר למחר (למשל 15:00)</label><input id="ce_eodCut" type="time"><div class="hint">אם מלא: ללקוח יש רק "עד סוף יום העסקים" או טווח של שעתיים לפחות באותו יום, בלי משלוחים עתידיים</div></div>
+      <label class="chk"><input type="checkbox" id="ce_range"> טווח שעות בלבד: בלי "היום" – עד שעתיים / 3 / 4 שעות מההזמנה, או טווח של שעתיים לפחות</label>
       <label class="chk"><input type="checkbox" id="ce_lite"> דף מצומצם: שולם / לא שולם + סכום לגבייה במזומן, בית פרטי / בניין, היום / מחר</label>
       <div class="wide" id="ceImpBox" style="display:none"><button type="button" class="lnkBtn" id="ceImport">ייבוא מקבלים מההזמנות הקודמות</button><span class="meta" id="ceImpMsg"></span></div>
       <label class="wide fxn">הסבר מתחת ל"היום" (ריק = "עד סוף יום העסקים")<input id="ce_todayNote" maxlength="60" placeholder="למשל: עד שעתיים מהאיסוף"></label>
@@ -2495,7 +2498,7 @@ function openEditor(c, dup) {
   $("ce_urgOn").checked = isNew && !dup ? false : !c.noUrgent;
   $("ceSet").open = false; setSum();
   $("ce_active").checked = !c.inactive;
-  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
+  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ce_range").checked = !!c.rangeOnly; $("ce_eod").value = c.eodTime || ""; $("ce_eodCut").value = c.eodCut || ""; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
   $("ceRows").replaceChildren();
   (c.prices || []).forEach(p => addRow(p));
   if (!(c.prices || []).length && isNew) addRow();
@@ -2624,7 +2627,7 @@ $("ceSave").onclick = () => {
         pay: $("ce_cash").checked ? "מזומן" : "", urgentExtra: $("ce_urgent").value || 0, fixedPickup: $("ce_fixed").checked,
         hidePayer: $("ce_hidePayer").checked, greeting: false,
         nameOptional: $("ce_nameOpt").checked, floorApt: $("ce_floor").checked, hideDoneTime: $("ce_hideDone").checked,
-        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked, pickups: parsePk($("ce_pickups").value),
+        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, rangeOnly: $("ce_range").checked, eodTime: $("ce_eod").value, eodCut: $("ce_eodCut").value, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked, pickups: parsePk($("ce_pickups").value),
         sizes: $("ce_sizes").value.split(",").map(x => x.trim()).filter(Boolean) };
   customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets, pk: r.pk }));
   const btn = $("ceSave"), orig = btn.innerHTML; btn.disabled = true; btn.textContent = "שומר…";
@@ -2661,7 +2664,7 @@ $("ceImport").onclick = () => {
     .then(d => { m.textContent = d.ok ? ` יובאו ${d.imported} מקבלים (נמצאו ${d.found})${d.note ? " · " + d.note : ""}` : " " + (d.error || "שגיאה"); })
     .catch(() => { m.textContent = " לא הצליח – ודא שהקוד בגוגל מעודכן"; }).finally(() => { b.disabled = false; });
 };
-const SET_NAMES = [["ce_cash", "מזומן"], ["ce_fixed", "איסוף קבוע"], ["ce_nameOpt", "שם מקבל לא חובה"], ["ce_hideDone", "בלי שעת מסירה"], ["ce_qty", "כמות פריטים"], ["ce_lite", "דף מצומצם"]];
+const SET_NAMES = [["ce_cash", "מזומן"], ["ce_fixed", "איסוף קבוע"], ["ce_nameOpt", "שם מקבל לא חובה"], ["ce_hideDone", "בלי שעת מסירה"], ["ce_qty", "כמות פריטים"], ["ce_lite", "דף מצומצם"], ["ce_range", "טווח שעות בלבד"]];
 function setSum() { const on = SET_NAMES.filter(([id]) => $(id).checked).map(x => x[1]); $("ceSetSum").textContent = on.length ? "פועל: " + on.join(" · ") : "הכול כבוי"; }
 SET_NAMES.forEach(([id]) => $(id).addEventListener("change", setSum));
 $("ceFrom").onchange = () => {
