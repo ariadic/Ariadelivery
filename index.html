@@ -952,7 +952,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
-        <div class="wtDays" id="rngPre" style="display:none"><button type="button" data-r="2">עד שעתיים<small>מההזמנה</small></button><button type="button" data-r="3">עד 3 שעות<small>מההזמנה</small></button><button type="button" data-r="4">עד 4 שעות<small>מההזמנה</small></button><button type="button" data-r="x">טווח שעות מסוים</button></div>
+        <div class="wtDays" id="rngPre" style="display:none"><button type="button" data-r="2">עד שעתיים<small>מהאיסוף</small></button><button type="button" data-r="3">עד 3 שעות<small>מהאיסוף</small></button><button type="button" data-r="4">עד 4 שעות<small>מהאיסוף</small></button><button type="button" data-r="x">טווח שעות מסוים</button></div>
         <div class="whenHint" id="rngInfo" style="display:none"></div>
         <div id="wtCustom">
         <div class="wtMode" id="wtMode"><button type="button" data-m="1" class="on">שעה מסוימת</button><button type="button" data-m="2">טווח שעות</button></div>
@@ -1755,7 +1755,7 @@ function setRng(v) {
   $("rngPre").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === v));
   $("wtCustom").style.display = v === "x" ? "" : "none";
   const info = $("rngInfo"); info.style.display = v && v !== "x" ? "" : "none";
-  if (v && v !== "x") info.innerHTML = ICO("clock") + "<span>יגיע <b>" + rngDeadline(v === "e" ? "e" : +v).label + "</b> לכל היותר</span>";
+  if (v && v !== "x") info.innerHTML = ICO("clock") + (v === "e" ? "<span>יגיע <b>" + EOD + "</b> לכל היותר</span>" : "<span>יגיע <b>" + (v === "2" ? "תוך שעתיים" : "תוך " + v + " שעות") + "</b> מרגע האיסוף</span>");
   $("rngPre").classList.remove("bad");
   if (v === "x") { setWtRange(true); $("wtMode").style.display = "none"; }
 }
@@ -1998,7 +1998,8 @@ $("orderForm").addEventListener("submit", e => {
   const price = calcPrice();
   let when = val("when");
   if (when === WHEN[0] && TODAY_NOTE) when = "היום – " + TODAY_NOTE;
-  if (RANGE_ONLY && rngPick !== "x") when = rngDeadline(rngPick === "e" ? "e" : +rngPick).text;
+  if (RANGE_ONLY && rngPick === "e") when = "עד " + EOD;
+  else if (RANGE_ONLY && rngPick !== "x") when = rngPick === "2" ? "תוך שעתיים מהאיסוף" : `תוך ${rngPick} שעות מהאיסוף`;
   else if (when === WHEN[2]) {
     const t = new Date($("whenTime").value), isToday = t.toDateString() === now.toDateString();
     when = `מתוזמן – ${pad(t.getDate())}/${pad(t.getMonth() + 1)} ${pad(t.getHours())}:${pad(t.getMinutes())}${$("whenTo").value ? "–" + $("whenTo").value : ""}`;

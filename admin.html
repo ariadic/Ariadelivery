@@ -1750,7 +1750,10 @@ function bumpEta(o, mins, btn) {
 }
 /* ---------- "מתי": דחוף (תוך שעה מהאישור) / מתוזמן ---------- */
 const isUrgent = o => /דחוף/.test(o.when || "");
+const relHours = o => { const m = /^תוך (שעתיים|\d שעות) מהאיסוף/.exec(o.when || ""); return m ? (m[1] === "שעתיים" ? 2 : +m[1][0]) : 0; };   // "תוך 3 שעות מהאיסוף" – הספירה מרגע שנאסף
 function deadlineOf(o) {            // "מתוזמן – 19/11 14:00" / (ישן) "עד 14:00" / "עד 19/11 14:00"
+  const rel = relHours(o);
+  if (rel) { const p = pickedAt(o); if (!p) return null; const d = new Date(p.getTime() + rel * 3600000), hm = `\u2066${pad(d.getHours())}:${pad(d.getMinutes())}\u2069`; return { d, sched: false, label: hm }; }
   const m = /(?:^עד|מתוזמן –) (?:(\d{2})\/(\d{2}) )?(\d{1,2}):(\d{2})(?:–(\d{1,2}):(\d{2}))?/.exec(o.when || "");
   if (!m) return null;
   const base = orderTime(o) || new Date(), d = new Date(base);
@@ -1772,7 +1775,7 @@ function dueStrip(o, pre) {            // "מתי" כתגית קטנה ליד ה
     return tag("u", "zap", by < Date.now() ? "באיחור · " + hm : "עד " + hm, by < Date.now(), "דחוף · חייב להגיע עד " + hm);
   }
   const dl = deadlineOf(o);
-  if (!dl) return null;
+  if (!dl) return relHours(o) ? tag("s", "clock", /^תוך [^ ]+( שעות)?/.exec(o.when)[0] + " מהאיסוף", false, "הספירה מרגע האיסוף") : null;
   const late = dl.d < Date.now();
   return tag("s", "calendar-clock", (late ? "באיחור · " : dl.sched ? (pre || "") : "עד ") + dl.label, late, (dl.sched ? "מתוזמן ל-" : "צריך להגיע עד ") + dl.label);
 }
