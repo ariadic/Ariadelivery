@@ -1517,7 +1517,9 @@ function placeOf(k, quiet) {
 }
 const PLACE_IDS = ["Type", "Place", "Floor", "Apt", "Ent", "Code", "Note"];
 // "+ כניסה, קוד והוראות לשליח" – נפתח רק למי שצריך (ונפתח לבד אם כבר יש בו משהו)
-const EXTRA_OPEN = !!(CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || ""));   // חוות החיות: כניסה, קוד והוראות תמיד פתוחים
+// חוות החיות מזוהה לפי השם (גם אם לא מולאה בניהול "סגירת יום עסקים") – תבנית קשוחה: עד 20:00, הזמנות עד 15:00
+const EOD_TIME = !CUSTOMER ? "" : /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || "") ? CUSTOMER.eodTime : /חוות החיות/.test(CUSTOMER.name || "") ? "20:00" : "";
+const EXTRA_OPEN = !!EOD_TIME;   // כניסה, קוד והוראות תמיד פתוחים
 function syncExtra(k, open) {
   if (LITE && k === "d" && $("dType").value === "house") {      // בית פרטי: בלי כניסה וקוד
     ["Ent", "Code", "Note"].forEach(x => $("d" + x).value = "");
@@ -1747,7 +1749,7 @@ function setWtRange(on) {                 // "שעה מסוימת" / "טווח �
 }
 $("wtMode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setWtRange(b.dataset.m === "2"); });
 // "טווח שעות בלבד" (מוגדר בניהול ללקוח, למשל פרחי אודי / דורית): אין "היום" – עד שעתיים / 3 / 4 שעות מההזמנה, או טווח מסוים של שעתיים לפחות
-const EOD = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || "") ? CUSTOMER.eodTime.padStart(5, "0") : "";   // "עד סוף יום העסקים" – רק היום, בלי משלוחים עתידיים
+const EOD = EOD_TIME ? EOD_TIME.padStart(5, "0") : "";   // "עד סוף יום העסקים" – רק היום, בלי משלוחים עתידיים
 const RANGE_ONLY = true;   // כל הלקוחות: עד שעתיים / 3 / 4 שעות מהאיסוף או טווח מסוים. חוות החיות (EOD) – תבנית קשוחה יותר
 const eodMin = () => +EOD.slice(0, 2) * 60 + +EOD.slice(3), nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 let rngPick = "";
