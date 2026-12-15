@@ -1517,13 +1517,14 @@ function placeOf(k, quiet) {
 }
 const PLACE_IDS = ["Type", "Place", "Floor", "Apt", "Ent", "Code", "Note"];
 // "+ כניסה, קוד והוראות לשליח" – נפתח רק למי שצריך (ונפתח לבד אם כבר יש בו משהו)
+const EXTRA_OPEN = !!(CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || ""));   // חוות החיות: כניסה, קוד והוראות תמיד פתוחים
 function syncExtra(k, open) {
   if (LITE && k === "d" && $("dType").value === "house") {      // בית פרטי: בלי כניסה וקוד
     ["Ent", "Code", "Note"].forEach(x => $("d" + x).value = "");
     $("dExtra").hidden = true; $("dMoreBtn").hidden = true; return;
   }
   const has = ["Ent", "Code", "Note"].some(x => $(k + x).value.trim());
-  const show = open || has;
+  const show = open || has || EXTRA_OPEN;
   $(k + "Extra").hidden = !show; $(k + "MoreBtn").hidden = show;
 }
 function syncEmail() { $("emailBox").hidden = LITE; }   // חשבונית למייל: שדה גלוי לכולם, חוץ מהדף המצומצם
