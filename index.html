@@ -808,6 +808,14 @@ html body .moreF{border:0!important;background:var(--fill)!important}
 li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var(--r-md);background:var(--warn-soft);color:var(--warn-tx);font-size:var(--fs-sm);line-height:1.5}li.ho .hmsg b{display:block;font-weight:var(--fw-3)}
 #rngPre.rngSeg{display:grid!important;grid-template-columns:repeat(3,1fr)}#rngPre.rngTwo{grid-template-columns:1fr 1fr}#rngPre.rngTwo button:last-child{grid-column:auto;min-height:60px}#rngPre button:disabled{opacity:.4}
 #rngPre button:last-child{grid-column:1/-1;min-height:48px}#rngPre button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}#rngPre button small{font-size:var(--fs-xs);color:var(--mu)}#rngPre.bad{outline:2px solid var(--err);border-radius:var(--r-md)}
+/* אותו גודל ומראה כמו שאר הבחירות בדף (סוג משלוח / "מתי") */
+#whenTimeBox.rngMode{background:none;padding:0;margin-top:0}
+#rngPre{gap:8px;margin-bottom:0}
+#rngPre button{min-height:76px;padding:10px 4px;border-radius:var(--r-md);background:var(--fill)!important;font-size:var(--fs-md);font-weight:var(--fw-1);color:var(--tx2)}
+#rngPre button small{font-size:var(--fs-xs);font-weight:var(--fw-2);color:var(--mu)}
+#rngPre button:last-child{min-height:64px}#rngPre.rngTwo button:last-child{min-height:76px}
+#rngPre button.on{background:var(--ac-sel)!important;color:var(--ac-tx);font-weight:var(--fw-3)}#rngPre button.on small{color:var(--ac-tx)}
+#whenTimeBox.rngMode #wtCustom{background:var(--fill);border-radius:var(--r-md);padding:12px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 </head>
@@ -1761,7 +1769,7 @@ function setRng(v) {
 }
 if (RANGE_ONLY) {
   const r = document.querySelector(`input[name=when][value="${WHEN[2]}"]`); if (r) r.checked = true;
-  $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block";
+  $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block"; $("whenTimeBox").classList.add("rngMode");
   $("rngPre").style.display = ""; $("rngPre").classList.add("rngSeg"); setRng("");
   $("rngPre").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { setRng(b.dataset.r); paintMiss(); } });
   if (EOD) {
