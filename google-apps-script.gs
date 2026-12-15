@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-16c";
+const CODE_VERSION = "2026-12-16d";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -205,17 +205,19 @@ const STEPS = ["אושרה", "נאסף", "נמסר"];
 function stampStep(sheet, row, status) {
   try {
     const i = STEPS.indexOf(status);
-    const keep = String(sheet.getRange(row, COL.steps).getDisplayValue() || "").split("|").filter(p => {
+    const all = String(sheet.getRange(row, COL.steps).getDisplayValue() || "").split("|");
+    const keep = all.filter(p => {
       const j = STEPS.indexOf(p.split(" ")[0]);
       return j !== -1 && (i === -1 ? false : j < i);
     });
     if (i !== -1) keep.push(status + " " + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "HH:mm"));
+    all.filter(p => p.split(" ")[0] === "הודעה").forEach(p => keep.push(p));   // הודעה מארי נשארת גם אחרי שינוי סטטוס / מסירה
     sheet.getRange(row, COL.steps).setValue(keep.join("|"));
   } catch (e) {}
 }
 
 // הודעה מארי ללקוח על הזמנה אחת ("ניסיתי למסור ואין כניסה…") – נשמרת בזמני הסטטוס כ"הודעה …" והלקוח רואה אותה בהזמנה.
-// ריקה = מחיקה. כל שינוי סטטוס ("נמסר" וכו') מוחק אותה אוטומטית, כדי שלא תישאר הודעה ישנה.
+// ריקה = מחיקה. היא נשארת גם אחרי שינוי סטטוס ומסירה – מוחקים אותה ידנית (הודעה ריקה).
 function setMsg(o) {
   if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
   const sheet = getSheet();

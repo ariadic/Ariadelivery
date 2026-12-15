@@ -1501,7 +1501,7 @@ function openDetail(o) {
     nt && !ntHead ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: nt })) : null,
     o.item ? el("div", { className: "nt" }, ico("package", "xs"), el("span", { textContent: String(o.item) })) : null,   // מה שולחים / כמות פריטים
     o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
-    !off && o.status !== "נמסר" ? el("button", { type: "button", className: "secondary dMsg", onclick: () => openMsg(o) }, ico("message-square-text", "s"),
+    !off ? el("button", { type: "button", className: "secondary dMsg", onclick: () => openMsg(o) }, ico("message-square-text", "s"),
       el("span", { textContent: ariMsgOf(o) ? "הודעה ללקוח: " + ariMsgOf(o) : "הודעה ללקוח" })) : null,
     P.pickLine, P.etaLine,
     P.act ? (P.act.classList.add("dAct"), P.act) : null,
