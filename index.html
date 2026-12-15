@@ -1744,10 +1744,10 @@ const eodMin = () => +EOD.slice(0, 2) * 60 + +EOD.slice(3), nowMin = () => { con
 let rngPick = "";
 const EOD_CUT = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodCut || "") ? +CUSTOMER.eodCut.split(":")[0] * 60 + +CUSTOMER.eodCut.split(":")[1] : 900;   // אחרי השעה הזו (ברירת מחדל 15:00) המשלוח עובר למחר
 const LATE = () => !!EOD && nowMin() >= EOD_CUT;
-const tmr = () => { const d = new Date(Date.now() + 864e5); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); };
 const p2 = n => String(n).padStart(2, "0");
+const EOD_MSG = () => "ניתן להזמין משלוח להיום עד השעה " + EODCUT_TXT() + " בלבד. את ההזמנה אפשר לבצע מחר.";
 const EODCUT_TXT = () => p2(Math.floor(EOD_CUT / 60)) + ":" + p2(EOD_CUT % 60);
-const rngDeadline = h => { if (h === "e") return LATE() ? { text: `עד ${tmr()} ${EOD}`, label: `מחר ${EOD}` } : { text: "עד " + EOD, label: EOD };
+const rngDeadline = h => { if (h === "e") return { text: "עד " + EOD, label: EOD };
   const d = new Date(Date.now() + h * 3600000), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`, same = d.toDateString() === new Date().toDateString();
   return { text: `עד ${same ? "" : pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " "}${t}`, label: same ? t : `מחר ${t}` }; };
 function setRng(v) {
@@ -1757,7 +1757,6 @@ function setRng(v) {
   const info = $("rngInfo"); info.style.display = v && v !== "x" ? "" : "none";
   if (v && v !== "x") info.innerHTML = ICO("clock") + "<span>יגיע <b>" + rngDeadline(v === "e" ? "e" : +v).label + "</b> לכל היותר</span>";
   $("rngPre").classList.remove("bad");
-  if (v === "e" && LATE()) alert("אחרי " + EODCUT_TXT() + " לא ניתן לשלוח משלוח להיום – המשלוח עובר למחר עד " + EOD);
   if (v === "x") { setWtRange(true); $("wtMode").style.display = "none"; }
 }
 if (RANGE_ONLY) {
@@ -1771,10 +1770,11 @@ if (RANGE_ONLY) {
       const b = document.createElement("button"); b.type = "button"; b.dataset.r = r; b.append(t); const m = document.createElement("small"); m.textContent = sm; b.append(m); p.append(b); });
     p.classList.add("rngTwo"); $("wtDays").style.display = "none"; $("wtDateBox").style.display = "none";
     if (LATE()) {
-      p.querySelector('[data-r="e"] small').textContent = "מחר עד " + EOD; p.querySelector('[data-r="e"]').firstChild.textContent = "מחר – סוף יום העסקים";
-      const x = p.querySelector('[data-r="x"]'); x.disabled = true; $("rngInfo").style.display = ""; $("rngInfo").textContent = "אחרי " + EODCUT_TXT() + " המשלוח עובר למחר";
+      p.querySelectorAll("button").forEach(b => b.disabled = true);
+      $("rngInfo").style.display = ""; $("rngInfo").textContent = EOD_MSG();
+      setTimeout(() => alert(EOD_MSG()), 400);
     }
-    const left = LATE() ? 0 : eodMin() - nowMin();
+    const left = eodMin() - nowMin();
     if (left < 120) p.querySelector('[data-r="x"]').disabled = true;
     if (!LATE() && left <= 0) { p.querySelector('[data-r="e"]').disabled = true; const i = $("rngInfo"); i.style.display = ""; i.textContent = "יום העסקים הסתיים להיום – אי אפשר להזמין משלוח כעת"; }
   }
@@ -1979,6 +1979,7 @@ const waze = addr => "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&nav
 
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (LATE()) { alert(EOD_MSG()); return; }
   if (!validate()) {
     missOn = true; paintMiss();
     const first = document.querySelector(".bad");
