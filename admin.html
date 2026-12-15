@@ -1039,7 +1039,8 @@ html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{b
       <label class="chk"><input type="checkbox" id="ce_hideDone"> בלי שעת מסירה (הלקוח רואה רק "נמסר")</label>
       <label class="chk"><input type="checkbox" id="ce_urgOn"> אפשרות "דחוף" (תוך שעה מאישור ההזמנה)</label>
       <label class="chk"><input type="checkbox" id="ce_qty"> כמות פריטים במקום "מה שולחים"</label>
-      <div class="f"><label for="ce_eod">סגירת יום עסקים (למשל 20:00)</label><input id="ce_eod" type="time"><div class="hint">אם מלא: ללקוח יש רק "עד סוף יום העסקים" או טווח של שעתיים לפחות באותו יום, בלי משלוחים עתידיים</div></div>
+      <div class="f"><label for="ce_eod">סגירת יום עסקים (למשל 20:00)</label><input id="ce_eod" type="time"></div>
+      <div class="f"><label for="ce_eodCut">אחרי איזו שעה המשלוח עובר למחר (למשל 15:00)</label><input id="ce_eodCut" type="time"><div class="hint">אם מלא: ללקוח יש רק "עד סוף יום העסקים" או טווח של שעתיים לפחות באותו יום, בלי משלוחים עתידיים</div></div>
       <label class="chk"><input type="checkbox" id="ce_range"> טווח שעות בלבד: בלי "היום" – עד שעתיים / 3 / 4 שעות מההזמנה, או טווח של שעתיים לפחות</label>
       <label class="chk"><input type="checkbox" id="ce_lite"> דף מצומצם: שולם / לא שולם + סכום לגבייה במזומן, בית פרטי / בניין, היום / מחר</label>
       <div class="wide" id="ceImpBox" style="display:none"><button type="button" class="lnkBtn" id="ceImport">ייבוא מקבלים מההזמנות הקודמות</button><span class="meta" id="ceImpMsg"></span></div>
@@ -2497,7 +2498,7 @@ function openEditor(c, dup) {
   $("ce_urgOn").checked = isNew && !dup ? false : !c.noUrgent;
   $("ceSet").open = false; setSum();
   $("ce_active").checked = !c.inactive;
-  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ce_range").checked = !!c.rangeOnly; $("ce_eod").value = c.eodTime || ""; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
+  $("ce_qty").checked = !!c.qty; $("ce_lite").checked = !!c.lite; $("ce_range").checked = !!c.rangeOnly; $("ce_eod").value = c.eodTime || ""; $("ce_eodCut").value = c.eodCut || ""; $("ceImpBox").style.display = !isNew && c.lite ? "" : "none"; $("ceImpMsg").textContent = ""; $("ce_todayNote").value = c.todayNote || "";
   $("ceRows").replaceChildren();
   (c.prices || []).forEach(p => addRow(p));
   if (!(c.prices || []).length && isNew) addRow();
@@ -2626,7 +2627,7 @@ $("ceSave").onclick = () => {
         pay: $("ce_cash").checked ? "מזומן" : "", urgentExtra: $("ce_urgent").value || 0, fixedPickup: $("ce_fixed").checked,
         hidePayer: $("ce_hidePayer").checked, greeting: false,
         nameOptional: $("ce_nameOpt").checked, floorApt: $("ce_floor").checked, hideDoneTime: $("ce_hideDone").checked,
-        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, rangeOnly: $("ce_range").checked, eodTime: $("ce_eod").value, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked, pickups: parsePk($("ce_pickups").value),
+        noUrgent: !$("ce_urgOn").checked, qty: $("ce_qty").checked, lite: $("ce_lite").checked, rangeOnly: $("ce_range").checked, eodTime: $("ce_eod").value, eodCut: $("ce_eodCut").value, todayNote: $("ce_todayNote").value.trim(), inactive: !$("ce_active").checked, pickups: parsePk($("ce_pickups").value),
         sizes: $("ce_sizes").value.split(",").map(x => x.trim()).filter(Boolean) };
   customer.prices = rows.map(r => ({ label: r.label, price: Number(r.price), city: r.city || r.label, streets: r.streets, pk: r.pk }));
   const btn = $("ceSave"), orig = btn.innerHTML; btn.disabled = true; btn.textContent = "שומר…";
