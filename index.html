@@ -952,7 +952,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
-        <div class="wtDays" id="rngPre" style="display:none"><button type="button" data-r="2">עד שעתיים<small>מההזמנה</small></button><button type="button" data-r="3">עד 3 שעות<small>מההזמנה</small></button><button type="button" data-r="4">עד 4 שעות<small>מההזמנה</small></button><button type="button" data-r="x">טווח שעות מסוים</button></div>
+        <div class="wtDays" id="rngPre" style="display:none"><button type="button" data-r="2">עד שעתיים<small>מהאיסוף</small></button><button type="button" data-r="3">עד 3 שעות<small>מהאיסוף</small></button><button type="button" data-r="4">עד 4 שעות<small>מהאיסוף</small></button><button type="button" data-r="x">טווח שעות מסוים</button></div>
         <div class="whenHint" id="rngInfo" style="display:none"></div>
         <div id="wtCustom">
         <div class="wtMode" id="wtMode"><button type="button" data-m="1" class="on">שעה מסוימת</button><button type="button" data-m="2">טווח שעות</button></div>
@@ -1739,15 +1739,15 @@ function setWtRange(on) {                 // "שעה מסוימת" / "טווח �
 $("wtMode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setWtRange(b.dataset.m === "2"); });
 // "טווח שעות בלבד" (מוגדר בניהול ללקוח, למשל פרחי אודי / דורית): אין "היום" – עד שעתיים / 3 / 4 שעות מההזמנה, או טווח מסוים של שעתיים לפחות
 const EOD = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodTime || "") ? CUSTOMER.eodTime.padStart(5, "0") : "";   // "עד סוף יום העסקים" – רק היום, בלי משלוחים עתידיים
-const RANGE_ONLY = !!(CUSTOMER && CUSTOMER.rangeOnly) || !!EOD;
+const RANGE_ONLY = true;   // כל הלקוחות: עד שעתיים / 3 / 4 שעות מהאיסוף או טווח מסוים. חוות החיות (EOD) – תבנית קשוחה יותר
 const eodMin = () => +EOD.slice(0, 2) * 60 + +EOD.slice(3), nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 let rngPick = "";
 const EOD_CUT = CUSTOMER && /^\d{1,2}:\d{2}$/.test(CUSTOMER.eodCut || "") ? +CUSTOMER.eodCut.split(":")[0] * 60 + +CUSTOMER.eodCut.split(":")[1] : 900;   // אחרי השעה הזו (ברירת מחדל 15:00) המשלוח עובר למחר
 const LATE = () => !!EOD && nowMin() >= EOD_CUT;
-const tmr = () => { const d = new Date(Date.now() + 864e5); return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); };
 const p2 = n => String(n).padStart(2, "0");
+const EOD_MSG = () => "ניתן להזמין משלוח להיום עד השעה " + EODCUT_TXT() + " בלבד. את ההזמנה אפשר לבצע מחר.";
 const EODCUT_TXT = () => p2(Math.floor(EOD_CUT / 60)) + ":" + p2(EOD_CUT % 60);
-const rngDeadline = h => { if (h === "e") return LATE() ? { text: `עד ${tmr()} ${EOD}`, label: `מחר ${EOD}` } : { text: "עד " + EOD, label: EOD };
+const rngDeadline = h => { if (h === "e") return { text: "עד " + EOD, label: EOD };
   const d = new Date(Date.now() + h * 3600000), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`, same = d.toDateString() === new Date().toDateString();
   return { text: `עד ${same ? "" : pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " "}${t}`, label: same ? t : `מחר ${t}` }; };
 function setRng(v) {
@@ -1755,9 +1755,8 @@ function setRng(v) {
   $("rngPre").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === v));
   $("wtCustom").style.display = v === "x" ? "" : "none";
   const info = $("rngInfo"); info.style.display = v && v !== "x" ? "" : "none";
-  if (v && v !== "x") info.innerHTML = ICO("clock") + "<span>יגיע <b>" + rngDeadline(v === "e" ? "e" : +v).label + "</b> לכל היותר</span>";
+  if (v && v !== "x") info.innerHTML = ICO("clock") + (v === "e" ? "<span>יגיע <b>" + EOD + "</b> לכל היותר</span>" : "<span>יגיע <b>" + (v === "2" ? "תוך שעתיים" : "תוך " + v + " שעות") + "</b> מרגע האיסוף</span>");
   $("rngPre").classList.remove("bad");
-  if (v === "e" && LATE()) alert("אחרי " + EODCUT_TXT() + " לא ניתן לשלוח משלוח להיום – המשלוח עובר למחר עד " + EOD);
   if (v === "x") { setWtRange(true); $("wtMode").style.display = "none"; }
 }
 if (RANGE_ONLY) {
@@ -1771,10 +1770,11 @@ if (RANGE_ONLY) {
       const b = document.createElement("button"); b.type = "button"; b.dataset.r = r; b.append(t); const m = document.createElement("small"); m.textContent = sm; b.append(m); p.append(b); });
     p.classList.add("rngTwo"); $("wtDays").style.display = "none"; $("wtDateBox").style.display = "none";
     if (LATE()) {
-      p.querySelector('[data-r="e"] small').textContent = "מחר עד " + EOD; p.querySelector('[data-r="e"]').firstChild.textContent = "מחר – סוף יום העסקים";
-      const x = p.querySelector('[data-r="x"]'); x.disabled = true; $("rngInfo").style.display = ""; $("rngInfo").textContent = "אחרי " + EODCUT_TXT() + " המשלוח עובר למחר";
+      p.querySelectorAll("button").forEach(b => b.disabled = true);
+      $("rngInfo").style.display = ""; $("rngInfo").textContent = EOD_MSG();
+      setTimeout(() => alert(EOD_MSG()), 400);
     }
-    const left = LATE() ? 0 : eodMin() - nowMin();
+    const left = eodMin() - nowMin();
     if (left < 120) p.querySelector('[data-r="x"]').disabled = true;
     if (!LATE() && left <= 0) { p.querySelector('[data-r="e"]').disabled = true; const i = $("rngInfo"); i.style.display = ""; i.textContent = "יום העסקים הסתיים להיום – אי אפשר להזמין משלוח כעת"; }
   }
@@ -1979,6 +1979,7 @@ const waze = addr => "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&nav
 
 $("orderForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (LATE()) { alert(EOD_MSG()); return; }
   if (!validate()) {
     missOn = true; paintMiss();
     const first = document.querySelector(".bad");
@@ -1997,7 +1998,8 @@ $("orderForm").addEventListener("submit", e => {
   const price = calcPrice();
   let when = val("when");
   if (when === WHEN[0] && TODAY_NOTE) when = "היום – " + TODAY_NOTE;
-  if (RANGE_ONLY && rngPick !== "x") when = rngDeadline(rngPick === "e" ? "e" : +rngPick).text;
+  if (RANGE_ONLY && rngPick === "e") when = "עד " + EOD;
+  else if (RANGE_ONLY && rngPick !== "x") when = rngPick === "2" ? "תוך שעתיים מהאיסוף" : `תוך ${rngPick} שעות מהאיסוף`;
   else if (when === WHEN[2]) {
     const t = new Date($("whenTime").value), isToday = t.toDateString() === now.toDateString();
     when = `מתוזמן – ${pad(t.getDate())}/${pad(t.getMonth() + 1)} ${pad(t.getHours())}:${pad(t.getMinutes())}${$("whenTo").value ? "–" + $("whenTo").value : ""}`;
