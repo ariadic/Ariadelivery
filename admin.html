@@ -1194,7 +1194,10 @@ function load() {
   if (usePre) startedAt = pre.t;
   (usePre ? pre.p.then(d => d || Promise.reject(new Error("no list"))) : fetch(SHEET_URL + "?action=list&key=" + encodeURIComponent(key)).then(r => r.json()))
     .then(d => {
-      if (!d.ok) { setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה"); }
+      if (!d.ok) {
+        if (!/סיסמה/.test(d.error || "")) { $("note").textContent = "תקלה זמנית בשרת – מנסה שוב בעוד רגע"; setLed(false); return; }   // תקלה זמנית לא מנתקת את המנהל ולא מוחקת את הרשימה
+        setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה");
+      }
       cacheSet(LIST_CACHE, { t: Date.now(), d });
       applyList(d, undefined, startedAt);
     })

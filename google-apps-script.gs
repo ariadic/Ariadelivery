@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-16d";
+const CODE_VERSION = "2026-12-16e";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -48,7 +48,7 @@ const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "").trim()) ?
 /* ---------- קבלת הזמנה חדשה / עדכון סטטוס ---------- */
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  try { lock.waitLock(15000); } catch (lockErr) { return json({ ok: false, busy: true, error: "השרת עסוק, נסו שוב" }); }   // במקום דף שגיאה של גוגל – תשובה מסודרת (הלקוח עובר לגיבוי)
   try {
     const q = (e && e.parameter) || {};
     if (q.action === "ack") return json(ackOrder(q));               // אישור התראת חירום ב-Pushover
@@ -99,9 +99,9 @@ function doPost(e) {
       "'" + clean(o.recipientPhone), clean(o.item), clean(o.when), clean(o.pay),
       typeof o.price === "number" ? o.price : clean(o.price), clean(o.notes),
       clean(o.pickup), "'" + clean(o.pickupPhone), online ? PENDING_PAY : STATUSES[0], clean(o.code), "לא",
+      "", "", "", okEmail(o.email),          // זמן הגעה | זמני סטטוס | קבלה | מייל – בשורה אחת, בלי קריאה נוספת לגיליון
     ]);
     try { if (o.recip && !online) upsertRecipient(clean(o.code), o.recip); } catch (rErr) {}   // תקלה בשמירת המקבל לא מבטלת את ההזמנה
-    if (okEmail(o.email)) sheet.getRange(sheet.getLastRow(), COL.email).setValue(okEmail(o.email));   // מייל לקבלה (לא חובה)
     if (online) {
       try {
         const url = createPayForm(o);
@@ -112,9 +112,11 @@ function doPost(e) {
         return json({ ok: false, payError: true, error: "התשלום באתר לא זמין כרגע: " + payErr.message });
       }
     }
-    addStatusDropdown(sheet, sheet.getLastRow());
+    const newRow = sheet.getLastRow();
     SpreadsheetApp.flush();
+    bumpOrd();                   // הלקוח והמנהל רואים את ההזמנה מיד (מנקה מטמון קריאה)
     lock.releaseLock();          // ההזמנה שמורה – משחררים את הנעילה לפני ההתראות כדי שלא יחסמו הזמנות ופעולות אחרות
+    try { addStatusDropdown(sheet, newRow); } catch (dErr) {}   // תפריט הסטטוס בגיליון – קוסמטי, לא עוצר את ההזמנה ולא מחזיק את הנעילה
 
     // התראה לאייפון – תקלה בהתראה לא מבטלת את ההזמנה
     try { notifyPhone(o); } catch (nErr) {}
@@ -134,6 +136,7 @@ function doPost(e) {
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally {
+    bumpOrd();
     lock.releaseLock();
   }
 }
@@ -853,7 +856,46 @@ function doGet(e) {
   }
 }
 
+/* ---------- מטמון קצר לקריאות (מהירות) ----------
+   הלקוחות שואלים סטטוס כל 15-20 שניות והמנהל כל 10 – כל קריאה קוראת את הגיליון. התשובה נשמרת 10 שניות,
+   וכל כתיבה (doPost) מנקה אותה מיד דרך "גרסה" (ordVer), כך שאף אחד לא רואה מידע ישן אחרי שינוי. */
+const READ_CACHE_SEC = 10;
+function bumpOrd() { try { CacheService.getScriptCache().put("ordVer", String(Date.now()) + Math.floor(Math.random() * 1000), 21600); } catch (e) {} }
+function readCacheKey(p) {
+  const raw = ["action", "code", "nos"].map(k => k + "=" + String(p[k] || "")).join("&") + "&k=" + (p.action === "list" ? String(p.key || "") : "");
+  const h = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw).map(b => ("0" + (b < 0 ? b + 256 : b).toString(16)).slice(-2)).join("");
+  return "rc:" + (CacheService.getScriptCache().get("ordVer") || "0") + ":" + h;
+}
+function cacheGetBig(key) {
+  const c = CacheService.getScriptCache(), n = Number(c.get(key + ":n") || 0);
+  if (!n) return null;
+  const keys = []; for (let i = 0; i < n; i++) keys.push(key + ":" + i);
+  const got = c.getAll(keys); let out = "";
+  for (let i = 0; i < n; i++) { const part = got[key + ":" + i]; if (part == null) return null; out += part; }
+  return out;
+}
+function cachePutBig(key, str, sec) {
+  const c = CacheService.getScriptCache(), SZ = 90000, n = Math.ceil(str.length / SZ);
+  if (n > 20) return;                                      // תשובה ענקית – לא שומרים
+  const o = {}; for (let i = 0; i < n; i++) o[key + ":" + i] = str.slice(i * SZ, (i + 1) * SZ);
+  o[key + ":n"] = String(n);
+  c.putAll(o, sec);
+}
 function doGetInner(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action !== "history" && p.action !== "status" && p.action !== "list") return doGetCompute(e);
+  if (p.action === "list" && !checkPassword(p.key)) return doGetCompute(e);     // סיסמה שגויה – תמיד עונים "סיסמה שגויה"
+  let ck = "";
+  try {
+    ck = readCacheKey(p);
+    const hit = cacheGetBig(ck);
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) { ck = ""; }
+  const out = doGetCompute(e);
+  try { if (ck) { const s = out.getContent(); if (s.indexOf('"ok":true') !== -1) cachePutBig(ck, s, READ_CACHE_SEC); } } catch (err) {}
+  return out;
+}
+function doGetCompute(e) {
   const p = (e && e.parameter) || {};
   // מי שלא צריך את רשימת ההזמנות (זמינות, הגדרות, לקוחות) לא קורא אותה – זה חוסך את רוב הזמן בבקשה
   if (p.action === "availability") return json(Object.assign({ ok: true }, getAvailability()));
