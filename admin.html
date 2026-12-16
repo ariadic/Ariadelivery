@@ -2721,11 +2721,24 @@ load();
       requestAnimationFrame(() => { b.style.transform = ""; });
     });
   };
-  const soon = () => { fix(); setTimeout(fix, 300); setTimeout(fix, 900); };
+  // אם הפס התחתון עדיין לא יושב בתחתית מה שרואים על המסך (באג של iOS אחרי מקלדת / ווייז) – מצמידים אותו לשם ידנית לפי visualViewport
+  const pin = () => {
+    const vv = window.visualViewport; if (!vv) return;
+    document.querySelectorAll(".bnav").forEach(b => {
+      b.style.top = ""; b.style.bottom = "";
+      if (getComputedStyle(b).display === "none") return;
+      const want = vv.offsetTop + vv.height, got = b.getBoundingClientRect().bottom;
+      if (Math.abs(got - want) > 4) { b.style.bottom = "auto"; b.style.top = (want - b.offsetHeight) + "px"; }
+    });
+  };
+  let pinRaf = 0; const pinSoon = () => { if (!pinRaf) pinRaf = requestAnimationFrame(() => { pinRaf = 0; pin(); }); };
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", pinSoon); window.visualViewport.addEventListener("scroll", pinSoon); }
+  window.addEventListener("scroll", pinSoon, { passive: true });
+  const soon = () => { fix(); setTimeout(fix, 300); setTimeout(fix, 900); [100, 400, 1000].forEach(ms => setTimeout(pin, ms)); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) soon(); });
   window.addEventListener("pageshow", soon);
   window.addEventListener("orientationchange", soon);
-  document.addEventListener("focusout", () => setTimeout(fix, 150));
+  document.addEventListener("focusout", () => { setTimeout(fix, 150); [200, 600, 1200].forEach(ms => setTimeout(pin, ms)); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(fix, 60));
 })();
 
