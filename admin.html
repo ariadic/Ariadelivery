@@ -1156,9 +1156,11 @@ let lastOkAt = Date.now();
 $("staleBtn").onclick = () => { load(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) lastOkAt = Math.max(lastOkAt, Date.now() - 50000); });
 setInterval(() => { $("staleBox").style.display = (key && view === "orders" && !document.hidden && Date.now() - lastOkAt > 60000) ? "flex" : "none"; }, 5000);
+let rcptSrv = {};   // שם + ח.פ לקבלה שנשמרו בשרת, לפי לקוח
+const rcptOf = c => { let l = {}; try { l = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[c] || {}; } catch (e) {} const s = rcptSrv[c]; return s ? { name: s.n || l.name || "", tax: s.t || l.tax || "" } : l; };
 function applyList(d, savedAt, startedAt) {
   if (savedAt === undefined) { lastOkAt = Date.now(); $("staleBox").style.display = "none"; }
-  orders = d.orders || [];
+  orders = d.orders || []; if (d.rcpt) rcptSrv = d.rcpt;
   { const now = new Set(orders.map(x => String(x.no)));
     if (seenNos) orders.forEach(x => { if (!seenNos.has(String(x.no)) && x.status === "חדשה") freshNos.add(String(x.no)); });
     seenNos = now; }
@@ -1194,7 +1196,10 @@ function load() {
   if (usePre) startedAt = pre.t;
   (usePre ? pre.p.then(d => d || Promise.reject(new Error("no list"))) : fetch(SHEET_URL + "?action=list&key=" + encodeURIComponent(key)).then(r => r.json()))
     .then(d => {
-      if (!d.ok) { setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה"); }
+      if (!d.ok) {
+        if (!/סיסמה/.test(d.error || "")) { $("note").textContent = "תקלה זמנית בשרת – מנסה שוב בעוד רגע"; setLed(false); return; }   // תקלה זמנית לא מנתקת את המנהל ולא מוחקת את הרשימה
+        setKey(""); key = ""; cacheClear(); orders = []; return showLogin(d.error || "שגיאה");
+      }
       cacheSet(LIST_CACHE, { t: Date.now(), d });
       applyList(d, undefined, startedAt);
     })
@@ -1869,7 +1874,7 @@ function openPaid(o) {
   let saved = o.email || ""; try { saved = saved || (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[o.customer] || ""; } catch (e) {}   // קודם המייל שהלקוח מילא בהזמנה
   const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
   // שם על הקבלה + ח.פ / ע.מ (לעסקים) – נזכר לכל לקוח
-  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[o.customer] || {}; } catch (e) {}
+  const rc = rcptOf(o.customer);
   const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(o.customer || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
   rName.style.direction = "rtl"; rName.style.textAlign = "right";
   const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
@@ -1983,7 +1988,7 @@ function openGroupPaid(l, name) {
     method = m; chips.forEach(c => c.classList.toggle("on", c.textContent === m)); } }, el("b", { textContent: m })));
   let saved = ""; try { saved = (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[cust] || l.map(o => o.email).find(Boolean) || ""; } catch (e) {}
   const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
-  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[cust] || {}; } catch (e) {}
+  const rc = rcptOf(cust);
   const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(cust || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
   rName.style.direction = "rtl"; rName.style.textAlign = "right";
   const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
@@ -2718,11 +2723,24 @@ load();
       requestAnimationFrame(() => { b.style.transform = ""; });
     });
   };
-  const soon = () => { fix(); setTimeout(fix, 300); setTimeout(fix, 900); };
+  // אם הפס התחתון עדיין לא יושב בתחתית מה שרואים על המסך (באג של iOS אחרי מקלדת / ווייז) – מצמידים אותו לשם ידנית לפי visualViewport
+  const pin = () => {
+    const vv = window.visualViewport; if (!vv) return;
+    document.querySelectorAll(".bnav").forEach(b => {
+      b.style.top = ""; b.style.bottom = "";
+      if (getComputedStyle(b).display === "none") return;
+      const want = vv.offsetTop + vv.height, got = b.getBoundingClientRect().bottom;
+      if (Math.abs(got - want) > 4) { b.style.bottom = "auto"; b.style.top = (want - b.offsetHeight) + "px"; }
+    });
+  };
+  let pinRaf = 0; const pinSoon = () => { if (!pinRaf) pinRaf = requestAnimationFrame(() => { pinRaf = 0; pin(); }); };
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", pinSoon); window.visualViewport.addEventListener("scroll", pinSoon); }
+  window.addEventListener("scroll", pinSoon, { passive: true });
+  const soon = () => { fix(); setTimeout(fix, 300); setTimeout(fix, 900); [100, 400, 1000].forEach(ms => setTimeout(pin, ms)); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) soon(); });
   window.addEventListener("pageshow", soon);
   window.addEventListener("orientationchange", soon);
-  document.addEventListener("focusout", () => setTimeout(fix, 150));
+  document.addEventListener("focusout", () => { setTimeout(fix, 150); [200, 600, 1200].forEach(ms => setTimeout(pin, ms)); });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(fix, 60));
 })();
 
