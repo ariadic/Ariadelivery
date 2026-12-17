@@ -1156,9 +1156,11 @@ let lastOkAt = Date.now();
 $("staleBtn").onclick = () => { load(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) lastOkAt = Math.max(lastOkAt, Date.now() - 50000); });
 setInterval(() => { $("staleBox").style.display = (key && view === "orders" && !document.hidden && Date.now() - lastOkAt > 60000) ? "flex" : "none"; }, 5000);
+let rcptSrv = {};   // שם + ח.פ לקבלה שנשמרו בשרת, לפי לקוח
+const rcptOf = c => { let l = {}; try { l = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[c] || {}; } catch (e) {} const s = rcptSrv[c]; return s ? { name: s.n || l.name || "", tax: s.t || l.tax || "" } : l; };
 function applyList(d, savedAt, startedAt) {
   if (savedAt === undefined) { lastOkAt = Date.now(); $("staleBox").style.display = "none"; }
-  orders = d.orders || [];
+  orders = d.orders || []; if (d.rcpt) rcptSrv = d.rcpt;
   { const now = new Set(orders.map(x => String(x.no)));
     if (seenNos) orders.forEach(x => { if (!seenNos.has(String(x.no)) && x.status === "חדשה") freshNos.add(String(x.no)); });
     seenNos = now; }
@@ -1872,7 +1874,7 @@ function openPaid(o) {
   let saved = o.email || ""; try { saved = saved || (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[o.customer] || ""; } catch (e) {}   // קודם המייל שהלקוח מילא בהזמנה
   const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
   // שם על הקבלה + ח.פ / ע.מ (לעסקים) – נזכר לכל לקוח
-  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[o.customer] || {}; } catch (e) {}
+  const rc = rcptOf(o.customer);
   const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(o.customer || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
   rName.style.direction = "rtl"; rName.style.textAlign = "right";
   const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
@@ -1986,7 +1988,7 @@ function openGroupPaid(l, name) {
     method = m; chips.forEach(c => c.classList.toggle("on", c.textContent === m)); } }, el("b", { textContent: m })));
   let saved = ""; try { saved = (JSON.parse(localStorage.getItem("ari.emails") || "{}"))[cust] || l.map(o => o.email).find(Boolean) || ""; } catch (e) {}
   const email = el("input", { type: "email", className: "pdEmail", placeholder: "מייל של הלקוח (לא חובה)", value: saved, autocomplete: "off" });
-  let rc = {}; try { rc = (JSON.parse(localStorage.getItem("ari.rcpt") || "{}"))[cust] || {}; } catch (e) {}
+  const rc = rcptOf(cust);
   const rName = el("input", { className: "pdEmail", placeholder: "שם על הקבלה", value: rc.name || String(cust || "").replace(/^לקוח מזדמן – /, ""), autocomplete: "off" });
   rName.style.direction = "rtl"; rName.style.textAlign = "right";
   const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });

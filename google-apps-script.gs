@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-16e";
+const CODE_VERSION = "2026-12-17a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -386,6 +386,18 @@ function onlinePaid(q, body) {
   return { ok: true };
 }
 
+// שם על הקבלה + ח.פ / ע.מ של כל לקוח – נשמרים בשרת (לא רק בדפדפן), כדי שלא ייעלמו בין מכשירים / אחרי ניקוי זיכרון בטלפון
+function rcptInfoRead() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty("RCPT_INFO") || "{}"); } catch (e) { return {}; } }
+function rcptInfoSave(cust, name, tax) {
+  try {
+    const key = String(cust || "").slice(0, 80); if (!key) return;
+    const t = /^\d{9}$/.test(String(tax || "")) ? String(tax) : "", n = String(name || "").trim().slice(0, 80);
+    const m = rcptInfoRead(); delete m[key];
+    if (t || n) m[key] = { n: n, t: t };
+    let ks = Object.keys(m); while (ks.length > 120 || JSON.stringify(m).length > 8000) { delete m[ks.shift()]; }   // מגבלת גודל של מאפייני סקריפט
+    PropertiesService.getScriptProperties().setProperty("RCPT_INFO", JSON.stringify(m));
+  } catch (e) {}
+}
 function makeReceipt(o) {
   if (!checkPassword(o.key)) return json({ ok: false, error: "סיסמה שגויה" });
   const ms = morningStatus();
@@ -394,6 +406,7 @@ function makeReceipt(o) {
   const row = findRow(sheet, o.no);
   if (!row) return json({ ok: false, error: "הזמנה לא נמצאה" });
   const g = c => sheet.getRange(row, c).getDisplayValue();
+  rcptInfoSave(g(COL.customer), o.name, o.taxId);
   if (ms.live && g(COL.receipt)) return json({ ok: false, error: "כבר יצאה קבלה להזמנה הזו: " + g(COL.receipt).split("|")[0] });
   const price = Number(String(g(COL.price)).replace(/[^\d.]/g, ""));
   if (!price) return json({ ok: false, error: "אין מחיר בהזמנה – אי אפשר להוציא קבלה" });
@@ -442,6 +455,7 @@ function makeGroupReceipt(o) {
     if (!price) return json({ ok: false, error: "אין מחיר בהזמנה #" + nos[i] + " – אי אפשר להוציא קבלה" });
     items.push({ no: nos[i], row: row, price: price, dest: g(COL.dest), recipient: g(COL.recipient), customer: g(COL.customer), email: g(COL.email) });
   }
+  rcptInfoSave(items[0].customer, o.name, o.taxId);
   const total = items.reduce((t, x) => t + x.price, 0);
   const pm = PAY_TYPES[o.method] || PAY_TYPES["מזומן"];
   const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
@@ -997,7 +1011,7 @@ function doGetCompute(e) {
       steps: r[COL.steps - 1] || "", receipt: r[COL.receipt - 1] || "", email: r[COL.email - 1] || "", code: r[COL.code - 1] || "",
       pickup: r[13], pickupPhone: r[14], status: r[15], paid: r[COL.paid - 1] === "כן",
     })).filter(o => o.status !== PENDING_PAY && (CLOSED.indexOf(o.status) === -1 || parseDate(o.date, o.time) > cutoff));
-    return json(Object.assign({ ok: true, orders: orders.reverse(), mailQuota: mailQuota(), morning: morningStatus() }, getAvailability()));
+    return json(Object.assign({ ok: true, orders: orders.reverse(), rcpt: rcptInfoRead(), mailQuota: mailQuota(), morning: morningStatus() }, getAvailability()));
   }
 
   return json({ ok: true, service: "ari-delivery", version: CODE_VERSION });
