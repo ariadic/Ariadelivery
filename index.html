@@ -330,6 +330,8 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .shade .shrow small{color:var(--mu);font-size:var(--fs-xs)}
 .shade .shbar{display:flex;gap:4px;margin-top:6px}.shade .shbar i{flex:1;height:5px;border-radius:3px;background:var(--fill)}.shade .shbar i.on{background:var(--ac)}
 .shade .sham{background:var(--warn-soft);color:var(--warn-tx);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:var(--fs-sm);line-height:1.4}
+.shade.home{margin-bottom:14px}.shade.home .shhd{display:none}.shade .shtitle{font-size:var(--fs-lg);font-weight:var(--fw-3);padding:14px 14px 4px}
+#homeBox .homeNote{text-align:center;color:var(--mu);font-size:var(--fs-sm);margin:10px 0 0}
 #msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
@@ -1033,6 +1035,10 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
 
   <!-- ההזמנה נקלטה במערכת -->
   <button type="button" class="missL" id="missLine" hidden></button>
+  <section id="homeBox" style="display:none">
+    <button type="button" class="primary" id="homeNew"><svg class="ic"><use href="#i-plus"/></svg><span>הזמנה חדשה</span></button>
+    <p class="homeNote">לפני הזמנה חדשה – כאן רואים איפה כל המשלוחים</p>
+  </section>
   <section id="doneBox" style="display:none">
     <div class="done">
       <div class="okic"><span class="okin"><svg class="ic"><use id="okUse" href="#i-check"/></svg></span></div>
@@ -2152,11 +2158,13 @@ function sendOrder(record, waLink, label) {
     });
 }
 
+let homeMode = false;   // מסך ראשי: המשלוחים הפעילים; הטופס נפתח רק בלחיצה על "הזמנה חדשה"
 function showOnly(id) {
-  ["orderForm", "doneBox", "fallbackBox", "historyCard"].forEach(x => { $(x).style.display = x === id ? "block" : "none"; });
+  ["orderForm", "doneBox", "fallbackBox", "historyCard", "homeBox"].forEach(x => { $(x).style.display = x === id ? "block" : "none"; });
   $("pendingBox").style.display = id === "fallbackBox" ? "none" : "";   // התזכורת תופיע כשחוזרים מווצאפ
   if (id !== "doneBox") { clearInterval(trackTimer); trackNo = null; }
   closeDest();
+  homeMode = id === "homeBox"; if (window.__shadeReady) paintShade();
   window.scrollTo(0, 0);
 }
 /* ---------- מעקב אחרי ההזמנה במסך האישור (מתעדכן כשארי משנה סטטוס) ---------- */
@@ -2289,6 +2297,7 @@ setInterval(watchOrders, 15000); setTimeout(watchOrders, 2500);
 
 /* ---------- "תריס" סטטוס בראש הדף: כל המשלוחים הפעילים של היום + הודעות מארי ---------- */
 const SHADE_KEY = "ariShade", ACK_KEY = "ariMsgAck";
+window.__shadeReady = true;
 let shadeUserOpen = null;                         // null = אוטומטי (נפתח כשיש הודעה); true/false = הלקוח בחר
 const shadeLoad = () => load(SHADE_KEY) || {};
 function shadeStore(no, st, eta, steps) { const m = shadeLoad(); m[no] = { st, eta: eta || "", steps: steps || "", t: Date.now() }; save(SHADE_KEY, m); }
@@ -2305,10 +2314,10 @@ function shadeRows() {
 }
 function paintShade() {
   const box = $("shade"), rows = shadeRows();
-  if (!rows.length) { box.hidden = true; box.replaceChildren(); $("msgOv").hidden = true; return; }
+  if (!rows.length) { box.hidden = true; box.replaceChildren(); $("msgOv").hidden = true; if (homeMode) { homeMode = false; showOnly("orderForm"); } return; }
   const unacked = rows.find(x => x.unacked), withMsg = rows.find(x => x.msg);
-  const open = shadeUserOpen !== null ? shadeUserOpen : !!withMsg;
-  box.hidden = false; box.classList.toggle("open", open);
+  const open = homeMode || (shadeUserOpen !== null ? shadeUserOpen : !!withMsg);
+  box.hidden = false; box.classList.toggle("open", open); box.classList.toggle("home", homeMode);
   const hd = document.createElement("button"); hd.type = "button"; hd.className = "shhd"; hd.setAttribute("aria-expanded", String(open));
   const dot = document.createElement("span"); dot.className = "shdot";
   const tx = document.createElement("div"); tx.className = "shtx";
@@ -2331,12 +2340,20 @@ function paintShade() {
     if (x.msg) { const am = document.createElement("div"); am.className = "sham"; const mb = document.createElement("b"); mb.textContent = "הודעה מארי · "; am.append(mb, document.createTextNode(x.msg)); r.append(am); }
     list.append(r);
   });
-  box.replaceChildren(hd, list);
+  if (homeMode) { const ttl = document.createElement("div"); ttl.className = "shtitle"; ttl.textContent = "המשלוחים שלך להיום"; box.replaceChildren(ttl, list); }
+  else box.replaceChildren(hd, list);
   // הודעה חדשה ממך: חלון שצריך לאשר (פעם אחת לכל הודעה)
   const ov = $("msgOv");
   if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.no = unacked.no; ov.dataset.msg = unacked.msg; ov.hidden = false; }
   else ov.hidden = true;
 }
+// "המסך הראשי": אם יש משלוחים פעילים – קודם רואים אותם, ורק אחר כך לוחצים "הזמנה חדשה"
+function goMain(focus) {
+  if (shadeRows().length) { shadeUserOpen = null; showOnly("homeBox"); return; }
+  showOnly("orderForm"); if (focus) $("dName").focus();
+}
+$("homeNew").addEventListener("click", () => { shadeUserOpen = false; showOnly("orderForm"); $("dName").focus({ preventScroll: true }); });
+setTimeout(() => { if ($("orderForm").style.display !== "none" && $("doneBox").style.display !== "block" && shadeRows().length && !new URLSearchParams(location.search).get("paid") && !new URLSearchParams(location.search).get("payfail")) goMain(); }, 50);
 $("msgOk").onclick = () => { const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.no] = ov.dataset.msg; save(ACK_KEY, a); paintShade(); };
 setTimeout(paintShade, 0); setInterval(paintShade, 30000);   // אחרי שכל הדף נטען (חלק מהפונקציות מוגדרות מאוחר יותר)
 const todayOrders = () => (load(HISTORY_KEY) || []).filter(x => new Date(x.time).toDateString() === new Date().toDateString());
@@ -2458,15 +2475,14 @@ $("doneMore").addEventListener("click", () => {
   $("countBanner").textContent = `משלוח ${today.length + 1} היום · ₪${money(today)} עד עכשיו`;
   $("countBanner").style.display = "none";            // הספירה מופיעה ב"ההזמנות שלי" – לא צריך באנר נוסף
   showPrice();
-  showOnly("orderForm");
-  $("dName").focus();
+  goMain(true);
 });
 $("doneFinish").addEventListener("click", () => {
   ["size", "when"].forEach(n => { const r = document.querySelector(`input[name=${n}]`); if (r) r.checked = true; });
   $("whenTimeBox").style.display = "none";
   $("keptBanner").style.display = "none"; $("countBanner").style.display = "none";
   lastKept = null; showPrice();
-  showOnly("orderForm");
+  goMain();
 });
 $("doneHistory").addEventListener("click", () => $("historyBtn").click());
 if (LITE) {
@@ -2888,12 +2904,12 @@ $("historyBtn").addEventListener("click", () => {
 $("historyRefresh").addEventListener("click", renderHistory);
 $("histBack").addEventListener("click", () => $("historyClose").click());
 $("historyClose").addEventListener("click", () => {
-  showOnly("orderForm");
+  goMain();
 });
 // לחיצה על הלוגו / השם למעלה = חזרה למסך הראשי (טופס ההזמנה)
 ["hLogo", "hTitle"].forEach(id => $(id) && $(id).addEventListener("click", () => {
   if ($("orderForm").style.display !== "none") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-  if ($("doneBox").style.display === "block") $("doneMore").click(); else showOnly("orderForm");
+  if ($("doneBox").style.display === "block") $("doneMore").click(); else goMain();
 }));
 
 /* ---------- מקבלים חוזרים: השלמה אוטומטית ---------- */
