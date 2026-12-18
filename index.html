@@ -315,6 +315,22 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .dim{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .popOv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:#0007}
 .popOv[hidden]{display:none}
+/* "תריס" סטטוס משלוחים בראש הדף */
+.shade{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);margin:0 0 12px;box-shadow:0 2px 10px #0000000d;overflow:hidden}
+.shade[hidden]{display:none}
+.shade .shhd{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px;width:100%;margin:0;border:0;background:none;color:var(--tx);font:inherit;text-align:right;cursor:pointer;box-shadow:none}
+.shade .shdot{width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none;box-shadow:0 0 0 4px var(--ac-sel)}
+.shade .shtx{flex:1;font-size:var(--fs-sm);line-height:1.35}.shade .shtx b{display:block;font-size:var(--fs-md)}
+.shade .shchev{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--mu);flex:none;transition:transform .2s}
+.shade .shchev .ic{width:16px;height:16px}.shade.open .shchev{transform:rotate(180deg)}
+.shade .shrows{display:none}.shade.open .shrows{display:block}
+.shade .shrow{padding:10px 14px;border-top:1px solid var(--line)}
+.shade .shrow b{display:block;font-size:var(--fs-md)}.shade .shrow .shad{display:block;color:var(--tx2);font-size:var(--fs-sm)}
+.shade .shrow .shst{display:block;font-weight:var(--fw-3);color:var(--ac-tx);margin-top:2px;font-size:var(--fs-sm)}.shade .shrow .shst.r{color:var(--err)}
+.shade .shrow small{color:var(--mu);font-size:var(--fs-xs)}
+.shade .shbar{display:flex;gap:4px;margin-top:6px}.shade .shbar i{flex:1;height:5px;border-radius:3px;background:var(--fill)}.shade .shbar i.on{background:var(--ac)}
+.shade .sham{background:var(--warn-soft);color:var(--warn-tx);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:var(--fs-sm);line-height:1.4}
+#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
 .popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.6}.popBox li:first-child{border-top:0}
@@ -833,6 +849,8 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
   <div class="notice" id="ariNote" style="white-space:pre-line"></div>
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
+  <div class="shade" id="shade" hidden></div>
+  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><button type="button" id="msgOk">קראתי</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -2244,7 +2262,7 @@ function watchOrders() {
   if (watchBusy || document.hidden || !CONFIG.sheetUrl) return;
   const seen = load(SEEN_KEY) || {};
   const recs = todayOrders().filter(r => r.no && !WATCH_DONE.includes((seen[r.no] || {}).st));
-  if (!recs.length) return;
+  if (!recs.length) { if (typeof paintShade === "function") paintShade(); return; }
   watchBusy = true;
   fetch(CONFIG.sheetUrl + "?action=status&nos=" + encodeURIComponent(recs.map(r => r.no).join(",")))
     .then(r => r.json())
@@ -2254,6 +2272,7 @@ function watchOrders() {
       recs.forEach(r => {
         const st = d.statuses[r.no]; if (!st) return;
         const eta = (d.etas && d.etas[r.no]) || "", prev = seen[r.no];
+        shadeStore(r.no, st, eta, d.steps && d.steps[r.no]);
         if (prev && (prev.st !== st || (prev.eta || "") !== eta) && st !== "בוטלה" && st !== "נמחקה" && st !== "חדשה") {
           const t = updLine(r, st, eta, d.steps && d.steps[r.no], prev); if (t) lines.push(t);
         }
@@ -2261,11 +2280,65 @@ function watchOrders() {
       });
       try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) {}
       if (lines.length) showUpdates(lines);
+      paintShade();
     })
     .catch(() => {})
     .finally(() => { watchBusy = false; });
 }
 setInterval(watchOrders, 15000); setTimeout(watchOrders, 2500);
+
+/* ---------- "תריס" סטטוס בראש הדף: כל המשלוחים הפעילים של היום + הודעות מארי ---------- */
+const SHADE_KEY = "ariShade", ACK_KEY = "ariMsgAck";
+let shadeUserOpen = null;                         // null = אוטומטי (נפתח כשיש הודעה); true/false = הלקוח בחר
+const shadeLoad = () => load(SHADE_KEY) || {};
+function shadeStore(no, st, eta, steps) { const m = shadeLoad(); m[no] = { st, eta: eta || "", steps: steps || "", t: Date.now() }; save(SHADE_KEY, m); }
+const agoTxt = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "עודכן עכשיו" : m < 60 ? `עודכן לפני ${m} דק׳` : `עודכן ב-${hhmm(new Date(t))}`; };
+function shadeRows() {
+  const data = shadeLoad(), ack = load(ACK_KEY) || {};
+  return todayOrders().filter(r => r.no && data[r.no] && ["חדשה", "אושרה", "נאסף", "לא פנוי"].includes(data[r.no].st)).map(r => {
+    const d = data[r.no], e = parseEta(d.eta).time, H = HST[d.st] || { t: d.st, n: 1 }, msg = ariMsgOf(d.steps);
+    const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
+      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+    const street = String(r.address || "").split(",")[0].trim();
+    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי" };
+  });
+}
+function paintShade() {
+  const box = $("shade"), rows = shadeRows();
+  if (!rows.length) { box.hidden = true; box.replaceChildren(); $("msgOv").hidden = true; return; }
+  const unacked = rows.find(x => x.unacked), withMsg = rows.find(x => x.msg);
+  const open = shadeUserOpen !== null ? shadeUserOpen : !!withMsg;
+  box.hidden = false; box.classList.toggle("open", open);
+  const hd = document.createElement("button"); hd.type = "button"; hd.className = "shhd"; hd.setAttribute("aria-expanded", String(open));
+  const dot = document.createElement("span"); dot.className = "shdot";
+  const tx = document.createElement("div"); tx.className = "shtx";
+  const b = document.createElement("b"), sub = document.createElement("span");
+  if (withMsg) { b.textContent = "הודעה מארי · " + withMsg.title; sub.textContent = withMsg.msg; }
+  else { b.textContent = rows.length === 1 ? "משלוח פעיל" : rows.length + " משלוחים פעילים"; sub.textContent = open ? "לחץ לסגירה" : rows[0].title + " – " + rows[0].st; }
+  tx.append(b, sub);
+  const ch = document.createElement("span"); ch.className = "shchev"; ch.innerHTML = svgUse("chevron-down");
+  hd.append(dot, tx, ch);
+  hd.onclick = () => { shadeUserOpen = !box.classList.contains("open"); paintShade(); };
+  const list = document.createElement("div"); list.className = "shrows";
+  rows.forEach(x => {
+    const r = document.createElement("div"); r.className = "shrow";
+    const t = document.createElement("b"); t.textContent = x.title;
+    const ad = document.createElement("span"); ad.className = "shad"; ad.textContent = x.ad;
+    const st = document.createElement("span"); st.className = "shst" + (x.bad ? " r" : ""); st.textContent = x.st;
+    const up = document.createElement("small"); up.textContent = agoTxt(x.t);
+    r.append(t, ad, st, up);
+    if (!x.bad) { const bar = document.createElement("div"); bar.className = "shbar"; for (let i = 1; i <= 4; i++) { const k = document.createElement("i"); if (i <= x.n) k.className = "on"; bar.append(k); } r.append(bar); }
+    if (x.msg) { const am = document.createElement("div"); am.className = "sham"; const mb = document.createElement("b"); mb.textContent = "הודעה מארי · "; am.append(mb, document.createTextNode(x.msg)); r.append(am); }
+    list.append(r);
+  });
+  box.replaceChildren(hd, list);
+  // הודעה חדשה ממך: חלון שצריך לאשר (פעם אחת לכל הודעה)
+  const ov = $("msgOv");
+  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.no = unacked.no; ov.dataset.msg = unacked.msg; ov.hidden = false; }
+  else ov.hidden = true;
+}
+$("msgOk").onclick = () => { const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.no] = ov.dataset.msg; save(ACK_KEY, a); paintShade(); };
+setTimeout(paintShade, 0); setInterval(paintShade, 30000);   // אחרי שכל הדף נטען (חלק מהפונקציות מוגדרות מאוחר יותר)
 const todayOrders = () => (load(HISTORY_KEY) || []).filter(x => new Date(x.time).toDateString() === new Date().toDateString());
 const money = a => a.reduce((t, x) => t + (typeof x.price === "number" ? x.price : 0), 0);
 
