@@ -852,7 +852,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div class="shade" id="shade" hidden></div>
-  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><button type="button" id="msgOk">קראתי</button></div></div>
+  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><button type="button" id="msgOk">ראיתי</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -2309,7 +2309,9 @@ function shadeRows() {
     const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
       d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" + (e ? " · יגיע בערך ב-" + e : "") : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
     const street = String(r.address || "").split(",")[0].trim();
-    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי" };
+    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
+      etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
+      etaTx: (parseEta(d.eta).near && d.st === "נאסף" ? "ארי ממש קרוב – עוד כ-5 דקות" : (d.st === "נאסף" ? "ארי בדרך – מגיע בערך ב-" : d.st === "אושרה" ? "ארי יאסוף בערך ב-" : "ארי יגיע בערך ב-") + e) };
   });
 }
 function paintShade() {
@@ -2344,7 +2346,9 @@ function paintShade() {
   else box.replaceChildren(hd, list);
   // הודעה חדשה ממך: חלון שצריך לאשר (פעם אחת לכל הודעה)
   const ov = $("msgOv");
-  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.no = unacked.no; ov.dataset.msg = unacked.msg; ov.hidden = false; }
+  const etaU = unacked ? null : rows.find(x => x.etaUn);
+  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.k = unacked.no; ov.dataset.v = unacked.msg; ov.hidden = false; }
+  else if (etaU) { $("msgH").textContent = "עדכון שעה · המשלוח של " + (etaU.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = etaU.ad; $("msgTx").textContent = etaU.etaTx; ov.dataset.k = etaU.no + "#e"; ov.dataset.v = etaU.etaKey; ov.hidden = false; }
   else ov.hidden = true;
 }
 // "המסך הראשי": אם יש משלוחים פעילים – קודם רואים אותם, ורק אחר כך לוחצים "הזמנה חדשה"
@@ -2354,7 +2358,7 @@ function goMain(focus) {
 }
 $("homeNew").addEventListener("click", () => { shadeUserOpen = false; showOnly("orderForm"); $("dName").focus({ preventScroll: true }); });
 setTimeout(() => { if ($("orderForm").style.display !== "none" && $("doneBox").style.display !== "block" && shadeRows().length && !new URLSearchParams(location.search).get("paid") && !new URLSearchParams(location.search).get("payfail")) goMain(); }, 50);
-$("msgOk").onclick = () => { const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.no] = ov.dataset.msg; save(ACK_KEY, a); paintShade(); };
+$("msgOk").onclick = () => { const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.k] = ov.dataset.v; save(ACK_KEY, a); paintShade(); };
 setTimeout(paintShade, 0); setInterval(paintShade, 30000);   // אחרי שכל הדף נטען (חלק מהפונקציות מוגדרות מאוחר יותר)
 const todayOrders = () => (load(HISTORY_KEY) || []).filter(x => new Date(x.time).toDateString() === new Date().toDateString());
 const money = a => a.reduce((t, x) => t + (typeof x.price === "number" ? x.price : 0), 0);
