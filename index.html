@@ -332,7 +332,7 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .shade .sham{background:var(--warn-soft);color:var(--warn-tx);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:var(--fs-sm);line-height:1.4}
 .shade.home{margin-bottom:14px}.shade.home .shhd{display:none}.shade .shtitle{font-size:var(--fs-lg);font-weight:var(--fw-3);padding:14px 14px 4px}
 #homeBox .homeNote{text-align:center;color:var(--mu);font-size:var(--fs-sm);margin:10px 0 0}
-#msgOv .msgChk{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:var(--r-md);padding:14px;margin:0 0 12px;font-size:var(--fs-lg);font-weight:var(--fw-2);cursor:pointer}#msgOv .msgChk input{width:26px;height:26px;flex:none;accent-color:var(--ac)}#msgOv #msgOk:disabled{opacity:.4}#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
+#msgOv .msgTm{font-size:64px;font-weight:var(--fw-3);line-height:1.1;text-align:center;margin:0 0 6px;font-variant-numeric:tabular-nums}#msgOv .msgTm[hidden]{display:none}#msgOv .msgChk{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:var(--r-md);padding:14px;margin:0 0 12px;font-size:var(--fs-lg);font-weight:var(--fw-2);cursor:pointer}#msgOv .msgChk input{width:26px;height:26px;flex:none;accent-color:var(--ac)}#msgOv #msgOk:disabled{opacity:.4}#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
 .popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.6}.popBox li:first-child{border-top:0}
@@ -399,6 +399,10 @@ button.hcancel{display:inline-block;width:auto;background:none;border:0;padding:
 .htx b{display:block;font-size:var(--fs-md);font-weight:var(--fw-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hst{display:block;font-size:var(--fs-xs);color:var(--mu);margin-top:2px}
 .hst em{font-style:normal;font-weight:var(--fw-3)}
+.hetab{flex:none;text-align:center;background:var(--tx);color:var(--on-fill);border-radius:var(--r-md);padding:6px 8px;min-width:0;line-height:1.15;white-space:nowrap}
+.hetab span{display:block;font-size:var(--fs-xs);opacity:.85}.hetab b{display:block;font-size:var(--fs-lg);font-weight:var(--fw-3);font-variant-numeric:tabular-nums;letter-spacing:.3px}.hetab i{display:block;font-style:normal;font-size:11px;margin-top:1px}
+.hetab.way{background:var(--ac-tx)}.hetab.no{background:var(--fill);color:var(--mu)}.hetab.no b{font-size:var(--fs-md)}.hetab[hidden]{display:none}.hex .etaBig:not(.dn):not(.due){display:none}
+.shade .shrow .hetab{float:left;margin:0 10px 6px 0}
 .hch{flex:none;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--mu);display:grid;place-items:center;transform:rotate(-90deg);transition:transform .25s}
 .hch .ic{width:15px;height:15px}
 li.ho.open .hch{transform:rotate(90deg)}
@@ -852,7 +856,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div class="shade" id="shade" hidden></div>
-  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><label class="msgChk"><input type="checkbox" id="msgChk"><span>ראיתי את העדכון</span></label><button type="button" id="msgOk" disabled>המשך</button></div></div>
+  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><div class="msgTm" id="msgTm" hidden></div><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><label class="msgChk"><input type="checkbox" id="msgChk"><span>ראיתי את העדכון</span></label><button type="button" id="msgOk" disabled>המשך</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -2309,8 +2313,8 @@ function shadeRows() {
     const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
       d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" + (e ? " · יגיע בערך ב-" + e : "") : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
     const street = String(r.address || "").split(",")[0].trim();
-    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
-      etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
+    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, stRaw: d.st, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
+      eta: d.eta, etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
       etaTx: (parseEta(d.eta).near && d.st === "נאסף" ? "ארי ממש קרוב – עוד כ-5 דקות" : (d.st === "נאסף" ? "ארי בדרך – מגיע בערך ב-" : d.st === "אושרה" ? "ארי יאסוף בערך ב-" : "ארי יגיע בערך ב-") + e) };
   });
 }
@@ -2337,6 +2341,7 @@ function paintShade() {
     const ad = document.createElement("span"); ad.className = "shad"; ad.textContent = x.ad;
     const st = document.createElement("span"); st.className = "shst" + (x.bad ? " r" : ""); st.textContent = x.st;
     const up = document.createElement("small"); up.textContent = agoTxt(x.t);
+    if (!x.bad) { const chip = document.createElement("div"); chip.className = "hetab"; etaChip(chip, x.stRaw, x.eta); r.append(chip); }
     r.append(t, ad, st, up);
     if (!x.bad) { const bar = document.createElement("div"); bar.className = "shbar"; for (let i = 1; i <= 4; i++) { const k = document.createElement("i"); if (i <= x.n) k.className = "on"; bar.append(k); } r.append(bar); }
     if (x.msg) { const am = document.createElement("div"); am.className = "sham"; const mb = document.createElement("b"); mb.textContent = "הודעה מארי · "; am.append(mb, document.createTextNode(x.msg)); r.append(am); }
@@ -2347,8 +2352,8 @@ function paintShade() {
   // הודעה חדשה ממך: חלון שצריך לאשר (פעם אחת לכל הודעה)
   const ov = $("msgOv");
   const etaU = unacked ? null : rows.find(x => x.etaUn);
-  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.k = unacked.no; ov.dataset.v = unacked.msg; if (ov.hidden) resetChk(); ov.hidden = false; }
-  else if (etaU) { $("msgH").textContent = "עדכון שעה · המשלוח של " + (etaU.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = etaU.ad; $("msgTx").textContent = etaU.etaTx; ov.dataset.k = etaU.no + "#e"; ov.dataset.v = etaU.etaKey; if (ov.hidden) resetChk(); ov.hidden = false; }
+  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; $("msgTm").hidden = true; ov.dataset.k = unacked.no; ov.dataset.v = unacked.msg; if (ov.hidden) resetChk(); ov.hidden = false; }
+  else if (etaU) { $("msgH").textContent = "עדכון שעה · המשלוח של " + (etaU.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = etaU.ad; $("msgTx").textContent = etaU.etaTx; { const tm = $("msgTm"), pe = parseEta(etaU.eta); tm.textContent = pe.near ? "ממש קרוב" : pe.time; tm.hidden = false; } ov.dataset.k = etaU.no + "#e"; ov.dataset.v = etaU.etaKey; if (ov.hidden) resetChk(); ov.hidden = false; }
   else ov.hidden = true;
 }
 // "המסך הראשי": אם יש משלוחים פעילים – קודם רואים אותם, ורק אחר כך לוחצים "הזמנה חדשה"
@@ -2583,7 +2588,7 @@ function drawHistory(list) {
     const li = document.createElement("li");
     li.className = "ho"; li.dataset.no = x.no;
     li.innerHTML = '<button type="button" class="hh" aria-expanded="false"><span class="hic"><svg class="ic"><use href="#i-send"/></svg></span>' +
-      '<span class="htx"><b></b><small class="hAd"></small><span class="hst"></span></span><span class="hch"><svg class="ic"><use href="#i-chevron-left"/></svg></span></button>' +
+      '<span class="htx"><b></b><small class="hAd"></small><span class="hst"></span></span><span class="hetab" hidden></span><span class="hch"><svg class="ic"><use href="#i-chevron-left"/></svg></span></button>' +
       '<div class="hbar"><i></i><i></i><i></i><i></i></div><div class="hex"></div>';
     const city = shortAddr(x.address);
     li.querySelector(".htx b").textContent = x.recipient && x.recipient !== "—" ? `${x.recipient}${city ? " · " + city : ""}` : (x.address || "");
@@ -2814,12 +2819,25 @@ function miniTrack(x, st) {
       `<div class="st${off ? (i === 0 ? " sOk" : "") : i < n ? " sOk" : i === n ? " sNow" : ""}"><span class="sd">${svgUse(ic, "s")}</span><b>${(!off && i < n) || i === 0 ? STEP_DONE[i] : STEP_NEXT[i]}</b></div>`).join("");
   return w;
 }
+// תיבת שעה בולטת בצד השורה (גם כשהיא סגורה) – אחת לכל הזמנה פעילה
+function etaChip(el, st, rawEta) {
+  const e = parseEta(rawEta), act = st === "חדשה" || st === "אושרה" || st === "נאסף";
+  el.hidden = !act; if (!act) return;
+  const way = st === "נאסף" || st === "אושרה";
+  el.className = (el.className.split(" ").find(c => c === "hetab") || "hetab") + (e.time ? (way ? " way" : "") : " no");
+  el.replaceChildren();
+  const mk = (t, s) => { const n = document.createElement(t); n.textContent = s; return n; };
+  if (!e.time) { el.append(mk("span", "שעה"), mk("b", "—"), mk("i", "עוד לא נקבעה")); return; }
+  if (st === "נאסף" && e.near) { el.append(mk("span", "ארי"), mk("b", "ממש קרוב"), mk("i", "עוד כ-5 דק׳")); return; }
+  el.append(mk("span", st === "נאסף" ? "מגיע בערך" : st === "אושרה" ? "איסוף בערך" : "יגיע בערך"), mk("b", e.time), mk("i", leftTxt(etaMins(e.time))));
+}
 function paintRow(li, x) {
   const st = histStatuses ? (histStatuses[x.no] || "חדשה") : undefined;
   const S = HST[st], e = parseEta(histEtas[x.no]), t = new Date(x.time);
   const money = typeof x.price === "number" ? "₪" + x.price : (x.price || "");
   li.className = "ho" + (S ? " " + S.c : "") + (histOpen[x.no] ? " open" : "");
   li.querySelector(".hic").innerHTML = svgUse(S ? S.i : "send");
+  etaChip(li.querySelector(".hetab"), st, histEtas[x.no]);
   // שורת הסטטוס
   const hs = li.querySelector(".hst"); hs.replaceChildren();
   // שעת המסירה האמיתית (נרשמת כשארי לוחץ "נמסר") – לא שעת ההזמנה
@@ -2830,8 +2848,8 @@ function paintRow(li, x) {
   const du = dueOf(x.when);
   if (st === "חדשה") more = du ? dueTxt(du) : "ממתינה לאישור";
   else if (st === "אושרה" && du && !e.time) more = dueTxt(du);
-  else if (st === "אושרה") { if (e.time) { head = "ארי בדרך לאיסוף"; more = `בערך ב-${e.time}`; } }
-  else if (st === "נאסף") more = e.near ? "ממש קרוב" : e.time ? `בערך ב-${e.time}` : "";
+  else if (st === "אושרה") { if (e.time) head = "ארי בדרך לאיסוף"; }
+  else if (st === "נאסף") more = "";
   else if (st === "נמסר") { if (doneAt) head = `נמסר ב-${doneAt}`; more = money; }
   else if (!S) more = [hhmm(t), money].filter(Boolean).join(" · ");
   if (head) { const em = document.createElement("em"); em.textContent = head; hs.append(em); }
