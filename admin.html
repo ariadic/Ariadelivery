@@ -1400,8 +1400,10 @@ function orderParts(o) {
   const et = parseEta(o.eta);
   const late = o.status === "נאסף" && et.time && etaMin(et.time) <= 0;
   // אושרה: מתי אאסוף; כשהשעה מגיעה – עוד 10 / 20 / 30
-  const pk = o.status === "אושרה" ? et.time : "";
-  const pickLine = o.status !== "אושרה" ? null : pk && etaMin(pk) <= 0 ? el("div", { className: "lateBox" },
+  const pk = o.status === "אושרה" || o.status === "חדשה" ? et.time : "";
+  const newLine = o.status !== "חדשה" ? null : el("div", { className: "etarow" }, el("button", { type: "button", className: "etaline", onclick: () => openPick(o, true) }, ico("clock", "s"),
+    el("span", { textContent: pk ? `אגיע ב-${pk}` + etaLeft(pk) : "לסמן מתי אגיע · להוספה" })));
+  const pickLine = o.status === "חדשה" ? newLine : o.status !== "אושרה" ? null : pk && etaMin(pk) <= 0 ? el("div", { className: "lateBox" },
     el("button", { type: "button", className: "lateQ", onclick: () => openPick(o) }, ico("clock", "s"), `שעת האיסוף ${pk} הגיעה · כמה עוד?`),
     el("div", { className: "lateChips c3" }, ...[10, 20, 30].map(m => el("button", { type: "button", className: "lateChip",
       onclick: e => update(o, "אושרה", e.currentTarget, { eta: hmIn(m) }) }, `עוד ${m}`, el("small", { textContent: "דק׳" })))))
@@ -1705,15 +1707,16 @@ function openFix(o) {
 function parseEta(v) { const m = /^(\d{1,2}:\d{2})?(\|קרוב)?$/.exec(String(v || "").trim()); return { time: m && m[1] || "", near: !!(m && m[2]) }; }
 const hmIn = m => { const d = new Date(Date.now() + m * 60000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 // "קיבלתי" – מתי אאסוף? עכשיו / 30 / 60 / 90 או שעה אחרת. הלקוח רואה "ארי יאסוף בערך ב…"
-function openPick(o) {
-  const editing = o.status === "אושרה";
+function openPick(o, stay) {          // stay = לסמן שעה בהזמנה חדשה בלי לאשר אותה
+  const tgt = stay ? "חדשה" : "אושרה";
+  const editing = o.status === "אושרה" || (!!stay && !!parseEta(o.eta).time);
   const cur = editing ? parseEta(o.eta).time : "";
   const opts = [[0, "עכשיו"], [30, "30"], [60, "60"], [90, "90"]].map(([m, t]) => ({ m, t, v: hmIn(m === 0 ? 3 : m) }));
   let val = cur || opts[1].v;
   const go = el("button", { type: "button", className: "etaGo" });
   const inp = el("input", { type: "time", step: 300, className: "etaIn", value: val });
   aria(inp, "שעת איסוף");
-  const confirm = v => { closeOrder(); update(o, "אושרה", null, { eta: v }); };
+  const confirm = v => { closeOrder(); update(o, tgt, null, { eta: v }); };
   // לחיצה על זמן = מאשר מיד (לחיצה אחת). "שעה אחרת" – בוחרים שעה ואז מאשרים
   const chips = opts.map(x => el("button", { type: "button", className: "pkChip", onclick: () => confirm(x.v) },
     el("b", { textContent: x.t }), el("small", { textContent: (x.m ? "דק׳ · " : "") + x.v })));
@@ -1721,17 +1724,17 @@ function openPick(o) {
   function set(v, typed) {
     val = v; if (!typed) inp.value = v;
     chips.forEach((c, i) => c.classList.toggle("on", !!cur && opts[i].v === v));
-    go.textContent = (editing ? "שמירה · " : "קיבלתי · ") + "אאסוף בערך ב-" + (v || "…");
+    go.textContent = stay ? "שמירה · אגיע בערך ב-" + (v || "…") : (editing ? "שמירה · " : "קיבלתי · ") + "אאסוף בערך ב-" + (v || "…");
   }
   ["input", "change", "blur"].forEach(ev => inp.addEventListener(ev, () => set(inp.value, true)));
   go.onclick = () => { const v = inp.value || val; if (v) confirm(v); };
-  const skip = el("button", { type: "button", className: "etaSkip", textContent: editing ? "בלי שעת איסוף" : "קיבלתי בלי זמן",
-    onclick: () => { closeOrder(); update(o, "אושרה", null, { eta: "" }); } });
+  const skip = el("button", { type: "button", className: "etaSkip", textContent: stay ? "בלי שעה" : editing ? "בלי שעת איסוף" : "קיבלתי בלי זמן",
+    onclick: () => { closeOrder(); update(o, tgt, null, { eta: "" }); } });
   $("oBody").replaceChildren(
     el("div", { className: "shh" },
-      el("div", {}, el("small", { textContent: `${o.recipient || ""} · ${splitAddr(o.address)[0]}` }), el("h2", { textContent: editing ? "עדכון שעת איסוף" : "קיבלתי · מתי תאסוף?" })),
+      el("div", {}, el("small", { textContent: `${o.recipient || ""} · ${splitAddr(o.address)[0]}` }), el("h2", { textContent: stay ? "מתי תגיע?" : editing ? "עדכון שעת איסוף" : "קיבלתי · מתי תאסוף?" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    el("p", { className: "etaHint", textContent: "לחיצה על זמן מאשרת מיד" }),
+    el("p", { className: "etaHint", textContent: stay ? "לחיצה על זמן שומרת מיד · ההזמנה נשארת ממתינה לאישור" : "לחיצה על זמן מאשרת מיד" }),
     el("div", { className: "pkChips" }, ...chips),
     el("label", { className: "etaBox" }, ico("clock"), el("span", { textContent: "שעה אחרת" }), inp),
     go, skip);

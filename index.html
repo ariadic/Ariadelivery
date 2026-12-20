@@ -332,7 +332,7 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .shade .sham{background:var(--warn-soft);color:var(--warn-tx);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:var(--fs-sm);line-height:1.4}
 .shade.home{margin-bottom:14px}.shade.home .shhd{display:none}.shade .shtitle{font-size:var(--fs-lg);font-weight:var(--fw-3);padding:14px 14px 4px}
 #homeBox .homeNote{text-align:center;color:var(--mu);font-size:var(--fs-sm);margin:10px 0 0}
-#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
+#msgOv .msgChk{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:var(--r-md);padding:14px;margin:0 0 12px;font-size:var(--fs-lg);font-weight:var(--fw-2);cursor:pointer}#msgOv .msgChk input{width:26px;height:26px;flex:none;accent-color:var(--ac)}#msgOv #msgOk:disabled{opacity:.4}#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
 .popBox li{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-md);line-height:1.6}.popBox li:first-child{border-top:0}
@@ -852,7 +852,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div class="shade" id="shade" hidden></div>
-  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><button type="button" id="msgOk">קראתי</button></div></div>
+  <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><label class="msgChk"><input type="checkbox" id="msgChk"><span>ראיתי את העדכון</span></label><button type="button" id="msgOk" disabled>המשך</button></div></div>
   <div id="pendingBox"></div>
 
   <form id="orderForm" novalidate>
@@ -2176,16 +2176,16 @@ const parseEta = v => { const m = /^(\d{1,2}:\d{2})?(\|קרוב)?$/.exec(String(
 const etaMins = t => { const [h, mi] = t.split(":").map(Number), d = new Date(); d.setHours(h, mi, 0, 0); let m = Math.round((d - new Date()) / 60000); if (m < -720) m += 1440; else if (m > 720) m -= 1440; return m; };   // אחרי חצות = מחר
 let etaSeen = { no: null, st: "", t: "", at: 0 };   // לזהות שארי שינה את השעה → "עודכן" לכמה דקות
 function paintEta(st, eta) {
-  const e = parseEta(eta), pick = st === "אושרה", on = (st === "נאסף" || pick) && !!e.time;
+  const e = parseEta(eta), pick = st === "אושרה", nw = st === "חדשה", on = (st === "נאסף" || pick || nw) && !!e.time;
   if (etaSeen.no !== trackNo || etaSeen.st !== st) etaSeen = { no: trackNo, st, t: e.time, at: 0 };
   else if (e.time && etaSeen.t && e.time !== etaSeen.t) etaSeen.at = Date.now();
   if (e.time) etaSeen.t = e.time;
   $("etaUpd").style.display = on && !e.near && Date.now() - etaSeen.at < 5 * 60000 ? "" : "none";
-  $("etaUpdT").textContent = pick ? "שעת האיסוף עודכנה" : "זמן ההגעה עודכן";
+  $("etaUpdT").textContent = pick || nw ? "השעה עודכנה" : "זמן ההגעה עודכן";
   $("etaBig").style.display = on ? "" : "none";
   $("nearBox").style.display = st === "נאסף" && e.near ? "" : "none";
   if (on) {
-    $("etaLbl").textContent = pick ? "שעת איסוף משוערת" : "זמן הגעה משוער";
+    $("etaLbl").textContent = nw ? "ארי מתכוון להגיע" : pick ? "שעת איסוף משוערת" : "זמן הגעה משוער";
     $("etaIc").setAttribute("href", pick ? "#i-package" : "#i-clock");
     $("etaTime").textContent = e.time;
     const m = etaMins(e.time);
@@ -2307,9 +2307,11 @@ function shadeRows() {
   return todayOrders().filter(r => r.no && data[r.no] && ["חדשה", "אושרה", "נאסף", "לא פנוי"].includes(data[r.no].st)).map(r => {
     const d = data[r.no], e = parseEta(d.eta).time, H = HST[d.st] || { t: d.st, n: 1 }, msg = ariMsgOf(d.steps);
     const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
-      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" + (e ? " · יגיע בערך ב-" + e : "") : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
     const street = String(r.address || "").split(",")[0].trim();
-    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי" };
+    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
+      etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
+      etaTx: (parseEta(d.eta).near && d.st === "נאסף" ? "ארי ממש קרוב – עוד כ-5 דקות" : (d.st === "נאסף" ? "ארי בדרך – מגיע בערך ב-" : d.st === "אושרה" ? "ארי יאסוף בערך ב-" : "ארי יגיע בערך ב-") + e) };
   });
 }
 function paintShade() {
@@ -2344,7 +2346,9 @@ function paintShade() {
   else box.replaceChildren(hd, list);
   // הודעה חדשה ממך: חלון שצריך לאשר (פעם אחת לכל הודעה)
   const ov = $("msgOv");
-  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.no = unacked.no; ov.dataset.msg = unacked.msg; ov.hidden = false; }
+  const etaU = unacked ? null : rows.find(x => x.etaUn);
+  if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; ov.dataset.k = unacked.no; ov.dataset.v = unacked.msg; if (ov.hidden) resetChk(); ov.hidden = false; }
+  else if (etaU) { $("msgH").textContent = "עדכון שעה · המשלוח של " + (etaU.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = etaU.ad; $("msgTx").textContent = etaU.etaTx; ov.dataset.k = etaU.no + "#e"; ov.dataset.v = etaU.etaKey; if (ov.hidden) resetChk(); ov.hidden = false; }
   else ov.hidden = true;
 }
 // "המסך הראשי": אם יש משלוחים פעילים – קודם רואים אותם, ורק אחר כך לוחצים "הזמנה חדשה"
@@ -2354,7 +2358,9 @@ function goMain(focus) {
 }
 $("homeNew").addEventListener("click", () => { shadeUserOpen = false; showOnly("orderForm"); $("dName").focus({ preventScroll: true }); });
 setTimeout(() => { if ($("orderForm").style.display !== "none" && $("doneBox").style.display !== "block" && shadeRows().length && !new URLSearchParams(location.search).get("paid") && !new URLSearchParams(location.search).get("payfail")) goMain(); }, 50);
-$("msgOk").onclick = () => { const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.no] = ov.dataset.msg; save(ACK_KEY, a); paintShade(); };
+const resetChk = () => { $("msgChk").checked = false; $("msgOk").disabled = true; };
+$("msgChk").onchange = () => { $("msgOk").disabled = !$("msgChk").checked; };
+$("msgOk").onclick = () => { if (!$("msgChk").checked) return; const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.k] = ov.dataset.v; save(ACK_KEY, a); paintShade(); };
 setTimeout(paintShade, 0); setInterval(paintShade, 30000);   // אחרי שכל הדף נטען (חלק מהפונקציות מוגדרות מאוחר יותר)
 const todayOrders = () => (load(HISTORY_KEY) || []).filter(x => new Date(x.time).toDateString() === new Date().toDateString());
 const money = a => a.reduce((t, x) => t + (typeof x.price === "number" ? x.price : 0), 0);
