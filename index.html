@@ -2176,16 +2176,16 @@ const parseEta = v => { const m = /^(\d{1,2}:\d{2})?(\|קרוב)?$/.exec(String(
 const etaMins = t => { const [h, mi] = t.split(":").map(Number), d = new Date(); d.setHours(h, mi, 0, 0); let m = Math.round((d - new Date()) / 60000); if (m < -720) m += 1440; else if (m > 720) m -= 1440; return m; };   // אחרי חצות = מחר
 let etaSeen = { no: null, st: "", t: "", at: 0 };   // לזהות שארי שינה את השעה → "עודכן" לכמה דקות
 function paintEta(st, eta) {
-  const e = parseEta(eta), pick = st === "אושרה", on = (st === "נאסף" || pick) && !!e.time;
+  const e = parseEta(eta), pick = st === "אושרה", nw = st === "חדשה", on = (st === "נאסף" || pick || nw) && !!e.time;
   if (etaSeen.no !== trackNo || etaSeen.st !== st) etaSeen = { no: trackNo, st, t: e.time, at: 0 };
   else if (e.time && etaSeen.t && e.time !== etaSeen.t) etaSeen.at = Date.now();
   if (e.time) etaSeen.t = e.time;
   $("etaUpd").style.display = on && !e.near && Date.now() - etaSeen.at < 5 * 60000 ? "" : "none";
-  $("etaUpdT").textContent = pick ? "שעת האיסוף עודכנה" : "זמן ההגעה עודכן";
+  $("etaUpdT").textContent = pick || nw ? "השעה עודכנה" : "זמן ההגעה עודכן";
   $("etaBig").style.display = on ? "" : "none";
   $("nearBox").style.display = st === "נאסף" && e.near ? "" : "none";
   if (on) {
-    $("etaLbl").textContent = pick ? "שעת איסוף משוערת" : "זמן הגעה משוער";
+    $("etaLbl").textContent = nw ? "ארי מתכוון להגיע" : pick ? "שעת איסוף משוערת" : "זמן הגעה משוער";
     $("etaIc").setAttribute("href", pick ? "#i-package" : "#i-clock");
     $("etaTime").textContent = e.time;
     const m = etaMins(e.time);
@@ -2307,7 +2307,7 @@ function shadeRows() {
   return todayOrders().filter(r => r.no && data[r.no] && ["חדשה", "אושרה", "נאסף", "לא פנוי"].includes(data[r.no].st)).map(r => {
     const d = data[r.no], e = parseEta(d.eta).time, H = HST[d.st] || { t: d.st, n: 1 }, msg = ariMsgOf(d.steps);
     const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
-      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" + (e ? " · יגיע בערך ב-" + e : "") : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
     const street = String(r.address || "").split(",")[0].trim();
     return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי" };
   });
