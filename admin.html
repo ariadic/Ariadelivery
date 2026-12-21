@@ -903,7 +903,7 @@ html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;
 html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
 html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
 html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
-.dtl .dMsg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;text-align:start}
+.dtl .dBiz{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:#16a34a;color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}.dtl .dMsg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;text-align:start}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
 <link rel="stylesheet" href="components.css?v=5">
@@ -1491,6 +1491,27 @@ function openMsg(o) {
   document.body.classList.add("sheetOpen");
 }
 // מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
+// ווצאפ לבית העסק שהזמין (טלפון איסוף) – הודעות מוכנות ממני אליו
+const bizPhone = o => { const d = String(o.pickupPhone || "").replace(/\D/g, "").replace(/^972/, "0"); return /^05\d{8}$/.test(d) ? "972" + d.slice(1) : ""; };
+const bizTxt = (o, line) => { const P = orderParts(o), nm = String(o.recipient || "").trim(), st = P.street || P.area || ""; return `היי, לגבי המשלוח${nm ? " של " + nm : ""}${st ? " (" + st + ")" : ""}:\n${line}\nארי – Ari Delivery`; };
+const bizOpen = (o, line) => window.open("https://wa.me/" + bizPhone(o) + "?text=" + encodeURIComponent(bizTxt(o, line)), "_blank");   // נפתח מיד בלחיצה
+function openBiz(o) {
+  const t = parseEta(o.eta).time, how = o.status === "נמסר" ? handoffOf(o) : "";
+  const msgs = [
+    ["אני בדרך", t ? `אני בדרך, מגיע בערך ב-${t}` : "אני בדרך"],
+    ["המשלוח נמסר", "המשלוח נמסר ✔" + (how ? " – " + how : "")],
+    ["ניסיתי למסור, אין מענה", "ניסיתי למסור ואין מענה. מה לעשות?"],
+    ["צריך כניסה / קוד", "אין לי כניסה לבניין. אפשר קוד או שיפתחו לי?"]];
+  const ta = el("textarea", { className: "amIn", rows: 3, placeholder: "או כתוב הודעה ידנית…" });
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${o.recipient || ""} · #${o.no}` }), el("h2", { textContent: "הודעה ל" + (o.customer || "בית העסק") })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    bizPhone(o) ? "" : el("p", { className: "etaHint", textContent: "אין טלפון איסוף תקין להזמנה הזו – ווצאפ ייפתח בלי נמען" }),
+    ...msgs.map(([t2, line]) => el("button", { type: "button", className: "secondary dMsg", onclick: () => { bizOpen(o, line); closeOrder(); } }, el("span", { textContent: t2 }))),
+    el("div", { style: "height:8px" }), ta, el("div", { style: "height:10px" }),
+    el("button", { type: "button", className: "etaGo", textContent: "שליחה בווצאפ", onclick: () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } bizOpen(o, v); closeOrder(); } }));
+  document.body.classList.add("sheetOpen");
+}
 function openDetail(o) {
   const P = orderParts(o), off = P.off, mt = missText(o), amt = priceTxt(o);
   const main = P.street || P.area || "—", sub = [o.recipient, P.street ? P.area : ""].filter(Boolean).join(" · ");
@@ -1510,6 +1531,7 @@ function openDetail(o) {
     o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
     !off ? el("button", { type: "button", className: "secondary dMsg", onclick: () => openMsg(o) }, ico("message-square-text", "s"),
       el("span", { textContent: ariMsgOf(o) ? "הודעה ללקוח: " + ariMsgOf(o) : "הודעה ללקוח" })) : null,
+    !off ? el("button", { type: "button", className: "dBiz", onclick: () => openBiz(o) }, ico("whatsapp", "s"), el("span", { textContent: "הודעה ל" + (o.customer || "בית העסק") + " בווצאפ" })) : null,
     P.pickLine, P.etaLine,
     P.act ? (P.act.classList.add("dAct"), P.act) : null,
     el("div", { className: "dFoot" },
@@ -2059,16 +2081,21 @@ function openHandoff(o) {
   const rows = [];
   const mark = () => rows.forEach(r => r.b.classList.toggle("on", r.id === (other ? "other" : pick)));
   const opt = (id, t, fn) => { const b = el("button", { type: "button", className: "amOpt", onclick: fn }, el("span", { className: "rd" }), el("span", { textContent: t })); rows.push({ id, b }); return b; };
+  let sendWa = true; try { sendWa = localStorage.getItem("ariHandoffWa") !== "0"; } catch (e) {}
+  const chk = el("input", { type: "checkbox", checked: sendWa });
+  chk.onchange = () => { try { localStorage.setItem("ariHandoffWa", chk.checked ? "1" : "0"); } catch (e) {} };
+  const waRow = el("label", { className: "etaBox" }, ico("whatsapp"), el("span", { textContent: "לשלוח גם ל" + (o.customer || "בית העסק") + " בווצאפ" }), chk);
   const go = el("button", { type: "button", className: "etaGo", textContent: "אישור – נמסר", onclick: () => {
     const how = other ? inp.value.trim() : pick;
     closeOrder(); update(o, "נמסר", null, { handoff: how });
+    if (chk.checked) bizOpen(o, "המשלוח נמסר ✔ – " + (how || "נמסר ביד ללקוח"));   // מיד בלחיצה, אחרי שליחת העדכון לשרת
   } });
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `#${o.no}` }), el("h2", { textContent: "איך נמסר?" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ...HANDOFFS.map(([t, v]) => opt(v, t, () => { other = false; pick = v; box.hidden = true; mark(); })),
     opt("other", "טקסט חופשי…", () => { other = true; box.hidden = false; mark(); inp.focus(); }),
-    box, el("div", { style: "height:12px" }), go);
+    box, el("div", { style: "height:12px" }), waRow, go);
   mark();
   document.body.classList.add("sheetOpen");
 }
