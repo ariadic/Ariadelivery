@@ -903,6 +903,19 @@ html body .stStrip .stc::after{content:"";position:absolute;bottom:7px;left:50%;
 html body .stStrip .stc.z{opacity:1}html body .stStrip .stc.z b{color:var(--mu)}
 html body .stStrip .stc.on{background:var(--card,#fff);border-color:var(--tx);color:var(--tx)}
 html body .stStrip .stc.on b{color:var(--tx)}html body .stStrip .stc.on::after{background:var(--tx)}
+.dtl .dGrp{border-radius:var(--r-lg);margin:12px 0;overflow:hidden}
+.dtl .dGh{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:var(--fw-3);font-size:var(--fs-md)}
+.dtl .dGb{padding:12px 14px 14px}.dtl .dGb .dBtns{margin:0}
+.dtl .dGrp.rec{background:#eef2ff}.dtl .dGrp.rec .dGh{background:#dbe4ff;color:#1e3a8a}
+.dtl .dGrp.biz{background:#ecfdf3}.dtl .dGrp.biz .dGh{background:#c9f2d9;color:#14532d}
+.dtl .dGrp .dBtn{background:var(--card);color:var(--tx);box-shadow:0 0 0 1px var(--line);border:0;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);cursor:pointer;min-height:68px;justify-content:center;text-align:center;padding:8px 4px}
+.dtl .dGrp .dBtn.fill{background:var(--ok-fill);color:#fff;box-shadow:none}
+.dtl .dBtns:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+html.night .dtl .dGrp.rec{background:#1a2036}html.night .dtl .dGrp.rec .dGh{background:#243056;color:#c7d6ff}
+html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{background:#1b3a28;color:#86efac}
+.dtl .dInfo{background:var(--fill);border-radius:var(--r-lg);padding:2px 14px;margin:12px 0}
+.dtl .dKv{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--ln);font-size:var(--fs-md)}.dtl .dKv:first-child{border-top:0}
+.dtl .dKv span{flex:1;color:var(--tx2)}.dtl .dKv b{font-weight:var(--fw-2)}.dtl .dKv.due b{color:var(--err-tx)}
 .dtl .dBiz{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:#16a34a;color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}.dtl .dMsg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;text-align:start}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
@@ -1461,6 +1474,12 @@ function card(o) {
 
 const ariMsgOf = o => { const m = /(?:^|\|)הודעה ([^|]*)/.exec(o.steps || ""); return m ? m[1] : ""; };
 // הודעה מארי ללקוח על ההזמנה הזו – הלקוח רואה אותה בהזמנה (גם אם לא קרא שום דבר אחר)
+function setMsgApp(o, txt) {          // הודעה שתופיע בדף ההזמנות של בית העסק (נשמרת כמו "הודעה ללקוח")
+  const steps = String(o.steps || "").split("|").filter(p => p && p.split(" ")[0] !== "הודעה").concat(["הודעה " + txt.replace(/[|\r\n]+/g, " ")]).join("|");
+  const undo = optApply(o, { steps });
+  fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setMsg", key, no: o.no, msg: txt }) })
+    .then(() => { undo.posted(); setTimeout(load, 1200); }).catch(() => { undo(); alert("ההודעה באפליקציה לא נשמרה – בדוק חיבור"); });
+}
 function openMsg(o) {
   const cur = ariMsgOf(o);
   const ta = el("textarea", { rows: 4, maxLength: 200, placeholder: "למשל: ניסיתי למסור ואין כניסה", value: cur, style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--tx);border-radius:var(--r-md);padding:12px;font:inherit;font-size:var(--fs-md);resize:none" });
@@ -1502,41 +1521,49 @@ function openBiz(o) {
     ["המשלוח נמסר", "המשלוח נמסר ✔" + (how ? " – " + how : "")],
     ["ניסיתי למסור, אין מענה", "ניסיתי למסור ואין מענה. מה לעשות?"],
     ["צריך כניסה / קוד", "אין לי כניסה לבניין. אפשר קוד או שיפתחו לי?"]];
-  const ta = el("textarea", { className: "amIn", rows: 3, placeholder: "או כתוב הודעה ידנית…" });
+  const ta = el("textarea", { rows: 3, maxLength: 200, placeholder: "או כתוב הודעה ידנית…", style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--tx);border-radius:var(--r-md);padding:12px;font:inherit;font-size:var(--fs-md);resize:none;margin-bottom:10px" }), app = el("input", { type: "checkbox" });
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${o.recipient || ""} · #${o.no}` }), el("h2", { textContent: "הודעה ל" + (o.customer || "בית העסק") })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     bizPhone(o) ? "" : el("p", { className: "etaHint", textContent: "אין טלפון איסוף תקין להזמנה הזו – ווצאפ ייפתח בלי נמען" }),
-    ...msgs.map(([t2, line]) => el("button", { type: "button", className: "secondary dMsg", onclick: () => { bizOpen(o, line); closeOrder(); } }, el("span", { textContent: t2 }))),
-    el("div", { style: "height:8px" }), ta, el("div", { style: "height:10px" }),
-    el("button", { type: "button", className: "etaGo", textContent: "שליחה בווצאפ", onclick: () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } bizOpen(o, v); closeOrder(); } }));
+    ...msgs.map(([t2, line]) => el("button", { type: "button", className: "secondary dMsg", onclick: () => { bizOpen(o, line); if (app.checked) setMsgApp(o, line); closeOrder(); } }, el("span", { textContent: t2 }))),
+    el("div", { style: "height:8px" }), ta,
+    el("label", { className: "etaBox" }, ico("message-square-text"), el("span", { textContent: "להציג גם בדף ההזמנות שלהם" }), app), el("div", { style: "height:4px" }),
+    el("button", { type: "button", className: "etaGo", textContent: "שליחה בווצאפ", onclick: () => { const v = ta.value.trim(); if (!v) { ta.focus(); return; } bizOpen(o, v); if (app.checked) setMsgApp(o, v); closeOrder(); } }));
   document.body.classList.add("sheetOpen");
 }
 function openDetail(o) {
   const P = orderParts(o), off = P.off, mt = missText(o), amt = priceTxt(o);
   const main = P.street || P.area || "—", sub = [o.recipient, P.street ? P.area : ""].filter(Boolean).join(" · ");
   const ds = dueStrip(o, "מבוקש "), wa = waMob(o) && !off ? waMob(o) : "";
-  const nt = noMiss(o.notes), ntHead = nt && nt.length <= 24 && /דירה|קומה|כניסה|קוד|בית/.test(nt);   // פרט כתובת קצר – בכותרת ולא כהערה צהובה
-  const btn = (href, icon, t) => el("a", { className: "dBtn", href, target: "_blank", rel: "noopener" }, ico(icon), el("span", { textContent: t }));
-  const nav = o.address ? btn(waze(navAddr(o)), "navigation", "ווייז") : null, wab = wa ? btn(wa, "whatsapp", "ווצאפ") : null, call = o.phone && !off ? btn("tel:" + o.phone, "phone", "חיוג") : null;
-  const collect = P.colM && !off ? el("div", { className: "dCollect" }, P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1]) : null;
+  const nt = noMiss(o.notes), ntHead = nt && nt.length <= 24 && /דירה|קומה|כניסה|קוד|בית/.test(nt);   // פרט כתובת קצר – בכותרת ולא כהערה
+  const lnk = (href, icon, t) => el("a", { className: "dBtn", href, target: "_blank", rel: "noopener" }, ico(icon), el("span", { textContent: t }));
+  const tile = (icon, t, fn, cls) => el("button", { type: "button", className: "dBtn" + (cls ? " " + cls : ""), onclick: fn }, ico(icon), el("span", { textContent: t }));
+  const nav = o.address ? lnk(waze(navAddr(o)), "navigation", "ווייז") : null, wab = wa ? lnk(wa, "whatsapp", "ווצאפ") : null, call = o.phone && !off ? lnk("tel:" + o.phone, "phone", "חיוג") : null;
+  const grp = (cls, icon, title, ...kids) => el("section", { className: "dGrp " + cls }, el("div", { className: "dGh" }, ico(icon, "s"), el("span", { textContent: title })), el("div", { className: "dGb" }, ...kids));
+  // שעת הגעה / איסוף – לפי הסטטוס
+  const et = parseEta(o.eta).time, st = o.status;
+  const etaTile = st === "חדשה" ? tile("clock", et ? "אגיע " + et : "שעת הגעה", () => openPick(o, true))
+    : st === "אושרה" ? tile("clock", et ? "איסוף " + et : "שעת איסוף", () => openPick(o))
+    : st === "נאסף" ? tile("clock", et ? "מגיע " + et : "שעת הגעה", () => openEta(o)) : null;
+  const late = (st === "נאסף" && et && etaMin(et) <= 0) || (st === "אושרה" && et && etaMin(et) <= 0);
+  const row = (icon, k, v, cls) => v ? el("div", { className: "dKv" + (cls ? " " + cls : "") }, ico(icon, "s"), el("span", { textContent: k }), el("b", { textContent: v })) : null;
+  const payV = off ? P.payTxt : P.colM ? (P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1]) : o.paid ? "שולם" : "";
+  const info = [row("package", "מה שולחים", o.item ? String(o.item) : ""), row("banknote", "תשלום", payV, /לגבות/.test(payV) ? "due" : ""), row("file-text", "מחיר", amt),
+    nt && !ntHead ? row("message-square-text", "הערה", nt) : null,
+    st === "נמסר" && handoffOf(o) ? row("package-check", "נמסר", handoffOf(o)) : null].filter(Boolean);
   const root = el("div", { className: "dtl" },
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: sub }), el("h2", {}, main, ntHead ? el("span", { className: "dApt", textContent: " · " + nt }) : null)),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     ds || o.status ? el("div", { className: "dMeta" }, el("span", { className: "ui-status " + P.bc, textContent: P.bt }), ds) : null,
-    call || wab || nav ? el("div", { className: "dBtns" }, call, wab, nav) : null,
-    collect, mt ? missTag(o) : null,
-    nt && !ntHead ? el("div", { className: "nt" }, ico("message-square-text", "xs"), el("span", { textContent: nt })) : null,
-    o.item ? el("div", { className: "nt" }, ico("package", "xs"), el("span", { textContent: String(o.item) })) : null,   // מה שולחים / כמות פריטים
-    o.status === "נמסר" && handoffOf(o) ? el("div", { className: "meta", textContent: handoffOf(o) }) : null,
-    !off ? el("button", { type: "button", className: "secondary dMsg", onclick: () => openMsg(o) }, ico("message-square-text", "s"),
-      el("span", { textContent: ariMsgOf(o) ? "הודעה ללקוח: " + ariMsgOf(o) : "הודעה ללקוח" })) : null,
-    !off ? el("button", { type: "button", className: "dBiz", onclick: () => openBiz(o) }, ico("whatsapp", "s"), el("span", { textContent: "הודעה ל" + (o.customer || "בית העסק") + " בווצאפ" })) : null,
-    P.pickLine, P.etaLine,
+    call || wab || nav ? grp("rec", "users", "המקבל" + (o.recipient ? " · " + o.recipient : ""), el("div", { className: "dBtns" }, call, wab, nav)) : null,
+    !off ? grp("biz", "store", "בית העסק" + (o.customer ? " · " + o.customer : ""),
+      el("div", { className: "dBtns" }, tile("whatsapp", "הודעה בווצאפ", () => openBiz(o), "fill"), etaTile)) : null,
+    mt ? missTag(o) : null,
+    late ? (st === "נאסף" ? P.etaLine : P.pickLine) : null,
+    info.length ? el("div", { className: "dInfo" }, ...info) : null,
     P.act ? (P.act.classList.add("dAct"), P.act) : null,
-    el("div", { className: "dFoot" },
-      el("span", { className: "dCust", textContent: o.customer || "" })),
-    off ? el("div", { className: "meta", textContent: P.payTxt }) : P.colM ? null : (P.delivUnpaid ? P.py : (P.pyRow || P.py)),
+    off || o.paid ? null : P.colM ? null : (P.delivUnpaid ? P.py : (P.pyRow || P.py)),
     rcptRow(o),
     el("button", { type: "button", className: "moreAct", onclick: () => openOrder(o) }, el("span", { textContent: "עוד – עריכה ופעולות" }), ico("chevron-left", "s")));
   root.dataset.no = String(o.no);
