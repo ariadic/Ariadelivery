@@ -349,7 +349,7 @@ button.etaline{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border
 button.etaline .ic{color:var(--mu)}
 button.etaline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.nearBtn{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;background:#fff;color:#c2410c;border-radius:var(--r-sm);padding:7px 10px;font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-2);box-shadow:0 1px 3px #0001;cursor:pointer}
-.pkChips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pkChips{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:12px}
 button.pkChip{border:1.5px solid var(--ln);background:#fff;border-radius:var(--r-md);padding:10px 0;font:inherit;cursor:pointer;line-height:1.2}
 button.pkChip b{display:block;font-size:var(--fs-md);color:var(--tx)}button.pkChip small{display:block;font-size:var(--fs-xs);color:var(--mu)}
 button.pkChip.on{border-color:var(--ac);background:#fff1eb}button.pkChip.on b,button.pkChip.on small{color:#c2410c}
@@ -367,6 +367,7 @@ label.etaBox{display:flex;align-items:center;gap:10px;background:var(--fill);bor
 label.etaBox .ic{color:var(--ac-tx);width:22px;height:22px}
 label.etaBox input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--mu);border-radius:7px;background:var(--card) center/18px no-repeat;cursor:pointer}
 label.etaBox input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+html.night label.etaBox input[type=checkbox]{border:2px solid #9a9aa3!important;background-position:center!important;background-repeat:no-repeat!important;background-size:18px!important}html.night label.etaBox input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff6a3d' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
 .msgQ{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 8px;padding:0 14px;border:1px solid var(--ln);border-radius:var(--r-lg);background:var(--card);color:var(--tx);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);text-align:start;cursor:pointer}.msgQ .ic{color:var(--mu)}
 .msgCur{background:var(--ac-soft);border-radius:var(--r-lg);padding:12px 14px;margin:0 0 12px;color:var(--tx2)}.msgCur small{display:block;font-size:var(--fs-sm)}.msgCur b{display:block;color:var(--tx);font-size:var(--fs-md);margin-top:3px}
 .msgDel{color:var(--err-tx)!important}
@@ -437,7 +438,7 @@ body.typing{padding-bottom:24px}
 .grpH:first-child{margin-top:4px}
 .setH{font-size:var(--fs-xs);font-weight:var(--fw-3);color:var(--mu);margin:14px 2px 4px}
 /* הגדרות הדף של הלקוח – תפריט נפתח */
-.ceSet{border-radius:var(--r-md);box-shadow:0 0 0 1px var(--ln,#ececef);overflow:hidden;margin:14px 0 4px}
+.ceSet{border-radius:var(--r-lg);overflow:hidden}
 .ceSet summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:var(--h-md);padding:10px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ceSet summary::-webkit-details-marker{display:none}
 .ceSet summary span{flex:1;min-width:0}.ceSet summary b{display:block;font-size:var(--fs-md)}
@@ -608,9 +609,18 @@ label.chk input[type=checkbox]:checked::after{right:23px}
 #availBox > #availMsgBox[style*="none"]{display:none}
 #availMsgBox #availPrev{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #availMsgBox .ic{color:var(--mu);flex:none}#availMsgBox .chev{color:#a1a1aa}
-.amOpt{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--h-md);border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:var(--fs-md);color:var(--tx);text-align:right;cursor:pointer;padding:0 4px}
-.amOpt .rd{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #d4d4d8}
-.amOpt.on .rd{box-shadow:inset 0 0 0 7px var(--ac)}
+.pdAmt{text-align:center;margin:6px 0 10px}.pdAmt b{display:block;font-size:40px;font-weight:var(--fw-3);font-variant-numeric:tabular-nums}.pdAmt span{color:var(--mu);font-size:var(--fs-sm)}.pdFields[hidden]{display:none}
+details.ceGrp{border:1px solid var(--ln);border-radius:var(--r-lg);margin:0 0 10px;background:var(--card);overflow:hidden}
+details.ceGrp>summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 14px;font-weight:var(--fw-3);font-size:var(--fs-md);cursor:pointer;list-style:none}
+details.ceGrp>summary::-webkit-details-marker{display:none}details.ceGrp>summary .ic,details.ceGrp>summary .gi{width:20px;height:20px;color:var(--mu);flex:none}
+details.ceGrp>summary span{flex:1}details.ceGrp>summary small{color:var(--mu);font-weight:var(--fw-1);font-size:var(--fs-sm)}
+details.ceGrp:not(.ceSet)>summary::after{content:"";width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:4px;flex:none;transition:transform .15s}
+details.ceGrp:not(.ceSet)[open]>summary::after{transform:rotate(-135deg)}details.ceGrp[open]>summary{border-bottom:1px solid var(--ln)}
+details.ceGrp:not(.ceSet)>*:not(summary){margin-inline:14px}details.ceGrp:not(.ceSet)>.grid{margin-top:12px}details.ceGrp:not(.ceSet)>*:last-child{margin-bottom:14px}
+.amOpt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 8px;border:1px solid var(--ln);border-radius:var(--r-lg);background:var(--card);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);color:var(--tx);text-align:right;cursor:pointer;padding:0 14px}
+.amOpt .ic{color:var(--mu);flex:none}.amOpt span:not(.rd){flex:1}
+.amOpt .rd{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #a1a1aa}
+.amOpt.on{border-color:var(--ac-fill);background:var(--ac-soft)}.amOpt.on .rd{box-shadow:inset 0 0 0 7px var(--ac-fill)}
 .amOther{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .amOther .amIn{font:inherit;font-size:var(--fs-md);min-height:var(--h-md);padding:0 12px;border:1.5px solid var(--line);border-radius:var(--r-sm)}
 /* מסננים: 3 עמודות שוות, מיושרות לקצוות */
@@ -1038,6 +1048,7 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
     <h2 style="margin-top:0" id="ceTitle"></h2>
     <label class="fromSel" id="ceFromBox"><span>להתחיל מ…</span><select id="ceFrom"></select></label>
     <div id="ceCustFields">
+      <details class="ceGrp" open><summary><svg class="ic" aria-hidden="true"><use href="#i-store"/></svg><span>פרטים</span><small>שם · טלפון · כתובת</small></summary>
       <div class="grid">
         <label class="wide">שם העסק *<input id="ce_name" maxlength="80"></label>
         <label class="chk wide"><input type="checkbox" id="ce_active"> לקוח פעיל <span class="opt">(סימון בלבד – הלינק ממשיך לעבוד)</span></label>
@@ -1048,7 +1059,8 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
         <label>תוספת דחוף (₪)<input id="ce_urgent" inputmode="numeric" placeholder="0"></label>
         <label class="wide">מה שולחים <span class="opt">(מופרד בפסיקים, ריק = מעטפה/חבילה)</span><input id="ce_sizes" placeholder="זר, עציץ, סידור / סל"></label>
       </div>
-      <details class="ceSet" id="ceSet"><summary><svg class="ic gi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span><b>הגדרות הדף של הלקוח</b><small id="ceSetSum"></small></span><svg class="ic cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+      </details>
+      <details class="ceSet ceGrp" id="ceSet"><summary><svg class="ic gi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span><b>הגדרות הדף של הלקוח</b><small id="ceSetSum"></small></span><svg class="ic cv" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <label class="chk"><input type="checkbox" id="ce_cash"> מזומן (רק ללקוח שאני סומך עליו)</label>
       <label class="chk"><input type="checkbox" id="ce_fixed"> פרטי איסוף קבועים (הלקוח לא ממלא אותם)</label>
       <input type="checkbox" id="ce_hidePayer" hidden>
@@ -1075,7 +1087,7 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
       <p class="meta wide">ביט – תמיד, לכל הלקוחות. פייבוקס ואשראי – לכל הלקוחות כשהמתג דלוק. מזומן – רק למי שמסמנים (כפתור "מזומן" ברשימה).</p>
     </div>
 
-    <h3 class="sub">מחירון <span class="opt" id="ceCount"></span></h3>
+    <details class="ceGrp" id="cePrices"><summary><svg class="ic" aria-hidden="true"><use href="#i-banknote"/></svg><span>מחירון</span><small id="ceCount"></small></summary>
     <p class="meta">גוררים את ☰ כדי לקבוע את הסדר – זה הסדר שהלקוח רואה ברשימת היעדים.</p>
     <p class="meta" id="ceAgreed">בלי יעדים במחירון = "מחיר לפי הסכם" (לא מוצג מחיר ללקוח).</p>
     <div id="ceRows"></div>
@@ -1091,6 +1103,7 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
       <button type="button" id="ceCopyBtn">העתק</button>
     </div>
 
+    </details>
     <div class="err" id="ceErr"></div>
     <button type="button" class="saveBtn" id="ceSave"><svg class="ic s"><use href="#i-check"/></svg><span>שמירה</span></button>
     <button type="button" class="secondary" id="ceCancel">ביטול</button>
@@ -1936,8 +1949,11 @@ function openPaid(o) {
   const rTax = el("input", { className: "pdEmail", placeholder: "ח.פ / ע.מ – לעסקים (לא חובה)", value: rc.tax || "", inputmode: "numeric", autocomplete: "off" });
   const msg = el("div", { className: "pdMsg" });
   const go = el("button", { type: "button", className: "etaGo", textContent: (live ? "שולם ₪" : "שולם (בדיקה) ₪") + amount });
-  const skip = el("button", { type: "button", className: "lnkSkip", textContent: "הקבלה כבר יצאה במקום אחר – לסמן שולם בלי להפיק", onclick: () => { closeOrder(); setPaid(o, true, go); } });
+  const rcOn = el("input", { type: "checkbox", checked: true });
+  const fields = el("div", { className: "pdFields" }, el("p", { className: "etaHint", textContent: "הקבלה על שם" }), rName, rTax, el("p", { className: "etaHint", textContent: "לשלוח את הקבלה ל־" }), email);
+  rcOn.onchange = () => { fields.hidden = !rcOn.checked; go.textContent = rcOn.checked ? (live ? "שולם ₪" : "שולם (בדיקה) ₪") + amount : "סימון שולם"; msg.textContent = ""; };
   go.onclick = () => {
+    if (!rcOn.checked) { closeOrder(); setPaid(o, true, go); return; }   // הקבלה כבר יצאה במקום אחר
     if (!amount) { msg.textContent = "אין מחיר בהזמנה – צריך מחיר כדי להפיק קבלה"; return; }
     const tax = rTax.value.replace(/\D/g, "");
     if (tax && tax.length !== 9) { msg.textContent = "ח.פ / ע.מ צריך להיות 9 ספרות"; return; }
@@ -1966,9 +1982,10 @@ function openPaid(o) {
       el("div", {}, el("small", { textContent: `${o.recipient || ""} · ${splitAddr(o.address)[0]} · ₪${amount}` }), el("h2", { textContent: "תשלום" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
     live ? "" : el("p", { className: "pdTest", textContent: "מצב בדיקה: תוצג קבלה לדוגמה בלבד. לא יוצאת קבלה אמיתית." }),
-    el("p", { className: "etaHint", textContent: "איך שילמו?" }), el("div", { className: "pkChips" }, ...chips),
-    el("p", { className: "etaHint", textContent: "הקבלה על שם" }), rName, rTax,
-    el("p", { className: "etaHint", textContent: "לשלוח את הקבלה ל־" }), email, msg, go, skip);
+    el("div", { className: "pdAmt" }, el("b", { textContent: "₪" + amount }), el("span", { textContent: "סכום לתשלום" })),
+    el("div", { className: "pkChips" }, ...chips),
+    el("label", { className: "etaBox" }, ico("file-text"), el("span", { textContent: "להוציא קבלה" }), rcOn),
+    fields, msg, go);
   document.body.classList.add("sheetOpen");
 }
 function showRcptDone(o, title, sub, href, shareUrl) {
@@ -2111,7 +2128,7 @@ function openHandoff(o) {
   const box = el("div", { className: "amOther" }, inp); box.hidden = true;
   const rows = [];
   const mark = () => rows.forEach(r => r.b.classList.toggle("on", r.id === (other ? "other" : pick)));
-  const opt = (id, t, fn) => { const b = el("button", { type: "button", className: "amOpt", onclick: fn }, el("span", { className: "rd" }), el("span", { textContent: t })); rows.push({ id, b }); return b; };
+  const opt = (id, t, fn, ic) => { const b = el("button", { type: "button", className: "amOpt", onclick: fn }, ic ? ico(ic, "s") : "", el("span", { textContent: t }), el("span", { className: "rd" })); rows.push({ id, b }); return b; };
   let sendWa = true; try { sendWa = localStorage.getItem("ariHandoffWa") !== "0"; } catch (e) {}
   const chk = el("input", { type: "checkbox", checked: sendWa });
   chk.onchange = () => { try { localStorage.setItem("ariHandoffWa", chk.checked ? "1" : "0"); } catch (e) {} };
@@ -2124,8 +2141,8 @@ function openHandoff(o) {
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `#${o.no}` }), el("h2", { textContent: "איך נמסר?" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    ...HANDOFFS.map(([t, v]) => opt(v, t, () => { other = false; pick = v; box.hidden = true; mark(); })),
-    opt("other", "טקסט חופשי…", () => { other = true; box.hidden = false; mark(); inp.focus(); }),
+    ...HANDOFFS.map(([t, v], i) => opt(v, t, () => { other = false; pick = v; box.hidden = true; mark(); }, ["users", "store", "package"][i])),
+    opt("other", "אחר…", () => { other = true; box.hidden = false; mark(); inp.focus(); }, "message-square-text"),
     box, el("div", { style: "height:12px" }), waRow, go);
   mark();
   document.body.classList.add("sheetOpen");
