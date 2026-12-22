@@ -332,6 +332,17 @@ button.waBtn{background:var(--ok);border-radius:var(--r-md)}
 .shade .sham{background:var(--warn-soft);color:var(--warn-tx);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:var(--fs-sm);line-height:1.4}
 .shade.home{margin-bottom:14px}.shade.home .shhd{display:none}.shade .shtitle{font-size:var(--fs-lg);font-weight:var(--fw-3);padding:14px 14px 4px}
 #homeBox .homeNote{text-align:center;color:var(--mu);font-size:var(--fs-sm);margin:10px 0 0}
+.etaOv{align-items:flex-end;padding:0}.etaSh{width:100%;max-width:480px;margin:0 auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -10px 40px #0003}
+.etaGr{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 18px}.etaSt{font-size:var(--fs-lg);font-weight:var(--fw-2);color:var(--tx2)}
+.etaTm{font-size:80px;font-weight:var(--fw-3);line-height:1;margin:10px 0;font-variant-numeric:tabular-nums;color:var(--tx)}.etaTm.sm{font-size:44px}
+.etaRel{display:inline-block;background:var(--ac-soft);color:var(--ac-tx);font-weight:var(--fw-3);font-size:var(--fs-md);padding:6px 14px;border-radius:99px}.etaRel:empty{display:none}
+.etaChg{margin-top:10px;font-size:var(--fs-sm);color:var(--mu)}.etaChg s{font-weight:var(--fw-3)}.etaChg[hidden]{display:none}
+.etaDl{display:flex;align-items:center;gap:10px;margin:18px 0 16px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:start}.etaDl .ic{width:22px;height:22px;flex:none;color:var(--mu)}.etaDl b{display:block;font-size:var(--fs-md)}.etaDl span{font-size:var(--fs-sm);color:var(--mu)}
+.etaOv .msgChk{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:var(--r-md);padding:0 14px;min-height:56px;margin:0 0 10px;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer;text-align:start}
+.etaOv .msgChk input{appearance:none;-webkit-appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--mu);border-radius:7px;background:var(--card) center/18px no-repeat}
+.etaOv .msgChk input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.etaSh button{width:100%;min-height:56px;border:0;border-radius:var(--r-md);background:var(--ac-fill);color:var(--on-fill);font:inherit;font-size:var(--fs-lg);font-weight:var(--fw-3);cursor:pointer}.etaSh button:disabled{background:var(--fill);color:var(--mu)}
+.etaBtns{display:flex;gap:10px}.etaBtns[hidden],.etaSh .msgChk[hidden],#etaClose[hidden]{display:none}.etaBtns button{flex:1;font-size:var(--fs-md)}.etaSh button.etaNo{background:transparent;color:var(--err-tx);box-shadow:inset 0 0 0 1px var(--err);}
 #msgOv .msgTm{font-size:64px;font-weight:var(--fw-3);line-height:1.1;text-align:center;margin:0 0 6px;font-variant-numeric:tabular-nums}#msgOv .msgTm[hidden]{display:none}#msgOv .msgChk{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:var(--r-md);padding:14px;margin:0 0 12px;font-size:var(--fs-lg);font-weight:var(--fw-2);cursor:pointer}#msgOv .msgChk input{width:26px;height:26px;flex:none;accent-color:var(--ac)}#msgOv #msgOk:disabled{opacity:.4}#msgOv .msgAd{margin:0 0 10px;color:var(--tx2);font-size:var(--fs-sm)}#msgOv .msgTx{margin:0 0 16px;font-size:var(--fs-lg);font-weight:var(--fw-3);line-height:1.5}
 .popBox h3{margin:0 0 10px;font-size:var(--fs-lg);font-weight:var(--fw-3)}
 .popBox ul{margin:0 0 16px;padding:0;list-style:none}
@@ -856,6 +867,13 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
   <div class="popOv" id="updOv" hidden role="dialog" aria-modal="true" aria-labelledby="updH"><div class="popBox"><h3 id="updH">עדכון מארי</h3><ul id="updList"></ul><button type="button" id="updOk">אישור</button></div></div>
   <div class="popOv" id="popOv" hidden role="dialog" aria-modal="true" aria-label="הודעה מארי"><div class="popBox"><p id="popText"></p><button type="button" id="popOk">אישור</button></div></div>
   <div class="shade" id="shade" hidden></div>
+  <div class="popOv etaOv" id="etaOv" hidden role="dialog" aria-modal="true" aria-labelledby="etaSt"><div class="etaSh"><div class="etaGr"></div>
+    <div class="etaSt" id="etaSt"></div><div class="etaTm" id="etaTm"></div><div class="etaRel" id="etaRel"></div><div class="etaChg" id="etaChg" hidden></div>
+    <div class="etaDl"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg><div><b id="etaNm"></b><span id="etaAd"></span></div></div>
+    <label class="msgChk" id="etaChkRow"><input type="checkbox" id="etaChk"><span>ראיתי את השעה החדשה</span></label>
+    <button type="button" id="etaClose" disabled>סגירה</button>
+    <div class="etaBtns" id="etaBtns" hidden><button type="button" id="etaYes">אישור משלוח</button><button type="button" class="etaNo" id="etaNo">ביטול משלוח</button></div>
+  </div></div>
   <div class="popOv" id="msgOv" hidden role="dialog" aria-modal="true" aria-labelledby="msgH"><div class="popBox"><h3 id="msgH"></h3><div class="msgTm" id="msgTm" hidden></div><p id="msgAd" class="msgAd"></p><p id="msgTx" class="msgTx"></p><label class="msgChk"><input type="checkbox" id="msgChk"><span>ראיתי את העדכון</span></label><button type="button" id="msgOk" disabled>המשך</button></div></div>
   <div id="pendingBox"></div>
 
@@ -2310,11 +2328,11 @@ function shadeRows() {
   const data = shadeLoad(), ack = load(ACK_KEY) || {};
   return todayOrders().filter(r => r.no && data[r.no] && ["חדשה", "אושרה", "נאסף", "לא פנוי"].includes(data[r.no].st)).map(r => {
     const d = data[r.no], e = parseEta(d.eta).time, H = HST[d.st] || { t: d.st, n: 1 }, msg = ariMsgOf(d.steps);
-    const st = d.st === "נאסף" ? "בדרך למקבל" + (e ? " – מגיע בערך ב-" + e : "") : d.st === "אושרה" ? "ארי אישר" + (e ? " – יאסוף בערך ב-" + e : "") :
-      d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" + (e ? " · יגיע בערך ב-" + e : "") : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+    const st = d.st === "נאסף" ? "בדרך למקבל" : d.st === "אושרה" ? "ארי אישר" : d.st === "חדשה" ? "נשלחה לארי – ממתינה לאישור" : "ארי לא פנוי למשלוח הזה – צריך לתאם משלוח אחר";
+    const stL = e && d.st !== "לא פנוי" ? st + " · " + e : st;
     const street = String(r.address || "").split(",")[0].trim();
-    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, stRaw: d.st, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
-      eta: d.eta, etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
+    return { no: r.no, title: [r.recipient, cityOf(r.dest)].filter(Boolean).join(" · ") || "משלוח", ad: [street, r.item].filter(Boolean).join(" · "), st, stL, n: d.st === "לא פנוי" ? 0 : H.n, t: d.t, msg, stRaw: d.st, unacked: !!msg && ack[r.no] !== msg, bad: d.st === "לא פנוי",
+      prevEta: (() => { const p = String(ack[r.no + "#e"] || ""), i = p.indexOf("|"); return i < 0 ? "" : parseEta(p.slice(i + 1)).time; })(), recip: r.recipient || "", eta: d.eta, etaUn: !!e && ack[r.no + "#e"] !== d.st + "|" + d.eta, etaKey: d.st + "|" + d.eta,
       etaTx: (parseEta(d.eta).near && d.st === "נאסף" ? "ארי ממש קרוב – עוד כ-5 דקות" : (d.st === "נאסף" ? "ארי בדרך – מגיע בערך ב-" : d.st === "אושרה" ? "ארי יאסוף בערך ב-" : "ארי יגיע בערך ב-") + e) };
   });
 }
@@ -2329,7 +2347,7 @@ function paintShade() {
   const tx = document.createElement("div"); tx.className = "shtx";
   const b = document.createElement("b"), sub = document.createElement("span");
   if (withMsg) { b.textContent = "הודעה מארי · " + withMsg.title; sub.textContent = withMsg.msg; }
-  else { b.textContent = rows.length === 1 ? "משלוח פעיל" : rows.length + " משלוחים פעילים"; sub.textContent = open ? "לחץ לסגירה" : rows[0].title + " – " + rows[0].st; }
+  else { b.textContent = rows.length === 1 ? "משלוח פעיל" : rows.length + " משלוחים פעילים"; sub.textContent = open ? "לחץ לסגירה" : rows[0].title + " – " + rows[0].stL; }
   tx.append(b, sub);
   const ch = document.createElement("span"); ch.className = "shchev"; ch.innerHTML = svgUse("chevron-down");
   hd.append(dot, tx, ch);
@@ -2353,8 +2371,9 @@ function paintShade() {
   const ov = $("msgOv");
   const etaU = unacked ? null : rows.find(x => x.etaUn);
   if (unacked) { $("msgH").textContent = "הודעה מארי על המשלוח של " + (unacked.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = unacked.ad; $("msgTx").textContent = unacked.msg; $("msgTm").hidden = true; ov.dataset.k = unacked.no; ov.dataset.v = unacked.msg; if (ov.hidden) resetChk(); ov.hidden = false; }
-  else if (etaU) { $("msgH").textContent = "עדכון שעה · המשלוח של " + (etaU.title.split(" · ")[0] || "משלוח"); $("msgAd").textContent = etaU.ad; $("msgTx").textContent = etaU.etaTx; { const tm = $("msgTm"), pe = parseEta(etaU.eta); tm.textContent = pe.near ? "ממש קרוב" : pe.time; tm.hidden = false; } ov.dataset.k = etaU.no + "#e"; ov.dataset.v = etaU.etaKey; if (ov.hidden) resetChk(); ov.hidden = false; }
-  else ov.hidden = true;
+  else if (etaU) { ov.hidden = true; showEta(etaU); }
+  else { ov.hidden = true; }
+  if (unacked || !etaU) $("etaOv").hidden = true;
 }
 // "המסך הראשי": אם יש משלוחים פעילים – קודם רואים אותם, ורק אחר כך לוחצים "הזמנה חדשה"
 function goMain(focus) {
@@ -2363,6 +2382,25 @@ function goMain(focus) {
 }
 $("homeNew").addEventListener("click", () => { shadeUserOpen = false; showOnly("orderForm"); $("dName").focus({ preventScroll: true }); });
 setTimeout(() => { if ($("orderForm").style.display !== "none" && $("doneBox").style.display !== "block" && shadeRows().length && !new URLSearchParams(location.search).get("paid") && !new URLSearchParams(location.search).get("payfail")) goMain(); }, 50);
+const relTxt = m => m >= 120 ? `בעוד ${Math.floor(m / 60)} שעות` : m >= 60 ? "בעוד שעה" + (m % 60 ? ` ו־${m % 60} דק׳` : "") : m > 1 ? `בעוד ${m} דק׳` : "בכל רגע";
+function showEta(x) {
+  const ov = $("etaOv"), pe = parseEta(x.eta), isNew = x.stRaw === "חדשה", ct = isNew ? ctOf(x.no) : null;
+  $("etaSt").textContent = pe.near && x.stRaw === "נאסף" ? "ארי ממש קרוב" : x.stRaw === "נאסף" ? "ארי יגיע למסור בשעה:" : isNew ? "ארי יכול לאסוף את המשלוח בשעה:" : "ארי יגיע לאסוף בשעה:";
+  const tm = $("etaTm"); tm.textContent = pe.near ? "עוד כ־5 דק׳" : pe.time; tm.classList.toggle("sm", !!pe.near);
+  const m = pe.near ? 0 : etaMins(pe.time); $("etaRel").textContent = pe.near ? "" : relTxt(m);
+  const chg = $("etaChg"), d = x.prevEta && !pe.near ? m - etaMins(x.prevEta) : 0;
+  if (d && Math.abs(d) < 720) { chg.hidden = false; chg.replaceChildren("קודם אמרנו ", Object.assign(document.createElement("s"), { textContent: x.prevEta }), ` · ${d > 0 ? "מתעכב" : "מקדים"} ב־${Math.abs(d)} דק׳`); } else chg.hidden = true;
+  $("etaNm").textContent = x.recip || x.title.split(" · ")[0] || "משלוח"; $("etaAd").textContent = x.ad;
+  $("etaChkRow").hidden = $("etaClose").hidden = isNew; $("etaBtns").hidden = !isNew; $("etaNo").hidden = !ct;
+  ov.dataset.k = x.no + "#e"; ov.dataset.v = x.etaKey; ov.dataset.no = x.no; ov.dataset.ct = ct || "";
+  if (ov.hidden) { $("etaChk").checked = false; $("etaClose").disabled = true; }
+  ov.hidden = false;
+}
+const etaAck = () => { const ov = $("etaOv"), a = load(ACK_KEY) || {}; a[ov.dataset.k] = ov.dataset.v; save(ACK_KEY, a); ov.hidden = true; paintShade(); };
+$("etaChk").onchange = () => { $("etaClose").disabled = !$("etaChk").checked; };
+$("etaClose").onclick = () => { if ($("etaChk").checked) etaAck(); };
+$("etaYes").onclick = etaAck;
+$("etaNo").onclick = () => { const ov = $("etaOv"), no = ov.dataset.no; cancelMyOrder(no, ov.dataset.ct, () => { shadeStore(no, "בוטלה"); ov.hidden = true; paintShade(); try { renderHistory(); } catch (e) {} }); };
 const resetChk = () => { $("msgChk").checked = false; $("msgOk").disabled = true; };
 $("msgChk").onchange = () => { $("msgOk").disabled = !$("msgChk").checked; };
 $("msgOk").onclick = () => { if (!$("msgChk").checked) return; const ov = $("msgOv"), a = load(ACK_KEY) || {}; a[ov.dataset.k] = ov.dataset.v; save(ACK_KEY, a); paintShade(); };
