@@ -1528,19 +1528,19 @@ function openMsg(o) {                 // הודעה שמוצגת בראש ההז
 // מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
 // ווצאפ לבית העסק שהזמין (טלפון איסוף) – הודעות מוכנות ממני אליו
 const bizPhone = o => { const d = String(o.pickupPhone || "").replace(/\D/g, "").replace(/^972/, "0"); return /^05\d{8}$/.test(d) ? "972" + d.slice(1) : ""; };
-const bizWho = o => { const P = orderParts(o), nm = String(o.recipient || "").trim(), st = P.street || P.area || ""; return "המשלוח" + (nm ? " של " + nm : "") + (st ? " (" + st + ")" : ""); };
+const bizWho = o => { const P = orderParts(o), nm = String(o.recipient || "").trim(), st = [P.street, P.area].filter(Boolean).join(", "); return "המשלוח" + (nm ? " של " + nm : "") + (st ? " (" + st + ")" : ""); };
 // הודעה לבית העסק: משפט אחד כמו שכותבים בווצאפ. full = משפט מלא מוכן; אחרת – הטקסט שלי אחרי פתיחה קצרה
 const bizTxt = (o, line, full) => full ? "היי, " + full : `היי, לגבי ${bizWho(o)}: ${line}`;
 const bizOpen = (o, line, full) => window.open("https://wa.me/" + bizPhone(o) + "?text=" + encodeURIComponent(bizTxt(o, line, full)), "_blank");   // נפתח מיד בלחיצה
-const handoffSay = how => !how ? "נמסר ביד" : how === "נמסר לשכן" ? "נמסר, השארתי אצל שכן" : how === "הושאר ליד הדלת" ? "נמסר, השארתי ליד הדלת" : "נמסר, " + how;
+const handoffSay = how => !how ? "נמסר ביד" : /^נמסר לשכן/.test(how) ? "נמסר, השארתי אצל שכן" + how.slice(9) : how === "הושאר ליד הדלת" ? "נמסר, השארתי ליד הדלת" : "נמסר, " + how;
 function openBiz(o) {
   const t = parseEta(o.eta).time, how = o.status === "נמסר" ? handoffOf(o) : "";
   const w = bizWho(o);
   const msgs = [
-    ["אני בדרך", t ? `אני בדרך, מגיע בערך ב-${t}` : "אני בדרך", `אני בדרך ל${w.slice(1)}` + (t ? `, מגיע בערך ב-${t}` : "")],
+    ["אני בדרך", t ? `אני בדרך, מגיע בערך ב-${t}` : "אני בדרך", `אני בדרך ל${w.slice(1)}` + (t ? `, ואגיע בערך ב-${t}` : "")],
     ["המשלוח נמסר", "המשלוח נמסר", `${w} ${handoffSay(how)}`],
     ["ניסיתי למסור, אין מענה", "ניסיתי למסור ואין מענה. מה לעשות?", `ניסיתי למסור את ${w} ואף אחד לא עונה. מה עושים?`],
-    ["צריך כניסה / קוד", "אין לי כניסה לבניין. אפשר קוד או שיפתחו לי?", `לגבי ${w}: אין לי איך להיכנס לבניין. יש קוד, או שמישהו יכול לפתוח לי?`]];
+    ["צריך כניסה / קוד", "אין לי כניסה לבניין. אפשר קוד או שיפתחו לי?", `לגבי ${w}: אין לי איך להיכנס לבניין. האם יש קוד, או שמישהו יכול לפתוח לי?`]];
   const ta = el("textarea", { rows: 3, maxLength: 200, placeholder: "או כתוב הודעה ידנית…", style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--tx);border-radius:var(--r-md);padding:12px;font:inherit;font-size:var(--fs-md);resize:none;margin-bottom:10px" }), app = el("input", { type: "checkbox" });
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `${o.recipient || ""} · #${o.no}` }), el("h2", { textContent: "הודעה ל" + (o.customer || "בית העסק") })),
@@ -2130,6 +2130,7 @@ function openHandoff(o) {
   let pick = "", other = false;
   const inp = el("input", { className: "amIn", maxLength: 40, placeholder: "למשל: נמסר לאמא" });
   const box = el("div", { className: "amOther" }, inp); box.hidden = true;
+  const nb = el("input", { className: "amIn", maxLength: 30, placeholder: "שם השכן (לא חובה)" }), nbBox = el("div", { className: "amOther" }, nb); nbBox.hidden = true;
   const rows = [];
   const mark = () => rows.forEach(r => r.b.classList.toggle("on", r.id === (other ? "other" : pick)));
   const opt = (id, t, fn, ic) => { const b = el("button", { type: "button", className: "amOpt", onclick: fn }, ic ? ico(ic, "s") : "", el("span", { textContent: t }), el("span", { className: "rd" })); rows.push({ id, b }); return b; };
@@ -2138,15 +2139,15 @@ function openHandoff(o) {
   chk.onchange = () => { try { localStorage.setItem("ariHandoffWa", chk.checked ? "1" : "0"); } catch (e) {} };
   const waRow = el("label", { className: "etaBox" }, ico("whatsapp"), el("span", { textContent: "לשלוח גם ל" + (o.customer || "בית העסק") + " בווצאפ" }), chk);
   const go = el("button", { type: "button", className: "etaGo", textContent: "אישור – נמסר", onclick: () => {
-    const how = other ? inp.value.trim() : pick;
+    const nm = nb.value.trim(), how = other ? inp.value.trim() : pick === "נמסר לשכן" && nm ? `נמסר לשכן (${nm})` : pick;
     closeOrder(); update(o, "נמסר", null, { handoff: how });
     if (chk.checked) bizOpen(o, "", `${bizWho(o)} ${handoffSay(how)}`);   // מיד בלחיצה, אחרי שליחת העדכון לשרת
   } });
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: `#${o.no}` }), el("h2", { textContent: "איך נמסר?" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    ...HANDOFFS.map(([t, v], i) => opt(v, t, () => { other = false; pick = v; box.hidden = true; mark(); }, ["users", "store", "package"][i])),
-    opt("other", "אחר…", () => { other = true; box.hidden = false; mark(); inp.focus(); }, "message-square-text"),
+    ...HANDOFFS.flatMap(([t, v], i) => [opt(v, t, () => { other = false; pick = v; box.hidden = true; nbBox.hidden = v !== "נמסר לשכן"; mark(); if (!nbBox.hidden) nb.focus(); }, ["users", "store", "package"][i]), ...(v === "נמסר לשכן" ? [nbBox] : [])]),
+    opt("other", "אחר…", () => { other = true; box.hidden = false; nbBox.hidden = true; mark(); inp.focus(); }, "message-square-text"),
     box, el("div", { style: "height:12px" }), waRow, go);
   mark();
   document.body.classList.add("sheetOpen");
