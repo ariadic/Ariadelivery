@@ -365,7 +365,11 @@ button.lateChip:disabled{opacity:.5}
 .etaHint{color:var(--mu);font-size:var(--fs-sm);margin:6px 0 14px}
 label.etaBox{display:flex;align-items:center;gap:10px;background:var(--fill);border-radius:var(--r-md);padding:10px 14px;margin-bottom:14px}
 label.etaBox .ic{color:var(--ac-tx);width:22px;height:22px}
-label.etaBox input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ac-fill)}
+label.etaBox input[type=checkbox]{flex:none;appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--mu);border-radius:7px;background:var(--card) center/18px no-repeat;cursor:pointer}
+label.etaBox input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.msgQ{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin:0 0 8px;padding:0 14px;border:1px solid var(--ln);border-radius:var(--r-lg);background:var(--card);color:var(--tx);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);text-align:start;cursor:pointer}.msgQ .ic{color:var(--mu)}
+.msgCur{background:var(--ac-soft);border-radius:var(--r-lg);padding:12px 14px;margin:0 0 12px;color:var(--tx2)}.msgCur small{display:block;font-size:var(--fs-sm)}.msgCur b{display:block;color:var(--tx);font-size:var(--fs-md);margin-top:3px}
+.msgDel{color:var(--err-tx)!important}
 label.etaBox span{flex:1;font-size:var(--fs-md);font-weight:var(--fw-1)}
 input.etaIn{border:0;background:#fff;border-radius:var(--r-sm);padding:8px 12px;font:inherit;font-size:var(--fs-xl);font-weight:var(--fw-3);color:var(--tx);box-shadow:0 1px 4px #0001;min-width:120px;text-align:center}
 button.etaGo{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);padding:0 15px;background:var(--ac);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}
@@ -916,6 +920,7 @@ html.night .dtl .dGrp.rec{background:#1a2036}html.night .dtl .dGrp.rec .dGh{back
 html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{background:#1b3a28;color:#86efac}
 .dtl .dInfo{background:var(--fill);border-radius:var(--r-lg);padding:2px 14px;margin:12px 0}
 .dtl .dKv{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--ln);font-size:var(--fs-md)}.dtl .dKv:first-child{border-top:0}
+.dtl button.dKv{width:100%;background:none;border:0;border-top:1px solid var(--ln);font:inherit;font-size:var(--fs-md);color:var(--tx);text-align:start;cursor:pointer}.dtl button.dKv b{max-width:55%;text-align:end}
 .dtl .dKv span{flex:1;color:var(--tx2)}.dtl .dKv b{font-weight:var(--fw-2)}.dtl .dKv.due b{color:var(--err-tx)}
 .dtl .dBiz{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;min-height:var(--h-md);border:0;border-radius:var(--r-md);background:#16a34a;color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}.dtl .dMsg{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:8px 0;text-align:start}
 </style>
@@ -1481,12 +1486,13 @@ function setMsgApp(o, txt) {          // הודעה שתופיע בדף ההזמ
   fetch(SHEET_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "setMsg", key, no: o.no, msg: txt }) })
     .then(() => { undo.posted(); setTimeout(load, 1200); }).catch(() => { undo(); alert("ההודעה באפליקציה לא נשמרה – בדוק חיבור"); });
 }
-function openMsg(o) {
+function openMsg(o) {                 // הודעה שמוצגת בראש ההזמנה בדף של בית העסק (ואפשר גם בווצאפ אליו)
   const cur = ariMsgOf(o);
-  const ta = el("textarea", { rows: 4, maxLength: 200, placeholder: "למשל: ניסיתי למסור ואין כניסה", value: cur, style: "width:100%;box-sizing:border-box;border:0;background:var(--fill);color:var(--tx);border-radius:var(--r-md);padding:12px;font:inherit;font-size:var(--fs-md);resize:none" });
-  const quick = ["ניסיתי להתקשר ואין מענה", "ניסיתי למסור, אין כניסה לבניין", "הכתובת לא ברורה – נא להתקשר אליי", "לא נוכל להגיע היום"];
-  const chips = el("div", { className: "pkChips", style: "flex-wrap:wrap" }, ...quick.map(t => el("button", { type: "button", className: "pkChip", onclick: () => { ta.value = t; } }, el("b", { textContent: t }))));
+  const ta = el("textarea", { rows: 3, maxLength: 200, placeholder: "או כתוב הודעה…", value: "", style: "width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--fill);color:var(--tx);border-radius:var(--r-lg);padding:14px;font:inherit;font-size:var(--fs-md);resize:none;min-height:92px;margin:6px 0 4px" });
+  const wa = el("input", { type: "checkbox", checked: !!bizPhone(o) });
+  const quick = [["navigation", "אני בדרך"], ["phone", "ניסיתי להתקשר, אין מענה"], ["message-square-text", "אין כניסה לבניין"], ["clock", "לא נוכל להגיע היום"]];
   const save = txt => {
+    if (txt && wa.checked) bizOpen(o, txt);                // נפתח מיד בלחיצה (אחרת הדפדפן חוסם)
     closeOrder();
     const steps = String(o.steps || "").split("|").filter(p => p && p.split(" ")[0] !== "הודעה").concat(txt ? ["הודעה " + txt.replace(/[|\r\n]+/g, " ")] : []).join("|");
     const undo = optApply(o, { steps });
@@ -1495,19 +1501,15 @@ function openMsg(o) {
       .catch(() => { undo(); alert("ההודעה לא נשלחה – בדוק חיבור ונסה שוב"); });
   };
   $("oBody").replaceChildren(
-    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: [o.recipient, splitAddr(o.address)[0]].filter(Boolean).join(" · ") }), el("h2", { textContent: "הודעה ללקוח" })),
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: [o.recipient, splitAddr(o.address)[0]].filter(Boolean).join(" · ") }), el("h2", { textContent: "הודעה בדף ההזמנות" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    el("p", { className: "etaHint", textContent: "הלקוח יראה את ההודעה בהזמנה הזו, בראש הדף. היא נמחקת כשמשנים סטטוס." }),
-    ta, el("div", { style: "height:10px" }), chips, el("div", { style: "height:10px" }),
-    el("button", { type: "button", className: "etaGo", textContent: "שליחה ללקוח + ווצאפ", onclick: () => {
-      const t = ta.value.trim(); if (!t) { ta.focus(); return; }
-      const ph = String(o.phone || "").replace(/\D/g, "").replace(/^972/, "0"), nm = String(o.recipient || "").trim(), st = (() => { const P = orderParts(o); return P.street || P.area || ""; })();
-      const txt = `היי${nm ? " " + nm : ""}, זה ארי מ-Ari Delivery 🚙\nלגבי המשלוח${st ? " ל" + st : ""}:\n${t}`;
-      window.open("https://wa.me/" + (/^05\d{8}$/.test(ph) ? "972" + ph.slice(1) : "") + "?text=" + encodeURIComponent(txt), "_blank");   // נפתח מיד בלחיצה (אחרת הדפדפן חוסם)
-      save(t);
-    } }),
-    el("button", { type: "button", className: "secondary", style: "margin-top:8px", textContent: "שמירה באפליקציה בלבד", onclick: () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } save(t); } }),
-    ...(cur ? [el("button", { type: "button", className: "lnkSkip", textContent: "מחיקת ההודעה", onclick: () => save("") })] : []));
+    el("p", { className: "etaHint", textContent: (o.customer || "בית העסק") + " יראו אותה בראש ההזמנה" }),
+    cur ? el("div", { className: "msgCur" }, el("small", { textContent: "ההודעה שמוצגת עכשיו" }), el("b", { textContent: cur })) : "",
+    ...quick.map(([ic, t]) => el("button", { type: "button", className: "msgQ", onclick: () => save(t) }, ico(ic, "s"), el("span", { textContent: t }))),
+    ta,
+    el("label", { className: "etaBox" }, ico("whatsapp"), el("span", { textContent: "לשלוח גם בווצאפ" }), wa),
+    el("button", { type: "button", className: "etaGo", textContent: "שמירה ושליחה", onclick: () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } save(t); } }),
+    ...(cur ? [el("button", { type: "button", className: "lnkSkip msgDel", textContent: "מחיקת ההודעה", onclick: () => save("") })] : []));
   document.body.classList.add("sheetOpen");
 }
 // מסך פרטים להזמנה: כל מה שצריך בדרך. השאר ב"עוד".
@@ -1548,10 +1550,11 @@ function openDetail(o) {
     : st === "אושרה" ? tile("clock", et ? "איסוף " + et : "שעת איסוף", () => openPick(o))
     : st === "נאסף" ? tile("clock", et ? "מגיע " + et : "שעת הגעה", () => openEta(o)) : null;
   const late = (st === "נאסף" && et && etaMin(et) <= 0) || (st === "אושרה" && et && etaMin(et) <= 0);
-  const row = (icon, k, v, cls) => v ? el("div", { className: "dKv" + (cls ? " " + cls : "") }, ico(icon, "s"), el("span", { textContent: k }), el("b", { textContent: v })) : null;
+  const row = (icon, k, v, cls, fn) => v ? el(fn ? "button" : "div", { className: "dKv" + (cls ? " " + cls : ""), ...(fn ? { type: "button", onclick: fn } : {}) }, ico(icon, "s"), el("span", { textContent: k }), el("b", { textContent: v })) : null;
   const payV = off ? P.payTxt : P.colM ? (P.colM[1] === "שולם ללקוח" ? "הלקוח שילם" : P.colM[1]) : o.paid ? "שולם" : "";
   const info = [row("package", "מה שולחים", o.item ? String(o.item) : ""), row("banknote", "תשלום", payV, /לגבות/.test(payV) ? "due" : ""), row("file-text", "מחיר", amt),
     nt && !ntHead ? row("message-square-text", "הערה", nt) : null,
+    ariMsgOf(o) ? row("message-square-text", "הודעה בדף", ariMsgOf(o), "tap", () => openMsg(o)) : null,
     st === "נמסר" && handoffOf(o) ? row("package-check", "נמסר", handoffOf(o)) : null].filter(Boolean);
   const root = el("div", { className: "dtl" },
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: sub }), el("h2", {}, main, ntHead ? el("span", { className: "dApt", textContent: " · " + nt }) : null)),
