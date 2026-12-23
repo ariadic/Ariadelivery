@@ -951,8 +951,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
       <h2 class="sh stH" id="stH2"><span class="shi" aria-hidden="true"><b>2</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מי מקבל?</span><button type="button" class="clrBtn off" id="clrBtn" aria-disabled="true">ניקוי</button></h2>
       <div class="row2">
       <div class="f" id="dNameF"><label for="dName">שם המקבל</label>
-      <input id="dName" list="recipients" autocomplete="off" required>
-      <datalist id="recipients"></datalist>
+      <input id="dName" autocomplete="off" required>
       <div class="errmsg">נא למלא שם מקבל</div></div>
       <div class="f" id="dPhoneF"><label for="dPhone">טלפון המקבל</label>
       <input id="dPhone" type="tel" inputmode="tel" required><div class="errmsg">טלפון לא תקין</div></div>
@@ -2986,9 +2985,6 @@ function saveRecipient(r) {
 }
 function renderRecipients() {
   const all = load(RECIP_KEY) || [];
-  $("recipients").replaceChildren(...all.map(r => {
-    const o = document.createElement("option"); o.value = recipKey(r); return o;
-  }));
   // "שלחת לאחרונה" – לחיצה ממלאת יעד, שם, רחוב וטלפון
   $("recs").replaceChildren(...all.filter(r => r.name || r.phone).slice(0, 8).map(r => {
     const b = document.createElement("button"); b.type = "button"; b.className = "rc";
@@ -3031,45 +3027,9 @@ if (LITE && CONFIG.sheetUrl) {
     if (add.length) { save(RECIP_KEY, local.concat(add).slice(0, 2000)); renderRecipients(); }
   }).catch(() => {});
 }
-// הצעת מקבל תוך כדי הקלדה (דף מצומצם): לפי שם, רחוב או טלפון. לחיצה ממלאת שם, כתובת וסוג מקום
-const sugAnchor = { dName: () => $("dNameF").closest(".row2"), dPhone: () => $("dPhoneF").closest(".row2"), dStreet: () => $("dStreetF").closest(".row31") };
 const normQ = t => String(t || "").replace(/["'׳״`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-function paintSug(ev) {
-  const box = $("phSug"), fid = ev && ev.target && sugAnchor[ev.target.id] ? ev.target.id : "dPhone";
-  const raw = $(fid).value, q = normQ(raw), d = phoneD(raw);
-  let list = [];
-  if (LITE) {
-    const all = load(RECIP_KEY) || [];
-    if (fid === "dPhone" && d.length >= 3) list = all.filter(r => phoneD(r.phone).startsWith(d));
-    else if (fid === "dName" && q.length >= 2) list = all.filter(r => normQ(r.name).includes(q));
-    else if (fid === "dStreet" && q.length >= 2) list = all.filter(r => normQ(r.street).includes(q));
-    list = list.slice(0, 5);
-  }
-  if (list.length) sugAnchor[fid]().after(box);
-  box.replaceChildren(...list.map(r => {
-    const b = document.createElement("button"), n = document.createElement("b"), t = document.createElement("small");
-    b.type = "button"; n.textContent = r.name || r.street; t.textContent = [r.name ? r.street : "", String(r.label || "").split(" – ").pop()].filter(Boolean).join(" · ") + (r.phone ? " · " + r.phone : "");
-    b.append(n, t); b.onclick = () => { useRecipient(r); box.hidden = true; };
-    return b;
-  }));
-  box.hidden = !list.length;
-  // טלפון מלא של מקבל מוכר: כל הפרטים נשלפים לבד
-  if (fid === "dPhone") {
-    const exact = LITE && d.length >= 9 ? (load(RECIP_KEY) || []).find(r => phoneD(r.phone) === d) : null;
-    if (exact && autoPhone !== d) { autoPhone = d; useRecipient(exact); box.hidden = true; }
-    else if (!exact && d.length < 9) autoPhone = "";
-  }
-}
 let autoPhone = "";
-["dPhone", "dName", "dStreet"].forEach(id => {
-  $(id).addEventListener("input", paintSug);
-  $(id).addEventListener("blur", () => setTimeout(() => { if (!$("phSug").contains(document.activeElement)) $("phSug").hidden = true; }, 250));
-});
-if (LITE) $("dName").removeAttribute("list");      // ההצעות שלנו במקום הרשימה המובנית של הדפדפן
-$("dName").addEventListener("input", () => {
-  const r = (load(RECIP_KEY) || []).find(x => recipKey(x) === $("dName").value);
-  if (r) useRecipient(r);
-});
+// בלי הצעות קופצות (רשימת מקבלים / השלמה אוטומטית) – הלקוח פשוט ממלא את הפרטים
 
 /* ---------- ניקוי פרטי המקבל (אחרי טעות בהזנה) ---------- */
 const RECIP_FIELDS = ["dName", "dStreet", "dNum", "dPhone", "dPlace", "dFloor", "dApt", "dEnt", "dCode", "dNote"];
