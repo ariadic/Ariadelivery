@@ -14,7 +14,7 @@ f();window.addEventListener("orientationchange",function(){setTimeout(f,200)});w
 <title>Ari Delivery – ניהול הזמנות</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="light dark">
-<script>(function(){function n(){var h=new Date().getHours(),d=h>=18||h<6,e=document.documentElement;e.classList.toggle("night",d);e.style.colorScheme=d?"dark":"light";var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#000000":"#ffffff"}n();setInterval(n,60000);document.addEventListener("visibilitychange",n)})()</script>
+<script>(function(){function g(){try{return localStorage.getItem("ariNight")==="1"}catch(e){return false}}window.setNight=function(v){try{localStorage.setItem("ariNight",v?"1":"0")}catch(e){}n()};window.isNight=g;function n(){var d=g(),e=document.documentElement;e.classList.toggle("night",d);e.style.colorScheme=d?"dark":"light";var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#000000":"#ffffff"}n();setInterval(n,60000);document.addEventListener("visibilitychange",n)})()</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="admin.webmanifest">
@@ -2223,9 +2223,10 @@ $("hNotice").onclick = () => $("noticeRow").onclick();
   const open = () => {
     const items = [["plus", "הזמנה ידנית", "", "addOpen"],
       ["store", "זמינות להזמנות", avail.available ? "פתוח" : "סגור", "hAvail"],
-      ["message-square-text", "הודעה ללקוחות", notice.on ? "מוצגת" : "כבויה", "hNotice"]];
+      ["message-square-text", "הודעה ללקוחות", notice.on ? "מוצגת" : "כבויה", "hNotice"],
+      ["clock", "מצב לילה", window.isNight() ? "דלוק" : "כבוי", null, () => window.setNight(!window.isNight())]];
     if (view === "orders") items.push(["search", "חיפוש והיסטוריה", "", "hSearch"]);
-    pop.replaceChildren(...items.map(([ic, t, st, id]) => el("button", { type: "button", role: "menuitem", onclick: () => { close(); $(id).click(); } },
+    pop.replaceChildren(...items.map(([ic, t, st, id, fn]) => el("button", { type: "button", role: "menuitem", onclick: () => { close(); fn ? fn() : $(id).click(); } },
       ico(ic, "s"), t, st ? el("small", { textContent: st }) : null)));
     const r = $("hMenu").getBoundingClientRect(); pop.style.top = (r.bottom + 8) + "px"; pop.style.left = Math.max(12, r.left) + "px";
     pop.classList.add("show"); $("hMenu").setAttribute("aria-expanded", "true");
