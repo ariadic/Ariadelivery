@@ -12,7 +12,7 @@
 const NOTIFY_EMAIL = "";
 
 // גרסת הקוד – מופיעה בבדיקת הכתובת, כדי לדעת שהפריסה באמת עודכנה
-const CODE_VERSION = "2026-12-17a";
+const CODE_VERSION = "2026-12-23a";
 
 // התראות לאייפון דרך אפליקציית Pushover (הכי אמין – עם צלצול חירום ו"קיבלתי" ישר מההתראה).
 // מדביקים כאן את שני המפתחות מ-pushover.net. לא לשמור אותם באתר (הקוד באתר גלוי לכולם).
@@ -496,6 +496,7 @@ function editOrder(o) {
   const sheet = getSheet();
   const row = findRow(sheet, o.no);
   if (!row) return json({ ok: false, error: "הזמנה לא נמצאה" });
+  if (o.whenOnly) { sheet.getRange(row, COL.when).setValue(clean(o.when)); return json({ ok: true, when: clean(o.when) }); }   // שינוי "מתי" בלבד
   const g = c => sheet.getRange(row, c).getDisplayValue();
   if (/שולם באתר/.test(g(COL.pay))) return json({ ok: false, error: "ההזמנה שולמה באתר – אי אפשר לשנות את המחיר" });
   const price = Number(String(o.price).replace(/[^\d.]/g, ""));
