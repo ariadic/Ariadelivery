@@ -1052,7 +1052,7 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
       <div class="grid">
         <label class="wide">שם העסק *<input id="ce_name" maxlength="80"></label>
         <label class="chk wide"><input type="checkbox" id="ce_active"> לקוח פעיל <span class="opt">(סימון בלבד – הלינק ממשיך לעבוד)</span></label>
-        <label class="chk wide"><input type="checkbox" id="ce_promo"> בהודעת הסיום למקבל: להוסיף קישור להזמנת משלוחים <span class="opt">(נשמר בטלפון הזה, כבוי כברירת מחדל)</span></label>
+        <label class="chk wide"><input type="checkbox" id="ce_promo"> בהודעת הסיום למקבל: להוסיף הזמנה לפנות אליך למשלוחים <span class="opt">(נשמר בטלפון הזה, כבוי כברירת מחדל)</span></label>
         <label class="wide">כתובת איסוף<input id="ce_addr" maxlength="150" placeholder="רחוב, מספר, עיר"></label>
       <label class="wide">כמה כתובות איסוף? (לא חובה – שורה לכל כתובת: שם | כתובת)<textarea id="ce_pickups" rows="3" maxlength="700" placeholder="בית דפוס | בעלי המלאכה 26, חיפה&#10;חנות | דבורה 7, קריית מוצקין"></textarea></label><datalist id="pkNames"></datalist>
         <label>טלפון<input id="ce_phone" inputmode="tel" maxlength="20"></label>
@@ -1628,14 +1628,13 @@ function waMob(o) {
   return /^05\d{8}$/.test(t) ? "https://wa.me/972" + t.slice(1) + "?text=" + encodeURIComponent(arriveMsg(o)) : "";
 }
 // ווצאפ למקבל: הודעה מוכנה שמזהה אותך ואת המשלוח, לפי מצב ההזמנה (אפשר לערוך לפני שליחה)
-const PROMO_URL = "https://ariadic.github.io/Ariadelivery/";
 const promoMap = () => { try { return JSON.parse(localStorage.getItem("ariPromo") || "{}"); } catch (e) { return {}; } };   // לכל עסק: להוסיף קישור הזמנה בהודעת הסיום (נשמר בטלפון הזה)
 const promoOn = code => !!promoMap()[code];
 function doneMsg(o) {
   const nm = String(o.recipient || "").trim(), cust = String(o.customer || "").trim(), cas = /^לקוח מזדמן/.test(cust);
   const from = cas ? "המשלוח ששלח/ה לך " + (cust.split("–")[1] || "").trim() : "המשלוח מ" + cust;
   return `שלום${nm ? " " + nm : ""}, זה ארי מ-Ari Delivery. ${cas && !(cust.split("–")[1] || "").trim() ? "המשלוח שלך" : from} נמסר, תהנו.` +
-    (promoOn(o.code) ? `\n\nלהזמנת משלוחים לחצו על הלינק:\n${PROMO_URL}\n\nארי` : "");
+    (promoOn(o.code) ? "\n\nמעוניינים במשלוח? שלחו לנו הודעה ונחזיר לכם לינק לאפליקציה.\n\nארי" : "");
 }
 function arriveMsg(o) {
   if (o.status === "נמסר") return doneMsg(o);
