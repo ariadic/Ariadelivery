@@ -373,6 +373,16 @@ html.night label.etaBox input[type=checkbox]{border:2px solid #9a9aa3!important;
 .msgDel{color:var(--err-tx)!important}
 label.etaBox span{flex:1;font-size:var(--fs-md);font-weight:var(--fw-1)}
 input.etaIn{border:0;background:#fff;border-radius:var(--r-sm);padding:8px 12px;font:inherit;font-size:var(--fs-xl);font-weight:var(--fw-3);color:var(--tx);box-shadow:0 1px 4px #0001;min-width:120px;text-align:center}
+button.routeBtn{width:100%;min-height:var(--h-md);margin:0 0 12px;border:0;border-radius:var(--r-md);padding:0 15px;background:var(--ac);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+button.routeBtn[hidden]{display:none}
+.rtRow{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:var(--r-md);padding:8px 10px;margin-bottom:8px;background:#fff}
+.rtRow .rtN{width:30px;height:30px;border-radius:50%;background:var(--ac-soft);color:var(--ac-tx);display:grid;place-items:center;font-weight:800;flex:none}
+.rtRow .rtT{flex:1;min-width:0}.rtRow .rtT b{display:block;font-size:var(--fs-md)}.rtRow .rtT small{color:var(--tx2)}
+.rtRow button{width:40px;height:40px;border-radius:50%;border:0;background:var(--fill);color:var(--tx);display:grid;place-items:center;padding:0;flex:none;cursor:pointer}
+.rtRow button:disabled{opacity:.3}
+html.night .rtRow{background:var(--card)}
+a.etaGo{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);padding:0 15px;background:var(--ac);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);box-sizing:border-box}
+a.lnkSkip{color:var(--mu);font:inherit;font-size:var(--fs-sm);text-decoration:underline}
 button.etaGo{width:100%;min-height:var(--h-md);border:0;border-radius:var(--r-md);padding:0 15px;background:var(--ac);color:#fff;font:inherit;font-size:var(--fs-md);font-weight:var(--fw-2);cursor:pointer}
 button.etaSkip{display:block;margin:12px auto 0;border:0;background:none;color:var(--mu);font:inherit;font-size:var(--fs-sm);text-decoration:underline;cursor:pointer}
 .fromSel{display:block;background:var(--ac-soft);border-radius:var(--r-md);padding:8px 12px 9px;margin:4px 0 14px;font-size:var(--fs-xs);color:#c2410c}
@@ -994,6 +1004,7 @@ html.night .dtl .dGrp.biz{background:#12251a}html.night .dtl .dGrp.biz .dGh{back
     </div>
     <div class="summary" id="summary"></div>
     <div class="note" id="note"></div>
+    <button type="button" id="routeBtn" class="routeBtn" hidden></button>
     <div id="list"></div>
   </div>
 
@@ -1300,6 +1311,7 @@ function render() {
     hl.onclick = () => { if (tab !== "done") filtOpen = true; tab = "done"; stSel = ""; $("tabDone").classList.add("on"); $("tabOpen").classList.remove("on"); render(); };
     $("stStrip").replaceChildren(...chips); }
   $("stStrip").style.display = $("q").value.trim() ? "none" : "";
+  { const n = routeStops().length; $("routeBtn").hidden = !(tab === "open" && !$("q").value.trim() && n); $("routeBtn").replaceChildren(ico("navigation", "s"), el("span", { textContent: `מסלול היום · ${n} ${n === 1 ? "עצירה" : "עצירות"}` })); }
   histVis();
   const pf = $("paidFilter").value;
   // חיפוש: מחפש בכל ההזמנות (פתוחות וסגורות), בלי קשר ללשונית
@@ -1695,6 +1707,43 @@ function openOrder(o) {
 $("oDim").addEventListener("click", closeOrder);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeOrder(); });
 
+/* ---------- מסלול היום: העצירות לפי אזור, בלינק אחד לגוגל מפות ---------- */
+let routeNos = [];      // סדר העצירות (מספרי הזמנה), נשמר עד רענון הדף
+const routeStops = () => orders.filter(o => (o.status === "אושרה" || o.status === "נאסף") && navAddr(o));
+function routeSorted() {
+  const st = routeStops(), by = {}; st.forEach(o => { by[String(o.no)] = o; });
+  const kept = routeNos.filter(n => by[n]), rest = st.filter(o => kept.indexOf(String(o.no)) === -1)
+    .sort((x, y) => { const [ax, sx] = splitAddr(navAddr(x)), [ay, sy] = splitAddr(navAddr(y)); return ax.localeCompare(ay, "he") || sx.localeCompare(sy, "he"); });
+  routeNos = kept.concat(rest.map(o => String(o.no)));
+  return routeNos.map(n => by[n]);
+}
+const mapsUrl = list => "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(navAddr(list[list.length - 1])) +
+  (list.length > 1 ? "&waypoints=" + encodeURIComponent(list.slice(0, -1).map(navAddr).join("|")) : "");
+function openRoute() {
+  const list = routeSorted(), MAXS = 10;
+  const body = el("div", {});
+  const paint = () => {
+    const L = routeSorted();
+    body.replaceChildren(...L.map((o, i) => {
+      const [city, street] = splitAddr(navAddr(o));
+      const mv = (d, icon, label) => { const b = el("button", { type: "button", disabled: i + d < 0 || i + d >= L.length, onclick: () => { const x = routeNos.splice(i, 1)[0]; routeNos.splice(i + d, 0, x); paint(); } }, ico(icon, "s")); return aria(b, label); };
+      return el("div", { className: "rtRow" }, el("span", { className: "rtN", textContent: i + 1 }),
+        el("div", { className: "rtT" }, el("b", { textContent: street || city }), el("small", { textContent: [street ? city : "", o.recipient].filter(Boolean).join(" · ") })),
+        mv(-1, "chevron-up", "הקדמה"), mv(1, "chevron-down", "דחייה"));
+    }));
+    const parts = []; for (let k = 0; k < L.length; k += MAXS) parts.push(L.slice(k, k + MAXS));
+    acts.replaceChildren(...parts.map((p, k) => el("a", { className: "etaGo", style: "display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px", href: mapsUrl(p), target: "_blank", rel: "noopener",
+        textContent: parts.length > 1 ? `גוגל מפות · חלק ${k + 1} מתוך ${parts.length}` : "פתיחה בגוגל מפות" })),
+      L.length ? el("a", { className: "lnkSkip", style: "display:block;text-align:center;margin-top:10px", href: waze(navAddr(L[0])), target: "_blank", rel: "noopener", textContent: "רק העצירה הראשונה ב-Waze" }) : "");
+  };
+  const acts = el("div", {});
+  $("oBody").replaceChildren(
+    el("div", { className: "shh" }, el("div", {}, el("small", { textContent: list.length + (list.length === 1 ? " עצירה" : " עצירות") + " · מסודר לפי אזור" }), el("h2", { textContent: "מסלול היום" })),
+      aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
+    body, acts);
+  paint(); document.body.classList.add("sheetOpen");
+}
+$("routeBtn").onclick = openRoute;
 /* ---------- מתי למסור: שינוי יום / שעה ---------- */
 const WHEN_RE = /^(עד|מתוזמן –) (?:(\d{2})\/(\d{2}) )?(\d{1,2}):(\d{2})(?:–(\d{1,2}):(\d{2}))?/;
 const dmy = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
