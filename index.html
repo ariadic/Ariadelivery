@@ -999,7 +999,9 @@ button.rngSpec{display:block;width:auto;min-height:0;margin:0 4px 4px;padding:6p
       <h2 class="sh stH lab2" id="stH4"><span class="shi" aria-hidden="true"><b>4</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT" id="sizeLabel">מה שולחים?</span></h2>
       <div class="chips" id="sizeChips"></div>
       <div class="qty" id="qtyBox" style="display:none"><button type="button" id="qtyMinus" aria-label="פחות">−</button><b id="qtyN">1</b><button type="button" id="qtyPlus" aria-label="עוד">+</button><span>פריטים</span></div>
-      <h3 class="sub3 whenH">מתי?</h3>
+    </section>
+    <section class="card stp" id="stW">
+      <h2 class="sh stH lab2" id="stHW"><span class="shi" aria-hidden="true"><b>5</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מתי?</span></h2>
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
@@ -3160,6 +3162,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) show
 
 /* ---------- שלבים ממוספרים: כל כותרת הופכת ל-✓ ירוק כשהשלב מלא ---------- */
 function updSteps() {
+  const sizeHidden = !QTY && $("sizeChips").querySelectorAll("input").length === 1;   // סוג אחד בלבד: אין מה לבחור, השלב מוסתר
   const has = id => $(id).value.trim() !== "";
   const price = (document.querySelector("#priceBox b") || {}).textContent || "";
   const cash = !$("cashBox").hidden, payOk = !!document.querySelector("input[name=pay]:checked") && (!cash || !!document.querySelector("input[name=cashp]:checked"));
@@ -3167,10 +3170,14 @@ function updSteps() {
     1: has("dCity"),
     2: phoneOk($("dPhone").value) && ($("dName").value.trim() !== "" || !!(CUSTOMER && CUSTOMER.nameOptional)),
     3: has("dStreet") && has("dNum"),
-    4: !!document.querySelector("input[name=size]:checked") && !!document.querySelector("input[name=when]:checked") && !document.querySelector("#whenTimeBox .bad"),
+    4: sizeHidden || !!document.querySelector("input[name=size]:checked"),
+    W: !!document.querySelector("input[name=when]:checked") && !document.querySelector("#whenTimeBox .bad"),
     5: payOk,
   };
   Object.keys(st).forEach(n => { const h = $("stH" + n); h.classList.toggle("done", !!st[n]); });
+  // מספור לפי מה שמוצג: אם אין מה לבחור ב"מה שולחים" – השלב מוסתר והשאר מתקדמים
+  $("st4").style.display = sizeHidden ? "none" : "";
+  ["stH1", "stH2", "stH3", ...(sizeHidden ? [] : ["stH4"]), "stHW", "stH5"].forEach((id, i) => { $(id).querySelector(".shi b").textContent = i + 1; });
   $("s1P").textContent = st[1] ? price : "";
 }
 ["input", "change", "click"].forEach(ev => $("orderForm").addEventListener(ev, () => setTimeout(updSteps, 0)));
