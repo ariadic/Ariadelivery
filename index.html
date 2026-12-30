@@ -848,6 +848,8 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
 #rngPre button small{font-size:var(--fs-xs);font-weight:var(--fw-2);color:var(--mu)}
 #rngPre button:last-child{min-height:64px}#rngPre.rngTwo button:last-child{min-height:76px}
 #rngPre button.on{background:var(--ac-sel)!important;color:var(--ac-tx);font-weight:var(--fw-3)}#rngPre button.on small{color:var(--ac-tx)}
+.rngStar{font-size:var(--fs-sm);color:var(--tx2);margin:2px 4px 6px;line-height:1.5}
+button.rngSpec{display:block;width:auto;min-height:0;margin:0 4px 4px;padding:6px 0;border:0;background:none;box-shadow:none;color:var(--ac-tx);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);text-decoration:underline;cursor:pointer}
 #whenTimeBox.rngMode #wtCustom{background:var(--fill);border-radius:var(--r-md);padding:12px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
@@ -997,7 +999,9 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
       <h2 class="sh stH lab2" id="stH4"><span class="shi" aria-hidden="true"><b>4</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT" id="sizeLabel">מה שולחים?</span></h2>
       <div class="chips" id="sizeChips"></div>
       <div class="qty" id="qtyBox" style="display:none"><button type="button" id="qtyMinus" aria-label="פחות">−</button><b id="qtyN">1</b><button type="button" id="qtyPlus" aria-label="עוד">+</button><span>פריטים</span></div>
-      <h3 class="sub3 whenH">מתי?</h3>
+    </section>
+    <section class="card stp" id="stW">
+      <h2 class="sh stH lab2" id="stHW"><span class="shi" aria-hidden="true"><b>5</b><svg class="ic ck"><use href="#i-check"/></svg></span><span class="stT">מתי?</span></h2>
       <div class="chips" id="whenChips"></div>
       <div class="whenHint" id="whenHint"></div>
       <div id="whenTimeBox" style="display:none">
@@ -1806,7 +1810,26 @@ const EODCUT_TXT = () => p2(Math.floor(EOD_CUT / 60)) + ":" + p2(EOD_CUT % 60);
 const rngDeadline = h => { if (h === "e") return { text: "עד " + EOD, label: EOD };
   const d = new Date(Date.now() + h * 3600000), t = `${pad(d.getHours())}:${pad(d.getMinutes())}`, same = d.toDateString() === new Date().toDateString();
   return { text: `עד ${same ? "" : pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " "}${t}`, label: same ? t : `מחר ${t}` }; };
+// דף רגיל (בלי "סגירת יום עסקים" ובלי דף מצומצם): היום / מחר / תאריך אחר.
+// היום = "עד שעתיים מהאיסוף" (ברירת מחדל), או טווח שעות מיוחד. מחר ותאריך אחר = טווח שעות (לפחות שעתיים)
+const NEWRNG = RANGE_ONLY && !EOD && !LITE;
+let wtSpec = false;
+function paintNew() {
+  const today = wtDay === "0", showTimes = !today || wtSpec;
+  rngPick = showTimes ? "x" : "2";
+  $("wtDays").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.d === wtDay));
+  $("wtDateBox").style.display = wtDay === "x" ? "" : "none";
+  document.querySelector("#wtCustom .wtTimes").style.display = showTimes ? "" : "none";
+  $("rngStar").style.display = today ? "" : "none";
+  $("rngStar").firstChild.textContent = wtSpec ? "* עד שעתיים מהאיסוף, אלא אם נבחר טווח מיוחד" : "* עד שעתיים מהאיסוף";
+  $("rngSpec").style.display = today ? "" : "none";
+  $("rngSpec").textContent = wtSpec ? "חזרה ל\"עד שעתיים מהאיסוף\"" : "צריך טווח שעות מיוחד?";
+  $("wtMode").style.display = "none";
+  if (showTimes) setWtRange(true);
+  $("rngPre").classList.remove("bad");
+}
 function setRng(v) {
+  if (NEWRNG) { wtDay = "0"; wtSpec = false; if ($("wtDate")) $("wtDate").value = ""; paintNew(); return; }
   rngPick = v;
   $("rngPre").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === v));
   $("wtCustom").style.display = v === "x" ? "" : "none";
@@ -1815,7 +1838,17 @@ function setRng(v) {
   $("rngPre").classList.remove("bad");
   if (v === "x") { setWtRange(true); $("wtMode").style.display = "none"; }
 }
-if (RANGE_ONLY) {
+if (NEWRNG) {
+  const r = document.querySelector(`input[name=when][value="${WHEN[2]}"]`); if (r) r.checked = true;
+  $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block";
+  $("whenTimeBox").classList.add("rngMode"); $("rngPre").style.display = "none"; $("wtCustom").style.display = "";
+  const star = document.createElement("div"); star.id = "rngStar"; star.className = "rngStar"; star.append(document.createTextNode(""));
+  const spec = document.createElement("button"); spec.type = "button"; spec.id = "rngSpec"; spec.className = "rngSpec";
+  $("wtDays").after(star, spec);
+  spec.addEventListener("click", () => { wtSpec = !wtSpec; paintNew(); paintMiss(); });
+  $("wtDays").addEventListener("click", () => { paintNew(); paintMiss(); });
+  setRng("");
+} else if (RANGE_ONLY) {
   const r = document.querySelector(`input[name=when][value="${WHEN[2]}"]`); if (r) r.checked = true;
   $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block"; $("whenTimeBox").classList.add("rngMode");
   $("rngPre").style.display = ""; $("rngPre").classList.add("rngSeg"); setRng("");
@@ -3129,6 +3162,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) show
 
 /* ---------- שלבים ממוספרים: כל כותרת הופכת ל-✓ ירוק כשהשלב מלא ---------- */
 function updSteps() {
+  const sizeHidden = !QTY && $("sizeChips").querySelectorAll("input").length === 1;   // סוג אחד בלבד: אין מה לבחור, השלב מוסתר
   const has = id => $(id).value.trim() !== "";
   const price = (document.querySelector("#priceBox b") || {}).textContent || "";
   const cash = !$("cashBox").hidden, payOk = !!document.querySelector("input[name=pay]:checked") && (!cash || !!document.querySelector("input[name=cashp]:checked"));
@@ -3136,10 +3170,14 @@ function updSteps() {
     1: has("dCity"),
     2: phoneOk($("dPhone").value) && ($("dName").value.trim() !== "" || !!(CUSTOMER && CUSTOMER.nameOptional)),
     3: has("dStreet") && has("dNum"),
-    4: !!document.querySelector("input[name=size]:checked") && !!document.querySelector("input[name=when]:checked") && !document.querySelector("#whenTimeBox .bad"),
+    4: sizeHidden || !!document.querySelector("input[name=size]:checked"),
+    W: !!document.querySelector("input[name=when]:checked") && !document.querySelector("#whenTimeBox .bad"),
     5: payOk,
   };
   Object.keys(st).forEach(n => { const h = $("stH" + n); h.classList.toggle("done", !!st[n]); });
+  // מספור לפי מה שמוצג: אם אין מה לבחור ב"מה שולחים" – השלב מוסתר והשאר מתקדמים
+  $("st4").style.display = sizeHidden ? "none" : "";
+  ["stH1", "stH2", "stH3", ...(sizeHidden ? [] : ["stH4"]), "stHW", "stH5"].forEach((id, i) => { $(id).querySelector(".shi b").textContent = i + 1; });
   $("s1P").textContent = st[1] ? price : "";
 }
 ["input", "change", "click"].forEach(ev => $("orderForm").addEventListener(ev, () => setTimeout(updSteps, 0)));
