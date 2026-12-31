@@ -1720,10 +1720,8 @@ function routeSorted() {
   routeNos = kept.concat(rest.map(o => String(o.no))); routeSave();
   return routeNos.map(n => by[n]);
 }
-const mapsUrl = list => "https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" + encodeURIComponent(navAddr(list[list.length - 1])) +
-  (list.length > 1 ? "&waypoints=" + encodeURIComponent(list.slice(0, -1).map(navAddr).join("|")) : "");
 function openRoute() {
-  const list = routeSorted(), MAXS = 10;
+  const list = routeSorted();
   const body = el("div", {});
   const paint = () => {
     const L = routeSorted();
@@ -1737,12 +1735,7 @@ function openRoute() {
       row.dataset.no = String(o.no);
       return row;
     }));
-    const parts = []; for (let k = 0; k < L.length; k += MAXS) parts.push(L.slice(k, k + MAXS));
-    acts.replaceChildren(...parts.map((p, k) => el("a", { className: "etaGo", style: "display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px", href: mapsUrl(p), target: "_blank", rel: "noopener",
-        textContent: parts.length > 1 ? `גוגל מפות · חלק ${k + 1} מתוך ${parts.length}` : "פתיחה בגוגל מפות" })),
-      L.length ? el("a", { className: "lnkSkip", style: "display:block;text-align:center;margin-top:10px", href: waze(navAddr(L[0])), target: "_blank", rel: "noopener", textContent: "רק העצירה הראשונה ב-Waze" }) : "");
   };
-  const acts = el("div", {});
   // גרירה: אוחזים בנקודות, מזיזים, ומשחררים. הסדר נשמר מיד
   let drag = null;
   body.addEventListener("pointerdown", e => {
@@ -1772,7 +1765,7 @@ function openRoute() {
   $("oBody").replaceChildren(
     el("div", { className: "shh" }, el("div", {}, el("small", { textContent: list.length + (list.length === 1 ? " עצירה" : " עצירות") + " · גוררים כדי לסדר" }), el("h2", { textContent: "מסלול היום" })),
       aria(el("button", { type: "button", className: "ib", onclick: closeOrder }, ico("x", "s")), "סגירה")),
-    body, acts);
+    body);
   paint(); document.body.classList.add("sheetOpen");
 }
 $("routeBtn").onclick = openRoute;
