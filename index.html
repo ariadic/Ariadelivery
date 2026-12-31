@@ -849,7 +849,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
 #rngPre button:last-child{min-height:64px}#rngPre.rngTwo button:last-child{min-height:76px}
 #rngPre button.on{background:var(--ac-sel)!important;color:var(--ac-tx);font-weight:var(--fw-3)}#rngPre button.on small{color:var(--ac-tx)}
 .rngStar{font-size:var(--fs-sm);color:var(--tx2);margin:2px 4px 6px;line-height:1.5}
-button.rngSpec{display:block;width:auto;min-height:0;margin:0 4px 4px;padding:6px 0;border:0;background:none;box-shadow:none;color:var(--ac-tx);font:inherit;font-size:var(--fs-sm);font-weight:var(--fw-3);text-decoration:underline;cursor:pointer}
+.rngStar a{color:var(--ac-tx);font-weight:var(--fw-3);white-space:nowrap;display:inline-block;margin-top:4px}
 #whenTimeBox.rngMode #wtCustom{background:var(--fill);border-radius:var(--r-md);padding:12px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
@@ -1813,23 +1813,19 @@ const rngDeadline = h => { if (h === "e") return { text: "עד " + EOD, label: E
 // דף רגיל (בלי "סגירת יום עסקים" ובלי דף מצומצם): היום / מחר / תאריך אחר.
 // היום = "עד שעתיים מהאיסוף" (ברירת מחדל), או טווח שעות מיוחד. מחר ותאריך אחר = טווח שעות (לפחות שעתיים)
 const NEWRNG = RANGE_ONLY && !EOD && !LITE;
-let wtSpec = false;
 function paintNew() {
-  const today = wtDay === "0", showTimes = !today || wtSpec;
+  const today = wtDay === "0", showTimes = !today;
   rngPick = showTimes ? "x" : "2";
   $("wtDays").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.d === wtDay));
   $("wtDateBox").style.display = wtDay === "x" ? "" : "none";
   document.querySelector("#wtCustom .wtTimes").style.display = showTimes ? "" : "none";
   $("rngStar").style.display = today ? "" : "none";
-  $("rngStar").firstChild.textContent = wtSpec ? "* עד שעתיים מהאיסוף, אלא אם נבחר טווח מיוחד" : "* עד שעתיים מהאיסוף";
-  $("rngSpec").style.display = today ? "" : "none";
-  $("rngSpec").textContent = wtSpec ? "חזרה ל\"עד שעתיים מהאיסוף\"" : "צריך טווח שעות מיוחד?";
   $("wtMode").style.display = "none";
   if (showTimes) setWtRange(true);
   $("rngPre").classList.remove("bad");
 }
 function setRng(v) {
-  if (NEWRNG) { wtDay = "0"; wtSpec = false; if ($("wtDate")) $("wtDate").value = ""; paintNew(); return; }
+  if (NEWRNG) { wtDay = "0"; if ($("wtDate")) $("wtDate").value = ""; paintNew(); return; }
   rngPick = v;
   $("rngPre").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.r === v));
   $("wtCustom").style.display = v === "x" ? "" : "none";
@@ -1842,10 +1838,9 @@ if (NEWRNG) {
   const r = document.querySelector(`input[name=when][value="${WHEN[2]}"]`); if (r) r.checked = true;
   $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block";
   $("whenTimeBox").classList.add("rngMode"); $("rngPre").style.display = "none"; $("wtCustom").style.display = "";
-  const star = document.createElement("div"); star.id = "rngStar"; star.className = "rngStar"; star.append(document.createTextNode(""));
-  const spec = document.createElement("button"); spec.type = "button"; spec.id = "rngSpec"; spec.className = "rngSpec";
-  $("wtDays").after(star, spec);
-  spec.addEventListener("click", () => { wtSpec = !wtSpec; paintNew(); paintMiss(); });
+  const star = document.createElement("div"); star.id = "rngStar"; star.className = "rngStar";
+  star.innerHTML = '* עד שעתיים מהאיסוף.<br>בטווח זמן מיוחד, צרו קשר טלפונית עם ארי<br><a href="tel:0504848398" dir="ltr">050-4848398</a>';
+  $("wtDays").after(star);
   $("wtDays").addEventListener("click", () => { paintNew(); paintMiss(); });
   setRng("");
 } else if (RANGE_ONLY) {
