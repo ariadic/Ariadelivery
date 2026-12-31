@@ -849,7 +849,7 @@ li.ho .hmsg{display:block;margin:0 12px 10px;padding:10px 12px;border-radius:var
 #rngPre button:last-child{min-height:64px}#rngPre.rngTwo button:last-child{min-height:76px}
 #rngPre button.on{background:var(--ac-sel)!important;color:var(--ac-tx);font-weight:var(--fw-3)}#rngPre button.on small{color:var(--ac-tx)}
 .rngStar{font-size:var(--fs-sm);color:var(--tx2);margin:2px 4px 6px;line-height:1.5}
-.rngStar a{color:var(--ac-tx);font-weight:var(--fw-3);white-space:nowrap;display:inline-block;margin-top:4px}
+.rngStar a{color:var(--ac-tx);font-weight:var(--fw-3);white-space:nowrap}
 #whenTimeBox.rngMode #wtCustom{background:var(--fill);border-radius:var(--r-md);padding:12px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="tokens.css?v=6">
@@ -1839,7 +1839,7 @@ if (NEWRNG) {
   $("whenChips").style.display = "none"; $("whenHint").style.display = "none"; $("whenTimeBox").style.display = "block";
   $("whenTimeBox").classList.add("rngMode"); $("rngPre").style.display = "none"; $("wtCustom").style.display = "";
   const star = document.createElement("div"); star.id = "rngStar"; star.className = "rngStar";
-  star.innerHTML = '* עד שעתיים מהאיסוף.<br>בטווח זמן מיוחד, צרו קשר טלפונית עם ארי<br><a href="tel:0504848398" dir="ltr">050-4848398</a>';
+  star.innerHTML = '* עד שעתיים מהאיסוף<br><span class="nb">טווח זמן מיוחד? התקשרו לארי <a href="tel:0504848398" dir="ltr">050-4848398</a></span>';
   $("wtDays").after(star);
   $("wtDays").addEventListener("click", () => { paintNew(); paintMiss(); });
   setRng("");
